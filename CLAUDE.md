@@ -35,6 +35,7 @@ All frontend UI is built with [Quasar](https://quasar.dev) 2 components on Vue 3
 How Quasar is wired in:
 
 - Quasar is added to the Inertia app through `@quasar/vite-plugin` in `vite.config.ts`, not the Quasar CLI (which builds a separate app and can't run inside Laravel's Vite setup). Don't add a `quasar.config` file or `@quasar/app-vite`.
+- Inertia SSR is off (`config/inertia.php` and `inertia({ ssr: false })` in `vite.config.ts`). The Quasar Vite plugin loads its browser-only build, which crashes in Node with `window is not defined`. Don't turn SSR back on without making Quasar SSR-aware first.
 - Components are auto-imported in kebab case (`<q-btn>`), so don't import them. Plugins and utilities (`Notify`, `Dialog`, `Dark`, `copyToClipboard`, `useQuasar`) are imported from `'quasar'`.
 - Quasar is installed in `withApp` in `resources/js/app.ts` with the Dark, Dialog and Notify plugins. Register a new Quasar plugin there before using it.
 - Dark mode goes through Quasar's `Dark` plugin (`composables/useAppearance.ts`). Flash toasts from the server are shown with `Notify` (`lib/flashToast.ts`).

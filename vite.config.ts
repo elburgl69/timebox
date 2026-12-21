@@ -12,7 +12,8 @@ export default defineConfig({
             input: ['resources/js/app.ts'],
             refresh: true,
         }),
-        inertia(),
+        // SSR is off: Quasar's client build can't run in Node (see config/inertia.php).
+        inertia({ ssr: false }),
         vue({
             template: {
                 transformAssetUrls: {

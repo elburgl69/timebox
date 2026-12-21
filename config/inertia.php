@@ -13,10 +13,14 @@ return [
     |
     | See: https://inertiajs.com/server-side-rendering
     |
+    | Disabled: Quasar (via @quasar/vite-plugin) loads its browser-only build,
+    | which crashes in Node with "window is not defined". Pages render in the
+    | browser instead. The Inertia Vite plugin has `ssr: false` to match.
+    |
     */
 
     'ssr' => [
-        'enabled' => true,
+        'enabled' => false,
         'url' => 'http://127.0.0.1:13714',
         // 'bundle' => base_path('bootstrap/ssr/ssr.mjs'),
 
