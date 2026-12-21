@@ -1,0 +1,116 @@
+<?php
+
+namespace App\Models;
+
+// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
+use Laravel\Fortify\Contracts\PasskeyUser;
+use Laravel\Fortify\PasskeyAuthenticatable;
+use Laravel\Fortify\TwoFactorAuthenticatable;
+
+/**
+ * @property int $id
+ * @property string $name
+ * @property string|null $roepnaam
+ * @property string|null $tussenvoegsel
+ * @property string|null $naam
+ * @property string|null $adres
+ * @property string|null $postcode
+ * @property string|null $woonplaats
+ * @property string|null $mobiel
+ * @property string|null $telefoon
+ * @property string|null $land
+ * @property bool $beheerder
+ * @property string $email
+ * @property Carbon|null $email_verified_at
+ * @property string $password
+ * @property string|null $two_factor_secret
+ * @property string|null $two_factor_recovery_codes
+ * @property Carbon|null $two_factor_confirmed_at
+ * @property string|null $remember_token
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
+#[Fillable([
+    'name', 'email', 'password',
+    'roepnaam', 'tussenvoegsel', 'naam', 'adres', 'postcode', 'woonplaats', 'mobiel', 'telefoon', 'land',
+])]
+#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+class User extends Authenticatable implements PasskeyUser
+{
+    /** @use HasFactory<UserFactory> */
+    use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'two_factor_confirmed_at' => 'datetime',
+            'beheerder' => 'boolean',
+        ];
+    }
+
+    /**
+     * The todo items currently assigned to this user.
+     *
+     * @return HasMany<TodoItem, $this>
+     */
+    public function todoItems(): HasMany
+    {
+        return $this->hasMany(TodoItem::class);
+    }
+
+    /**
+     * The todo items this user created.
+     *
+     * @return HasMany<TodoItem, $this>
+     */
+    public function createdTodoItems(): HasMany
+    {
+        return $this->hasMany(TodoItem::class, 'creating_user_id');
+    }
+
+    /**
+     * The user's personal timebox calendar.
+     *
+     * @return HasOne<TimeboxCalendar, $this>
+     */
+    public function timeboxCalendar(): HasOne
+    {
+        return $this->hasOne(TimeboxCalendar::class);
+    }
+
+    /**
+     * The user's timebox preferences.
+     *
+     * @return HasOne<UserSetting, $this>
+     */
+    public function settings(): HasOne
+    {
+        return $this->hasOne(UserSetting::class);
+    }
+
+    /**
+     * The user's subscriptions.
+     *
+     * @return HasMany<Subscription, $this>
+     */
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class);
+    }
+}

@@ -1,0 +1,37 @@
+// App-wide styles on top of Quasar. Prefer Quasar's utility classes
+// (q-pa-md, q-gutter-md, row, column, text-h6, ...) over adding rules here.
+
+// Secondary text that stays readable in both light and dark mode.
+.text-muted {
+    opacity: 0.7;
+}
+
+// Visually hidden, but still read by screen readers.
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+// Underlined text link, used by TextLink and inline links.
+.text-link {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: rgba(128, 128, 128, 0.5);
+    cursor: pointer;
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+
+    &:hover {
+        text-decoration-color: currentColor;
+    }
+}

@@ -1,0 +1,51 @@
+<?php
+
+use App\Models\User;
+use App\Models\UserSetting;
+use Illuminate\Database\UniqueConstraintViolationException;
+
+test('new settings start with the default values', function () {
+    $user = User::factory()->create();
+
+    $settings = $user->settings()->create()->refresh();
+
+    expect($settings->new_item_minutes)->toBe(30)
+        ->and($settings->calendar_interval_minutes)->toBe(15)
+        ->and($settings->calendar_days)->toBe(5)
+        ->and($settings->work_day_starts_at)->toBe('08:00')
+        ->and($settings->work_day_ends_at)->toBe('17:00')
+        ->and($settings->workdays)->toBe([1, 2, 3, 4, 5])
+        ->and($settings->show_weekends)->toBeFalse();
+});
+
+test('settings belong to a user and store changed values', function () {
+    $user = User::factory()->create();
+
+    UserSetting::factory()->for($user)->create([
+        'new_item_minutes' => 45,
+        'calendar_interval_minutes' => 30,
+        'calendar_days' => 7,
+        'work_day_starts_at' => '07:30',
+        'work_day_ends_at' => '16:00',
+        'workdays' => [1, 2, 3, 4],
+        'show_weekends' => true,
+    ]);
+
+    $settings = $user->settings()->firstOrFail();
+
+    expect($settings->user->is($user))->toBeTrue()
+        ->and($settings->new_item_minutes)->toBe(45)
+        ->and($settings->calendar_interval_minutes)->toBe(30)
+        ->and($settings->calendar_days)->toBe(7)
+        ->and($settings->work_day_starts_at)->toBe('07:30')
+        ->and($settings->work_day_ends_at)->toBe('16:00')
+        ->and($settings->workdays)->toBe([1, 2, 3, 4])
+        ->and($settings->show_weekends)->toBeTrue();
+});
+
+test('a user cannot have a second settings row', function () {
+    $user = User::factory()->create();
+    UserSetting::factory()->for($user)->create();
+
+    UserSetting::factory()->for($user)->create();
+})->throws(UniqueConstraintViolationException::class);

@@ -1,0 +1,104 @@
+<script setup lang="ts">
+import { Head, setLayoutProps, useForm } from '@inertiajs/vue3';
+import { computed, ref, watchEffect } from 'vue';
+import { store } from '@/routes/two-factor/login';
+import type { TwoFactorConfigContent } from '@/types';
+
+const showRecoveryInput = ref<boolean>(false);
+
+const form = useForm({
+    code: '',
+    recovery_code: '',
+});
+
+const authConfigContent = computed<TwoFactorConfigContent>(() => {
+    if (showRecoveryInput.value) {
+        return {
+            title: 'Recovery code',
+            description:
+                'Please confirm access to your account by entering one of your emergency recovery codes.',
+            buttonText: 'login using an authentication code',
+        };
+    }
+
+    return {
+        title: 'Authentication code',
+        description:
+            'Enter the authentication code provided by your authenticator application.',
+        buttonText: 'login using a recovery code',
+    };
+});
+
+watchEffect(() => {
+    setLayoutProps({
+        title: authConfigContent.value.title,
+        description: authConfigContent.value.description,
+    });
+});
+
+function submit(): void {
+    form.transform((data) =>
+        showRecoveryInput.value
+            ? { recovery_code: data.recovery_code }
+            : { code: data.code },
+    ).submit(store(), {
+        onError: () => form.reset(),
+    });
+}
+
+function toggleRecoveryMode(): void {
+    showRecoveryInput.value = !showRecoveryInput.value;
+    form.clearErrors();
+    form.reset();
+}
+</script>
+
+<template>
+    <Head title="Two-factor authentication" />
+
+    <q-form class="q-gutter-y-md" @submit="submit">
+        <q-input
+            v-if="!showRecoveryInput"
+            key="code"
+            v-model="form.code"
+            outlined
+            label="Authentication code"
+            mask="######"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            input-class="text-center text-h6"
+            autofocus
+            :disable="form.processing"
+            :error="!!form.errors.code"
+            :error-message="form.errors.code"
+        />
+        <q-input
+            v-else
+            key="recovery_code"
+            v-model="form.recovery_code"
+            outlined
+            label="Recovery code"
+            placeholder="Enter recovery code"
+            autofocus
+            :error="!!form.errors.recovery_code"
+            :error-message="form.errors.recovery_code"
+        />
+
+        <q-btn
+            type="submit"
+            unelevated
+            no-caps
+            color="primary"
+            class="full-width"
+            label="Continue"
+            :loading="form.processing"
+        />
+
+        <div class="text-center text-body2 text-muted">
+            <span>or you can </span>
+            <button type="button" class="text-link" @click="toggleRecoveryMode">
+                {{ authConfigContent.buttonText }}
+            </button>
+        </div>
+    </q-form>
+</template>

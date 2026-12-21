@@ -1,0 +1,106 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\TodoStatus;
+use Database\Factories\TodoItemFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+
+/**
+ * @property int $id
+ * @property int|null $parent_id
+ * @property int $creating_user_id
+ * @property int $user_id
+ * @property string $title
+ * @property string|null $description
+ * @property bool $is_group
+ * @property Carbon|null $due_at
+ * @property TodoStatus $status
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
+#[Fillable(['parent_id', 'creating_user_id', 'user_id', 'title', 'description', 'is_group', 'due_at', 'status'])]
+class TodoItem extends Model
+{
+    /** @use HasFactory<TodoItemFactory> */
+    use HasFactory;
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'is_group' => 'boolean',
+            'due_at' => 'datetime',
+            'status' => TodoStatus::class,
+        ];
+    }
+
+    /**
+     * The todo item this item is a sub item of.
+     *
+     * @return BelongsTo<TodoItem, $this>
+     */
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(TodoItem::class, 'parent_id');
+    }
+
+    /**
+     * The sub items of this todo item.
+     *
+     * @return HasMany<TodoItem, $this>
+     */
+    public function children(): HasMany
+    {
+        return $this->hasMany(TodoItem::class, 'parent_id');
+    }
+
+    /**
+     * The progress log of this todo item, oldest first.
+     *
+     * @return HasMany<TodoLogEntry, $this>
+     */
+    public function logEntries(): HasMany
+    {
+        return $this->hasMany(TodoLogEntry::class)->orderBy('logged_at')->orderBy('id');
+    }
+
+    /**
+     * The time blocks planned for this todo item.
+     *
+     * @return HasMany<TimeboxItem, $this>
+     */
+    public function timeboxItems(): HasMany
+    {
+        return $this->hasMany(TimeboxItem::class);
+    }
+
+    /**
+     * The user who created this todo item.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'creating_user_id');
+    }
+
+    /**
+     * The user this todo item is currently assigned to.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+}

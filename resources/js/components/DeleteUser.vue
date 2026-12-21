@@ -1,0 +1,97 @@
+<script setup lang="ts">
+import { useForm } from '@inertiajs/vue3';
+import { ref, useTemplateRef } from 'vue';
+import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
+import Heading from '@/components/Heading.vue';
+import PasswordInput from '@/components/PasswordInput.vue';
+
+const isOpen = ref(false);
+const passwordInput = useTemplateRef('passwordInput');
+
+const form = useForm({
+    password: '',
+});
+
+function submit(): void {
+    form.submit(ProfileController.destroy(), {
+        preserveScroll: true,
+        onSuccess: () => form.reset(),
+        onError: () => passwordInput.value?.focus(),
+    });
+}
+
+function cancel(): void {
+    form.clearErrors();
+    form.reset();
+    isOpen.value = false;
+}
+</script>
+
+<template>
+    <div>
+        <Heading
+            variant="small"
+            title="Delete account"
+            description="Delete your account and all of its resources"
+        />
+
+        <q-banner rounded class="bg-red-1 text-negative">
+            <div class="text-weight-medium">Warning</div>
+            <div class="text-body2">
+                Please proceed with caution, this cannot be undone.
+            </div>
+            <template #action>
+                <q-btn
+                    unelevated
+                    color="negative"
+                    label="Delete account"
+                    no-caps
+                    data-test="delete-user-button"
+                    @click="isOpen = true"
+                />
+            </template>
+        </q-banner>
+
+        <q-dialog v-model="isOpen" @hide="cancel">
+            <q-card style="width: 480px; max-width: 90vw">
+                <q-form @submit="submit">
+                    <q-card-section>
+                        <div class="text-h6">
+                            Are you sure you want to delete your account?
+                        </div>
+                        <p class="text-body2 text-muted q-mt-sm q-mb-none">
+                            Once your account is deleted, all of its resources
+                            and data will also be permanently deleted. Please
+                            enter your password to confirm you would like to
+                            permanently delete your account.
+                        </p>
+                    </q-card-section>
+
+                    <q-card-section>
+                        <PasswordInput
+                            ref="passwordInput"
+                            v-model="form.password"
+                            label="Password"
+                            autocomplete="current-password"
+                            :error="!!form.errors.password"
+                            :error-message="form.errors.password"
+                        />
+                    </q-card-section>
+
+                    <q-card-actions align="right">
+                        <q-btn flat no-caps label="Cancel" @click="cancel" />
+                        <q-btn
+                            type="submit"
+                            unelevated
+                            no-caps
+                            color="negative"
+                            label="Delete account"
+                            :loading="form.processing"
+                            data-test="confirm-delete-user-button"
+                        />
+                    </q-card-actions>
+                </q-form>
+            </q-card>
+        </q-dialog>
+    </div>
+</template>

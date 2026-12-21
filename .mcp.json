@@ -1,0 +1,19 @@
+{
+    "mcpServers": {
+        "laravel-boost": {
+            "command": "vendor/bin/sail",
+            "args": [
+                "artisan",
+                "boost:mcp"
+            ]
+        },
+        "quasar": {
+            "command": "npx",
+            "args": [
+                "-y",
+                "--fetch-retries=0",
+                "@quasar/mcp@latest"
+            ]
+        }
+    }
+}
