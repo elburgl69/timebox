@@ -2,6 +2,8 @@
 import { Head, useForm } from '@inertiajs/vue3';
 import PasswordInput from '@/components/PasswordInput.vue';
 import TextLink from '@/components/TextLink.vue';
+import { membershipModels } from '@/lib/membership';
+import type { MembershipType } from '@/lib/membership';
 import { login } from '@/routes';
 import { store } from '@/routes/register';
 
@@ -12,11 +14,14 @@ defineProps<{
 defineOptions({
     layout: {
         title: 'Create an account',
-        description: 'Enter your details below to create your account',
+        description: 'Choose a membership and enter your details below',
     },
 });
 
 const form = useForm({
+    membership_type: 'personal' as MembershipType,
+    group_name: '',
+    organisation_name: '',
     name: '',
     email: '',
     password: '',
@@ -34,6 +39,76 @@ function submit(): void {
     <Head title="Register" />
 
     <q-form class="q-gutter-y-md" @submit="submit">
+        <div>
+            <div id="membership-label" class="text-subtitle2 q-mb-sm">
+                Membership
+            </div>
+            <q-list
+                role="radiogroup"
+                aria-labelledby="membership-label"
+                class="column q-gutter-y-sm"
+            >
+                <q-item
+                    v-for="model in membershipModels"
+                    :key="model.value"
+                    tag="label"
+                    class="membership-option rounded-borders"
+                    :class="{
+                        'membership-option--selected':
+                            form.membership_type === model.value,
+                    }"
+                    :active="form.membership_type === model.value"
+                    :data-test="`membership-${model.value}`"
+                >
+                    <q-item-section avatar>
+                        <q-radio
+                            v-model="form.membership_type"
+                            :val="model.value"
+                            color="primary"
+                            :tabindex="1"
+                        />
+                    </q-item-section>
+                    <q-item-section>
+                        <q-item-label>{{ model.label }}</q-item-label>
+                        <q-item-label caption>
+                            {{ model.description }}
+                        </q-item-label>
+                    </q-item-section>
+                    <q-item-section side>
+                        <q-icon :name="model.icon" size="sm" />
+                    </q-item-section>
+                </q-item>
+            </q-list>
+            <div
+                v-if="form.errors.membership_type"
+                class="text-negative text-caption q-mt-xs"
+            >
+                {{ form.errors.membership_type }}
+            </div>
+        </div>
+
+        <q-input
+            v-if="form.membership_type === 'group'"
+            v-model="form.group_name"
+            outlined
+            label="Group name"
+            maxlength="80"
+            :tabindex="2"
+            :error="!!form.errors.group_name"
+            :error-message="form.errors.group_name"
+        />
+
+        <q-input
+            v-if="form.membership_type === 'organisation'"
+            v-model="form.organisation_name"
+            outlined
+            label="Organisation name"
+            autocomplete="organization"
+            :tabindex="2"
+            :error="!!form.errors.organisation_name"
+            :error-message="form.errors.organisation_name"
+        />
+
         <q-input
             v-model="form.name"
             outlined
@@ -41,7 +116,7 @@ function submit(): void {
             placeholder="Full name"
             autocomplete="name"
             autofocus
-            :tabindex="1"
+            :tabindex="3"
             :error="!!form.errors.name"
             :error-message="form.errors.name"
         />
@@ -53,7 +128,7 @@ function submit(): void {
             label="Email address"
             placeholder="email@example.com"
             autocomplete="email"
-            :tabindex="2"
+            :tabindex="4"
             :error="!!form.errors.email"
             :error-message="form.errors.email"
         />
@@ -63,7 +138,7 @@ function submit(): void {
             label="Password"
             autocomplete="new-password"
             :passwordrules="passwordRules"
-            :tabindex="3"
+            :tabindex="5"
             :error="!!form.errors.password"
             :error-message="form.errors.password"
         />
@@ -73,7 +148,7 @@ function submit(): void {
             label="Confirm password"
             autocomplete="new-password"
             :passwordrules="passwordRules"
-            :tabindex="4"
+            :tabindex="6"
             :error="!!form.errors.password_confirmation"
             :error-message="form.errors.password_confirmation"
         />
@@ -85,14 +160,24 @@ function submit(): void {
             color="primary"
             class="full-width"
             label="Create account"
-            :tabindex="5"
+            :tabindex="7"
             :loading="form.processing"
             data-test="register-user-button"
         />
 
         <div class="text-center text-body2 text-muted">
             Already have an account?
-            <TextLink :href="login()" :tabindex="6">Log in</TextLink>
+            <TextLink :href="login()" :tabindex="8">Log in</TextLink>
         </div>
     </q-form>
 </template>
+
+<style scoped lang="scss">
+.membership-option {
+    border: 1px solid rgba(128, 128, 128, 0.35);
+}
+
+.membership-option--selected {
+    border-color: currentColor;
+}
+</style>
