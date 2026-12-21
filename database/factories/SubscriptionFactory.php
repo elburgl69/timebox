@@ -25,4 +25,16 @@ class SubscriptionFactory extends Factory
             'valid_until' => now()->addYear()->toDateString(),
         ];
     }
+
+    /**
+     * A subscription that has been chosen but not paid yet, so it has no validity date.
+     */
+    public function awaitingPayment(): static
+    {
+        return $this->state(fn (): array => [
+            'valid_until' => null,
+            'trial' => false,
+            'paid_at' => null,
+        ]);
+    }
 }

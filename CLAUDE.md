@@ -20,7 +20,8 @@ How the spec maps to the schema (English column names; the Dutch user profile fi
 - `todo_items` (2.2), `todo_log_entries` (3.2), `timebox_calendars` (4.1, unique per user), `timebox_items` (4.2, plus an optional `todo_item_id`), `subscriptions` (5.4), and extra profile columns on `users` (5.2; `name` from the starter kit is kept).
 - The key/value configuration table (5.5–5.7) is a typed `user_settings` table instead, one row per user. Registration (`CreateNewUser`) creates the user's calendar and settings.
 - Status and subscription type are string columns backed by enums in `app/Enums`, not database enums.
-- Groups, organisations, memberships and invitations (1.4–1.13) have no tables yet; the spec doesn't describe them.
+- Groups (1.4–1.6) are `groups` (owner, unique 8-char `code`) with a `group_user` pivot; organisations (1.7–1.13) are `organisations` with an `organisation_user` pivot (`OrganisationMembership`, `is_admin` marks beheerders). Invitations, seat tiers (1.8) and forced password change (1.11) have no tables yet.
+- Registration asks for a membership model (`membership_type` plus `group_name`/`organisation_name`), creates the group or organisation, and records an unpaid subscription (`valid_until` null, no trial). Fortify's `RegisterResponse` is overridden to send the user to `subscription.payment` (`SubscriptionPaymentController`), a placeholder where a payment provider will plug in.
 - CI runs on SQLite, which doesn't enforce string lengths: enforce limits in validation, not with tests that expect the database to reject them.
 
 ## Frontend: Quasar is the primary framework

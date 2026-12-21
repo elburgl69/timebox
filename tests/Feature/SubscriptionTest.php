@@ -34,3 +34,21 @@ test('a new subscription is not a trial and is unpaid', function () {
     expect($subscription->trial)->toBeFalse()
         ->and($subscription->paid_at)->toBeNull();
 });
+
+test('a subscription awaiting payment has no validity date yet', function () {
+    $subscription = Subscription::factory()->awaitingPayment()->create();
+
+    $subscription->refresh();
+
+    expect($subscription->valid_until)->toBeNull()
+        ->and($subscription->isAwaitingPayment())->toBeTrue();
+});
+
+test('paid and trial subscriptions are not awaiting payment', function (array $attributes) {
+    $subscription = Subscription::factory()->create($attributes);
+
+    expect($subscription->isAwaitingPayment())->toBeFalse();
+})->with([
+    'paid' => [['paid_at' => '2027-01-01']],
+    'trial' => [['trial' => true]],
+]);

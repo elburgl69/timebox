@@ -4,6 +4,8 @@ namespace Database\Seeders;
 
 use App\Enums\SubscriptionType;
 use App\Enums\TodoStatus;
+use App\Models\Group;
+use App\Models\Organisation;
 use App\Models\Subscription;
 use App\Models\TimeboxCalendar;
 use App\Models\TimeboxItem;
@@ -32,6 +34,9 @@ class DatabaseSeeder extends Seeder
 
         UserSetting::factory()->for($user)->create();
         Subscription::factory()->for($user)->create(['type' => SubscriptionType::Personal, 'trial' => true]);
+        Group::factory()->for($user, 'owner')->create(['name' => 'Family'])->members()->attach($user);
+        Organisation::factory()->create(['name' => 'Fietsgoed'])->members()->attach($user, ['is_admin' => true]);
+
         $calendar = TimeboxCalendar::factory()->for($user)->create();
 
         $todoItems = TodoItem::factory()
