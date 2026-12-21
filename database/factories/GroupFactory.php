@@ -20,6 +20,7 @@ class GroupFactory extends Factory
     {
         return [
             'name' => fake()->words(2, true),
+            'code' => Group::generateUniqueCode(),
             'owner_id' => User::factory(),
         ];
     }
