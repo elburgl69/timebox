@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\CalendarWindow;
 use Database\Factories\UserSettingFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -73,6 +74,16 @@ class UserSetting extends Model
     protected function workDayEndsAt(): Attribute
     {
         return Attribute::get(fn (string $value): string => substr($value, 0, 5));
+    }
+
+    /**
+     * The work days in FullCalendar numbering (0 = Sunday), for highlighting work hours.
+     *
+     * @return list<int>
+     */
+    public function fullCalendarWorkdays(): array
+    {
+        return CalendarWindow::toFullCalendarWeekdays($this->workdays);
     }
 
     /**

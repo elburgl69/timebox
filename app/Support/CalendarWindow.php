@@ -7,8 +7,9 @@ use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 
 /**
- * The days a user's timebox calendar shows from a given date ("Calaner Component" 1.1–1.4):
- * calendar_days visible days, skipping the days the user's settings hide.
+ * The days a timebox calendar shows from a given date: a number of visible days, skipping hidden
+ * weekdays. from() derives these from the user's settings ("Calaner Component" 1.1–1.4);
+ * consecutive() shows every day, as the dashboard does.
  *
  * Weekdays are ISO numbers internally (1 = Monday, 7 = Sunday). The methods meant for the
  * frontend return FullCalendar's numbering (0 = Sunday, 6 = Saturday).
@@ -26,19 +27,46 @@ final class CalendarWindow
     /** @var non-empty-list<CarbonImmutable> */
     private readonly array $visibleDays;
 
-    private function __construct(CarbonImmutable $date, private readonly UserSetting $settings)
+    /**
+     * @param  list<int>  $hiddenIsoWeekdays
+     */
+    private function __construct(CarbonImmutable $date, int $dayCount, array $hiddenIsoWeekdays)
     {
-        $this->hiddenIsoWeekdays = $this->determineHiddenIsoWeekdays();
-        $this->dayCount = max(1, min(self::MAX_DAYS, $settings->calendar_days));
+        // Hiding every weekday would leave nothing to show, so hide none instead.
+        $this->hiddenIsoWeekdays = count(array_unique($hiddenIsoWeekdays)) >= 7 ? [] : $hiddenIsoWeekdays;
+        $this->dayCount = max(1, min(self::MAX_DAYS, $dayCount));
         $this->visibleDays = $this->collectVisibleDays($date->startOfDay(), $this->dayCount, 1);
     }
 
     /**
-     * The window that starts at the given date, or at the first visible day after it.
+     * The window from the user's settings: calendar_days visible days, starting at the given date
+     * or at the first visible day after it.
      */
     public static function from(CarbonInterface $date, UserSetting $settings): self
     {
-        return new self(CarbonImmutable::instance($date), $settings);
+        return new self(CarbonImmutable::instance($date), $settings->calendar_days, self::hiddenIsoWeekdaysFor($settings));
+    }
+
+    /**
+     * A window of the given number of consecutive days from the given date, hiding nothing.
+     */
+    public static function consecutive(CarbonInterface $date, int $dayCount): self
+    {
+        return new self(CarbonImmutable::instance($date), $dayCount, []);
+    }
+
+    /**
+     * Convert ISO weekdays (1 = Monday, 7 = Sunday) to sorted FullCalendar weekdays (0 = Sunday).
+     *
+     * @param  array<int, int>  $isoWeekdays
+     * @return list<int>
+     */
+    public static function toFullCalendarWeekdays(array $isoWeekdays): array
+    {
+        $weekdays = array_map(fn (int $isoWeekday): int => $isoWeekday % 7, $isoWeekdays);
+        sort($weekdays);
+
+        return array_values(array_unique($weekdays));
     }
 
     /**
@@ -100,34 +128,21 @@ final class CalendarWindow
      */
     public function hiddenDays(): array
     {
-        return $this->toFullCalendarWeekdays($this->hiddenIsoWeekdays);
-    }
-
-    /**
-     * The user's work days, in FullCalendar numbering (for highlighting work hours).
-     *
-     * @return list<int>
-     */
-    public function workdays(): array
-    {
-        return $this->toFullCalendarWeekdays($this->settings->workdays);
+        return self::toFullCalendarWeekdays($this->hiddenIsoWeekdays);
     }
 
     /**
      * Weekends are hidden unless shown: then every day that is not a workday is hidden.
-     * Settings that would hide every day hide none instead.
      *
      * @return list<int>
      */
-    private function determineHiddenIsoWeekdays(): array
+    private static function hiddenIsoWeekdaysFor(UserSetting $settings): array
     {
-        if ($this->settings->show_weekends) {
+        if ($settings->show_weekends) {
             return [];
         }
 
-        $hidden = array_values(array_diff(range(1, 7), $this->settings->workdays));
-
-        return count($hidden) === 7 ? [] : $hidden;
+        return array_values(array_diff(range(1, 7), $settings->workdays));
     }
 
     /**
@@ -158,17 +173,5 @@ final class CalendarWindow
         }
 
         return $day;
-    }
-
-    /**
-     * @param  array<int, int>  $isoWeekdays
-     * @return list<int>
-     */
-    private function toFullCalendarWeekdays(array $isoWeekdays): array
-    {
-        $weekdays = array_map(fn (int $isoWeekday): int => $isoWeekday % 7, $isoWeekdays);
-        sort($weekdays);
-
-        return array_values(array_unique($weekdays));
     }
 }

@@ -19,7 +19,7 @@ import { router } from '@inertiajs/vue3';
 import { Notify, useQuasar } from 'quasar';
 import { computed, ref } from 'vue';
 import TimeboxItemDialog from '@/components/TimeboxItemDialog.vue';
-import { dashboard } from '@/routes';
+import { visitCalendarDate } from '@/lib/calendar';
 import { store, update } from '@/routes/timebox-items';
 import type { CalendarConfig, TimeboxItem } from '@/types';
 
@@ -106,11 +106,7 @@ function planDroppedTodo(info: EventReceiveInfo): void {
 }
 
 function showPage(date?: string): void {
-    router.visit(date ? dashboard({ query: { date } }) : dashboard(), {
-        only: ['calendar', 'timeboxItems'],
-        preserveScroll: true,
-        preserveState: true,
-    });
+    visitCalendarDate(date);
 }
 
 const options = computed<CalendarOptions>(() => ({
