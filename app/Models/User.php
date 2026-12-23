@@ -68,23 +68,23 @@ class User extends Authenticatable implements PasskeyUser
     }
 
     /**
-     * The todo items currently assigned to this user.
+     * The focus items currently assigned to this user.
      *
-     * @return HasMany<TodoItem, $this>
+     * @return HasMany<FocusItem, $this>
      */
-    public function todoItems(): HasMany
+    public function focusItems(): HasMany
     {
-        return $this->hasMany(TodoItem::class);
+        return $this->hasMany(FocusItem::class);
     }
 
     /**
-     * The todo items this user created.
+     * The focus items this user created.
      *
-     * @return HasMany<TodoItem, $this>
+     * @return HasMany<FocusItem, $this>
      */
-    public function createdTodoItems(): HasMany
+    public function createdFocusItems(): HasMany
     {
-        return $this->hasMany(TodoItem::class, 'creating_user_id');
+        return $this->hasMany(FocusItem::class, 'creating_user_id');
     }
 
     /**

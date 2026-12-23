@@ -101,7 +101,7 @@ function testId(name: string): string {
                     emit-value
                     map-options
                     :label="__('New time box length')"
-                    :hint="__('When you drag a to-do into the calendar')"
+                    :hint="__('When you drag a focus item into the calendar')"
                     :options="itemLengthOptions"
                     :error="!!errors.new_item_minutes"
                     :error-message="errors.new_item_minutes"

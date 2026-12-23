@@ -2,14 +2,14 @@
 
 namespace Database\Factories;
 
-use App\Models\TodoItem;
+use App\Models\FocusItem;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<TodoItem>
+ * @extends Factory<FocusItem>
  */
-class TodoItemFactory extends Factory
+class FocusItemFactory extends Factory
 {
     /**
      * Define the model's default state.

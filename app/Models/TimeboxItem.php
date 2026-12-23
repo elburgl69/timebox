@@ -13,7 +13,7 @@ use InvalidArgumentException;
 /**
  * @property int $id
  * @property int $timebox_calendar_id
- * @property int|null $todo_item_id
+ * @property int|null $focus_item_id
  * @property string $title
  * @property string|null $description
  * @property Carbon $starts_at
@@ -21,7 +21,7 @@ use InvalidArgumentException;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['timebox_calendar_id', 'todo_item_id', 'title', 'description', 'starts_at', 'ends_at'])]
+#[Fillable(['timebox_calendar_id', 'focus_item_id', 'title', 'description', 'starts_at', 'ends_at'])]
 class TimeboxItem extends Model
 {
     /** @use HasFactory<TimeboxItemFactory> */
@@ -63,12 +63,12 @@ class TimeboxItem extends Model
     }
 
     /**
-     * The todo item this time block is planned for, if any.
+     * The focus item this time block is planned for, if any.
      *
-     * @return BelongsTo<TodoItem, $this>
+     * @return BelongsTo<FocusItem, $this>
      */
-    public function todoItem(): BelongsTo
+    public function focusItem(): BelongsTo
     {
-        return $this->belongsTo(TodoItem::class);
+        return $this->belongsTo(FocusItem::class);
     }
 }

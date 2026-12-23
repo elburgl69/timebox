@@ -59,7 +59,7 @@ import { dashboard, login, register } from '@/routes';
                     <p class="text-body1 text-muted">
                         {{
                             __(
-                                'Plan your work in timeboxes, keep track of your to-dos, and share them with your group or organisation.',
+                                'Plan your work in timeboxes, keep track of your focus items, and share them with your group or organisation.',
                             )
                         }}
                     </p>

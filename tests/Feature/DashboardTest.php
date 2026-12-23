@@ -1,9 +1,9 @@
 <?php
 
-use App\Enums\TodoStatus;
+use App\Enums\FocusStatus;
+use App\Models\FocusItem;
 use App\Models\TimeboxCalendar;
 use App\Models\TimeboxItem;
-use App\Models\TodoItem;
 use App\Models\User;
 use App\Models\UserSetting;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -117,12 +117,12 @@ test('an invalid date is rejected', function () {
 test('the calendar shows only the user\'s own time boxes inside the window', function () {
     $user = User::factory()->create();
     $calendar = TimeboxCalendar::factory()->for($user)->create();
-    $todo = TodoItem::factory()->create(['creating_user_id' => $user->id]);
+    $focusItem = FocusItem::factory()->create(['creating_user_id' => $user->id]);
 
     $inside = TimeboxItem::factory()->for($calendar)->create([
         'title' => 'Write report',
         'description' => 'Quarterly numbers',
-        'todo_item_id' => $todo->id,
+        'focus_item_id' => $focusItem->id,
         'starts_at' => '2027-01-12 09:00:00',
         'ends_at' => '2027-01-12 09:30:00',
     ]);
@@ -146,7 +146,7 @@ test('the calendar shows only the user\'s own time boxes inside the window', fun
                     'description' => null,
                     'start' => '2027-01-09T10:00:00',
                     'end' => '2027-01-09T11:00:00',
-                    'todoItemId' => null,
+                    'focusItemId' => null,
                 ],
                 [
                     'id' => $inside->id,
@@ -154,27 +154,27 @@ test('the calendar shows only the user\'s own time boxes inside the window', fun
                     'description' => 'Quarterly numbers',
                     'start' => '2027-01-12T09:00:00',
                     'end' => '2027-01-12T09:30:00',
-                    'todoItemId' => $todo->id,
+                    'focusItemId' => $focusItem->id,
                 ],
             ]),
         );
 });
 
-test('the to-do panel lists the user\'s open to-dos, due first, with how often each is planned', function () {
+test('the focus item panel lists the user\'s open focus items, due first, with how often each is planned', function () {
     $user = User::factory()->create();
     $calendar = TimeboxCalendar::factory()->for($user)->create();
 
-    $later = TodoItem::factory()->create(['creating_user_id' => $user->id, 'title' => 'Later', 'due_at' => '2027-02-01 12:00:00']);
-    $soon = TodoItem::factory()->create(['creating_user_id' => $user->id, 'title' => 'Soon', 'due_at' => '2027-01-08 12:00:00', 'status' => TodoStatus::OnHold]);
-    $undated = TodoItem::factory()->create(['creating_user_id' => $user->id, 'title' => 'Any time']);
-    TodoItem::factory()->create(['creating_user_id' => $user->id, 'status' => TodoStatus::Closed]);
-    TodoItem::factory()->create();
-    TimeboxItem::factory()->for($calendar)->count(2)->create(['todo_item_id' => $soon->id]);
+    $later = FocusItem::factory()->create(['creating_user_id' => $user->id, 'title' => 'Later', 'due_at' => '2027-02-01 12:00:00']);
+    $soon = FocusItem::factory()->create(['creating_user_id' => $user->id, 'title' => 'Soon', 'due_at' => '2027-01-08 12:00:00', 'status' => FocusStatus::OnHold]);
+    $undated = FocusItem::factory()->create(['creating_user_id' => $user->id, 'title' => 'Any time']);
+    FocusItem::factory()->create(['creating_user_id' => $user->id, 'status' => FocusStatus::Closed]);
+    FocusItem::factory()->create();
+    TimeboxItem::factory()->for($calendar)->count(2)->create(['focus_item_id' => $soon->id]);
 
     $this->actingAs($user)
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('todoItems', [
+            ->where('focusItems', [
                 ['id' => $soon->id, 'title' => 'Soon', 'dueAt' => '2027-01-08', 'plannedCount' => 2],
                 ['id' => $later->id, 'title' => 'Later', 'dueAt' => '2027-02-01', 'plannedCount' => 0],
                 ['id' => $undated->id, 'title' => 'Any time', 'dueAt' => null, 'plannedCount' => 0],

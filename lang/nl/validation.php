@@ -215,7 +215,7 @@ return [
         'description' => 'omschrijving',
         'starts_at' => 'begintijd',
         'ends_at' => 'eindtijd',
-        'todo_item_id' => 'taak',
+        'focus_item_id' => 'focusitem',
         'new_item_minutes' => 'lengte nieuw tijdblok',
         'calendar_interval_minutes' => 'agenda-interval',
         'calendar_days' => 'aantal dagen',

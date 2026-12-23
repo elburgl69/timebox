@@ -1,8 +1,8 @@
 <?php
 
+use App\Models\FocusItem;
 use App\Models\TimeboxCalendar;
 use App\Models\TimeboxItem;
-use App\Models\TodoItem;
 
 test('a timebox item belongs to a calendar and stores its time block', function () {
     $calendar = TimeboxCalendar::factory()->create();
@@ -24,22 +24,22 @@ test('a timebox item belongs to a calendar and stores its time block', function 
         ->and($timeboxItem->ends_at->toDateTimeString())->toBe('2027-01-12 10:30:00');
 });
 
-test('a timebox item can be planned for a todo item', function () {
-    $todoItem = TodoItem::factory()->create();
+test('a timebox item can be planned for a focus item', function () {
+    $focusItem = FocusItem::factory()->create();
 
-    $timeboxItem = TimeboxItem::factory()->create(['todo_item_id' => $todoItem->id]);
+    $timeboxItem = TimeboxItem::factory()->create(['focus_item_id' => $focusItem->id]);
 
-    expect($timeboxItem->todoItem->is($todoItem))->toBeTrue()
-        ->and($todoItem->timeboxItems->pluck('id')->all())->toBe([$timeboxItem->id]);
+    expect($timeboxItem->focusItem->is($focusItem))->toBeTrue()
+        ->and($focusItem->timeboxItems->pluck('id')->all())->toBe([$timeboxItem->id]);
 });
 
-test('deleting a todo item keeps its timebox items but unlinks them', function () {
-    $todoItem = TodoItem::factory()->create();
-    $timeboxItem = TimeboxItem::factory()->create(['todo_item_id' => $todoItem->id]);
+test('deleting a focus item keeps its timebox items but unlinks them', function () {
+    $focusItem = FocusItem::factory()->create();
+    $timeboxItem = TimeboxItem::factory()->create(['focus_item_id' => $focusItem->id]);
 
-    $todoItem->delete();
+    $focusItem->delete();
 
-    expect($timeboxItem->refresh()->todo_item_id)->toBeNull();
+    expect($timeboxItem->refresh()->focus_item_id)->toBeNull();
 });
 
 test('deleting a calendar deletes its timebox items', function () {

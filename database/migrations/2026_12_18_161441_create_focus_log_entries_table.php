@@ -11,15 +11,15 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('todo_log_entries', function (Blueprint $table) {
+        Schema::create('focus_log_entries', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('todo_item_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('focus_item_id')->constrained()->cascadeOnDelete();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->dateTime('logged_at');
             $table->longText('log');
             $table->timestamps();
 
-            $table->index(['todo_item_id', 'logged_at', 'user_id']);
+            $table->index(['focus_item_id', 'logged_at', 'user_id']);
         });
     }
 
@@ -28,6 +28,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('todo_log_entries');
+        Schema::dropIfExists('focus_log_entries');
     }
 };

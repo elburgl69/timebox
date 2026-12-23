@@ -45,7 +45,7 @@ function openItem(info: EventClickInfo): void {
 }
 
 /** Props reloaded after a time box is planned or moved. */
-const reloadedProps = ['timeboxItems', 'todoItems'];
+const reloadedProps = ['timeboxItems', 'focusItems'];
 
 /**
  * The calendar runs in UTC, and the server stores wall-clock times without an offset,
@@ -61,7 +61,7 @@ const events = computed<EventInput[]>(() =>
         title: item.title,
         start: item.start,
         end: item.end,
-        extendedProps: { todoItemId: item.todoItemId },
+        extendedProps: { focusItemId: item.focusItemId },
     })),
 );
 
@@ -84,11 +84,11 @@ function saveMovedEvent(info: EventDropInfo | EventResizeDoneInfo): void {
     });
 }
 
-/** A to-do was dropped from the drawer panel: plan a time box for it. */
-function planDroppedTodo(info: EventReceiveInfo): void {
+/** A focus item was dropped from the drawer panel: plan a time box for it. */
+function planDroppedFocusItem(info: EventReceiveInfo): void {
     router.visit(store(), {
         data: {
-            todo_item_id: info.event.extendedProps.todoItemId,
+            focus_item_id: info.event.extendedProps.focusItemId,
             starts_at: toWallClock(info.event.start),
             ends_at: toWallClock(info.event.end),
         },
@@ -101,7 +101,7 @@ function planDroppedTodo(info: EventReceiveInfo): void {
             info.event.remove();
             Notify.create({
                 type: 'negative',
-                message: __('The to-do could not be planned.'),
+                message: __('The focus item could not be planned.'),
             });
         },
     });
@@ -149,7 +149,7 @@ const options = computed<CalendarOptions>(() => ({
     events: events.value,
     eventDrop: saveMovedEvent,
     eventResize: saveMovedEvent,
-    eventReceive: planDroppedTodo,
+    eventReceive: planDroppedFocusItem,
     eventClick: openItem,
     datesSet: (info: DatesSetInfo) => {
         title.value = info.view.title;

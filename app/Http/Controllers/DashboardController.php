@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\TodoStatus;
+use App\Enums\FocusStatus;
+use App\Models\FocusItem;
 use App\Models\TimeboxItem;
-use App\Models\TodoItem;
 use App\Models\User;
 use App\Support\CalendarWindow;
 use Carbon\CarbonImmutable;
@@ -14,7 +14,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The dashboard: the user's timebox calendar, and their open to-dos to drag into it.
+ * The dashboard: the user's timebox calendar, and their open focus items to drag into it.
  */
 class DashboardController extends Controller
 {
@@ -61,21 +61,21 @@ class DashboardController extends Controller
                     'description' => $item->description,
                     'start' => $item->starts_at->format(self::DATETIME_FORMAT),
                     'end' => $item->ends_at->format(self::DATETIME_FORMAT),
-                    'todoItemId' => $item->todo_item_id,
+                    'focusItemId' => $item->focus_item_id,
                 ])
                 ->all(),
-            'todoItems' => fn (): array => $user->todoItems()
-                ->where('status', '!=', TodoStatus::Closed)
+            'focusItems' => fn (): array => $user->focusItems()
+                ->where('status', '!=', FocusStatus::Closed)
                 ->withCount('timeboxItems')
                 ->orderByRaw('due_at is null')
                 ->orderBy('due_at')
                 ->orderBy('title')
                 ->get()
-                ->map(fn (TodoItem $todo): array => [
-                    'id' => $todo->id,
-                    'title' => $todo->title,
-                    'dueAt' => $todo->due_at?->toDateString(),
-                    'plannedCount' => (int) $todo->getAttribute('timebox_items_count'),
+                ->map(fn (FocusItem $focusItem): array => [
+                    'id' => $focusItem->id,
+                    'title' => $focusItem->title,
+                    'dueAt' => $focusItem->due_at?->toDateString(),
+                    'plannedCount' => (int) $focusItem->getAttribute('timebox_items_count'),
                 ])
                 ->all(),
         ]);

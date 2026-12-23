@@ -3,14 +3,14 @@
 namespace App\Http\Requests;
 
 use App\Concerns\TimeboxItemTimeRules;
-use App\Enums\TodoStatus;
-use App\Models\TodoItem;
+use App\Enums\FocusStatus;
+use App\Models\FocusItem;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * Plans a time box for one of the user's open to-dos, dropped on the calendar.
+ * Plans a time box for one of the user's open focus items, dropped on the calendar.
  */
 class StoreTimeboxItemRequest extends FormRequest
 {
@@ -24,12 +24,12 @@ class StoreTimeboxItemRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'todo_item_id' => [
+            'focus_item_id' => [
                 'required',
                 'integer',
-                Rule::exists(TodoItem::class, 'id')
+                Rule::exists(FocusItem::class, 'id')
                     ->where('user_id', $this->user()?->id)
-                    ->whereNot('status', TodoStatus::Closed->value),
+                    ->whereNot('status', FocusStatus::Closed->value),
             ],
             ...$this->timeboxItemTimeRules(),
         ];

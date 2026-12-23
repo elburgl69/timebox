@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use App\Enums\TodoStatus;
-use Database\Factories\TodoItemFactory;
+use App\Enums\FocusStatus;
+use Database\Factories\FocusItemFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -20,14 +20,14 @@ use Illuminate\Support\Carbon;
  * @property string|null $description
  * @property bool $is_group
  * @property Carbon|null $due_at
- * @property TodoStatus $status
+ * @property FocusStatus $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
 #[Fillable(['parent_id', 'creating_user_id', 'user_id', 'title', 'description', 'is_group', 'due_at', 'status'])]
-class TodoItem extends Model
+class FocusItem extends Model
 {
-    /** @use HasFactory<TodoItemFactory> */
+    /** @use HasFactory<FocusItemFactory> */
     use HasFactory;
 
     /**
@@ -40,42 +40,42 @@ class TodoItem extends Model
         return [
             'is_group' => 'boolean',
             'due_at' => 'datetime',
-            'status' => TodoStatus::class,
+            'status' => FocusStatus::class,
         ];
     }
 
     /**
-     * The todo item this item is a sub item of.
+     * The focus item this item is a sub item of.
      *
-     * @return BelongsTo<TodoItem, $this>
+     * @return BelongsTo<FocusItem, $this>
      */
     public function parent(): BelongsTo
     {
-        return $this->belongsTo(TodoItem::class, 'parent_id');
+        return $this->belongsTo(FocusItem::class, 'parent_id');
     }
 
     /**
-     * The sub items of this todo item.
+     * The sub items of this focus item.
      *
-     * @return HasMany<TodoItem, $this>
+     * @return HasMany<FocusItem, $this>
      */
     public function children(): HasMany
     {
-        return $this->hasMany(TodoItem::class, 'parent_id');
+        return $this->hasMany(FocusItem::class, 'parent_id');
     }
 
     /**
-     * The progress log of this todo item, oldest first.
+     * The progress log of this focus item, oldest first.
      *
-     * @return HasMany<TodoLogEntry, $this>
+     * @return HasMany<FocusLogEntry, $this>
      */
     public function logEntries(): HasMany
     {
-        return $this->hasMany(TodoLogEntry::class)->orderBy('logged_at')->orderBy('id');
+        return $this->hasMany(FocusLogEntry::class)->orderBy('logged_at')->orderBy('id');
     }
 
     /**
-     * The time blocks planned for this todo item.
+     * The time blocks planned for this focus item.
      *
      * @return HasMany<TimeboxItem, $this>
      */
@@ -85,7 +85,7 @@ class TodoItem extends Model
     }
 
     /**
-     * The user who created this todo item.
+     * The user who created this focus item.
      *
      * @return BelongsTo<User, $this>
      */
@@ -95,7 +95,7 @@ class TodoItem extends Model
     }
 
     /**
-     * The user this todo item is currently assigned to.
+     * The user this focus item is currently assigned to.
      *
      * @return BelongsTo<User, $this>
      */
