@@ -20,6 +20,7 @@ export type CalendarConfig = {
 export type TimeboxItem = {
     id: number;
     title: string;
+    description: string | null;
     start: string;
     end: string;
     todoItemId: number | null;

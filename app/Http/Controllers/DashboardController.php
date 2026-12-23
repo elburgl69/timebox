@@ -57,6 +57,7 @@ class DashboardController extends Controller
                 ->map(fn (TimeboxItem $item): array => [
                     'id' => $item->id,
                     'title' => $item->title,
+                    'description' => $item->description,
                     'start' => $item->starts_at->format(self::DATETIME_FORMAT),
                     'end' => $item->ends_at->format(self::DATETIME_FORMAT),
                     'todoItemId' => $item->todo_item_id,

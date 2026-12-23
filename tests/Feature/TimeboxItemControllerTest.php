@@ -122,3 +122,104 @@ test('guests cannot plan or move time boxes', function () {
     $this->post(route('timebox-items.store'))->assertRedirect(route('login'));
     $this->patch(route('timebox-items.update', $item))->assertRedirect(route('login'));
 });
+
+test('a time box\'s title and description can be edited without changing its times', function () {
+    $user = User::factory()->create();
+    $item = TimeboxItem::factory()
+        ->for(TimeboxCalendar::factory()->for($user))
+        ->create(['starts_at' => '2027-01-06 09:00:00', 'ends_at' => '2027-01-06 09:30:00']);
+
+    $this->actingAs($user)
+        ->from(route('dashboard'))
+        ->patch(route('timebox-items.update', $item), [
+            'title' => 'Write the report',
+            'description' => 'First draft only.',
+        ])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('dashboard'));
+
+    $item->refresh();
+
+    expect($item->title)->toBe('Write the report')
+        ->and($item->description)->toBe('First draft only.')
+        ->and($item->starts_at->format('Y-m-d H:i'))->toBe('2027-01-06 09:00')
+        ->and($item->ends_at->format('Y-m-d H:i'))->toBe('2027-01-06 09:30');
+});
+
+test('a time box\'s description can be cleared', function () {
+    $user = User::factory()->create();
+    $item = TimeboxItem::factory()->for(TimeboxCalendar::factory()->for($user))->create(['description' => 'Old notes']);
+
+    $this->actingAs($user)->patch(route('timebox-items.update', $item), [
+        'title' => $item->title,
+        'description' => null,
+    ])->assertSessionHasNoErrors();
+
+    expect($item->refresh()->description)->toBeNull();
+});
+
+test('an edited time box needs a title of at most 255 characters', function (string $title) {
+    $user = User::factory()->create();
+    $item = TimeboxItem::factory()->for(TimeboxCalendar::factory()->for($user))->create(['title' => 'Original']);
+
+    $this->actingAs($user)
+        ->patch(route('timebox-items.update', $item), ['title' => $title])
+        ->assertSessionHasErrors('title');
+
+    expect($item->refresh()->title)->toBe('Original');
+})->with([
+    'empty' => [''],
+    'too long' => [str_repeat('a', 256)],
+]);
+
+test('a start or end time cannot be changed on its own', function (array $times, string $field) {
+    $user = User::factory()->create();
+    $item = TimeboxItem::factory()->for(TimeboxCalendar::factory()->for($user))->create();
+
+    $this->actingAs($user)
+        ->patch(route('timebox-items.update', $item), $times)
+        ->assertSessionHasErrors($field);
+})->with([
+    'only a start' => [['starts_at' => '2027-01-07T13:15:00'], 'ends_at'],
+    'only an end' => [['ends_at' => '2027-01-07T13:15:00'], 'starts_at'],
+]);
+
+test('a user cannot edit another user\'s time box', function () {
+    $item = TimeboxItem::factory()->create(['title' => 'Original']);
+
+    $this->actingAs(User::factory()->create())
+        ->patch(route('timebox-items.update', $item), ['title' => 'Taken over'])
+        ->assertForbidden();
+
+    expect($item->refresh()->title)->toBe('Original');
+});
+
+test('a user can delete a time box, which leaves its to-do in place', function () {
+    $user = User::factory()->create();
+    $todo = TodoItem::factory()->create(['creating_user_id' => $user->id]);
+    $item = TimeboxItem::factory()->for(TimeboxCalendar::factory()->for($user))->create(['todo_item_id' => $todo->id]);
+
+    $this->actingAs($user)
+        ->from(route('dashboard'))
+        ->delete(route('timebox-items.destroy', $item))
+        ->assertRedirect(route('dashboard'));
+
+    expect(TimeboxItem::find($item->id))->toBeNull()
+        ->and($todo->fresh())->not->toBeNull();
+});
+
+test('a user cannot delete another user\'s time box', function () {
+    $item = TimeboxItem::factory()->create();
+
+    $this->actingAs(User::factory()->create())
+        ->delete(route('timebox-items.destroy', $item))
+        ->assertForbidden();
+
+    expect(TimeboxItem::find($item->id))->not->toBeNull();
+});
+
+test('guests cannot delete time boxes', function () {
+    $item = TimeboxItem::factory()->create();
+
+    $this->delete(route('timebox-items.destroy', $item))->assertRedirect(route('login'));
+});

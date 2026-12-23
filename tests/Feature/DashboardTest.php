@@ -94,6 +94,7 @@ test('the calendar shows only the user\'s own time boxes inside the window', fun
 
     $inside = TimeboxItem::factory()->for($calendar)->create([
         'title' => 'Write report',
+        'description' => 'Quarterly numbers',
         'todo_item_id' => $todo->id,
         'starts_at' => '2027-01-12 09:00:00',
         'ends_at' => '2027-01-12 09:30:00',
@@ -108,6 +109,7 @@ test('the calendar shows only the user\'s own time boxes inside the window', fun
             ->where('timeboxItems', [[
                 'id' => $inside->id,
                 'title' => 'Write report',
+                'description' => 'Quarterly numbers',
                 'start' => '2027-01-12T09:00:00',
                 'end' => '2027-01-12T09:30:00',
                 'todoItemId' => $todo->id,
