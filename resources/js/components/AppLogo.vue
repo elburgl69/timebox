@@ -16,7 +16,7 @@ const name = usePage().props.name;
             rounded
             color="primary"
             text-color="white"
-            icon="timer"
+            icon="calendar_month"
         />
         <span v-if="showName" class="q-ml-sm text-weight-bold ellipsis">
             {{ name }}

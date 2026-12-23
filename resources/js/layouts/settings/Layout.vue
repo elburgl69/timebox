@@ -23,7 +23,7 @@ const sidebarNavItems = computed<NavItem[]>(() => [
     {
         title: translatable('Timebox'),
         href: editTimebox(),
-        icon: 'schedule',
+        icon: 'calendar_month',
     },
     {
         title: translatable('Security'),
