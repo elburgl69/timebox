@@ -13,7 +13,7 @@ const props = defineProps<{
 const isOpen = defineModel<boolean>({ required: true });
 
 /** Props reloaded after an edit or delete. */
-const reloadedProps = ['timeboxItems', 'todoItems'];
+const reloadedProps = ['timeboxItems', 'focusItems'];
 
 const form = useForm({
     title: '',
@@ -173,7 +173,7 @@ function deleteItem(): void {
                     <p class="text-body2 text-muted q-mt-sm q-mb-none">
                         {{
                             __(
-                                'Are you sure you want to delete ":title"? The to-do it was planned for stays in your list.',
+                                'Are you sure you want to delete ":title"? The focus item it was planned for stays in your list.',
                                 { title: item?.title ?? '' },
                             )
                         }}

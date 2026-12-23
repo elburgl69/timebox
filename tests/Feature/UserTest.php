@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\TodoItem;
+use App\Models\FocusItem;
 use App\Models\User;
 
 test('a user stores the profile fields from the requirements', function () {
@@ -46,15 +46,15 @@ test('a new user is not a beheerder and has no profile details yet', function ()
         ->and($user->postcode)->toBeNull();
 });
 
-test('a user has the todo items assigned to them and the ones they created', function () {
+test('a user has the focus items assigned to them and the ones they created', function () {
     $creator = User::factory()->create();
     $assignee = User::factory()->create();
-    $todoItem = TodoItem::factory()->create([
+    $focusItem = FocusItem::factory()->create([
         'creating_user_id' => $creator->id,
         'user_id' => $assignee->id,
     ]);
 
-    expect($assignee->todoItems->pluck('id')->all())->toBe([$todoItem->id])
-        ->and($creator->createdTodoItems->pluck('id')->all())->toBe([$todoItem->id])
-        ->and($creator->todoItems)->toBeEmpty();
+    expect($assignee->focusItems->pluck('id')->all())->toBe([$focusItem->id])
+        ->and($creator->createdFocusItems->pluck('id')->all())->toBe([$focusItem->id])
+        ->and($creator->focusItems)->toBeEmpty();
 });

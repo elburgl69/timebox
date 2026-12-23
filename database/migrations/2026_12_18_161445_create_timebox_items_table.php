@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('timebox_items', function (Blueprint $table) {
             $table->id();
             $table->foreignId('timebox_calendar_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('todo_item_id')->nullable()->constrained()->nullOnDelete();
+            $table->foreignId('focus_item_id')->nullable()->constrained()->nullOnDelete();
             $table->string('title');
             $table->longText('description')->nullable();
             $table->dateTime('starts_at');

@@ -25,11 +25,11 @@ export type TimeboxItem = {
     description: string | null;
     start: string;
     end: string;
-    todoItemId: number | null;
+    focusItemId: number | null;
 };
 
-/** An open to-do in the dashboard's drawer panel. */
-export type TodoItemSummary = {
+/** An open focus item in the dashboard's drawer panel. */
+export type FocusItemSummary = {
     id: number;
     title: string;
     /** YYYY-MM-DD, or null without a due date. */

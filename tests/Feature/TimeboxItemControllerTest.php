@@ -1,20 +1,20 @@
 <?php
 
-use App\Enums\TodoStatus;
+use App\Enums\FocusStatus;
+use App\Models\FocusItem;
 use App\Models\TimeboxCalendar;
 use App\Models\TimeboxItem;
-use App\Models\TodoItem;
 use App\Models\User;
 
-test('dropping a to-do on the calendar plans a time box for it in the user\'s calendar', function () {
+test('dropping a focus item on the calendar plans a time box for it in the user\'s calendar', function () {
     $user = User::factory()->create();
     $calendar = TimeboxCalendar::factory()->for($user)->create();
-    $todo = TodoItem::factory()->create(['creating_user_id' => $user->id, 'title' => 'Write report']);
+    $focusItem = FocusItem::factory()->create(['creating_user_id' => $user->id, 'title' => 'Write report']);
 
     $this->actingAs($user)
         ->from(route('dashboard'))
         ->post(route('timebox-items.store'), [
-            'todo_item_id' => $todo->id,
+            'focus_item_id' => $focusItem->id,
             'starts_at' => '2027-01-06T09:00:00',
             'ends_at' => '2027-01-06T09:30:00',
         ])
@@ -24,7 +24,7 @@ test('dropping a to-do on the calendar plans a time box for it in the user\'s ca
     $item = TimeboxItem::sole();
 
     expect($item->timebox_calendar_id)->toBe($calendar->id)
-        ->and($item->todo_item_id)->toBe($todo->id)
+        ->and($item->focus_item_id)->toBe($focusItem->id)
         ->and($item->title)->toBe('Write report')
         ->and($item->starts_at->format('Y-m-d H:i'))->toBe('2027-01-06 09:00')
         ->and($item->ends_at->format('Y-m-d H:i'))->toBe('2027-01-06 09:30');
@@ -32,10 +32,10 @@ test('dropping a to-do on the calendar plans a time box for it in the user\'s ca
 
 test('a user without a calendar gets one when planning their first time box', function () {
     $user = User::factory()->create();
-    $todo = TodoItem::factory()->create(['creating_user_id' => $user->id]);
+    $focusItem = FocusItem::factory()->create(['creating_user_id' => $user->id]);
 
     $this->actingAs($user)->post(route('timebox-items.store'), [
-        'todo_item_id' => $todo->id,
+        'focus_item_id' => $focusItem->id,
         'starts_at' => '2027-01-06T09:00:00',
         'ends_at' => '2027-01-06T09:30:00',
     ])->assertSessionHasNoErrors();
@@ -43,28 +43,28 @@ test('a user without a calendar gets one when planning their first time box', fu
     expect($user->timeboxItems()->count())->toBe(1);
 });
 
-test('a time box cannot be planned for a to-do the user may not plan', function (Closure $makeTodo) {
+test('a time box cannot be planned for a focus item the user may not plan', function (Closure $makeFocusItem) {
     $user = User::factory()->create();
-    $todo = $makeTodo($user);
+    $focusItem = $makeFocusItem($user);
 
     $this->actingAs($user)->post(route('timebox-items.store'), [
-        'todo_item_id' => $todo->id,
+        'focus_item_id' => $focusItem->id,
         'starts_at' => '2027-01-06T09:00:00',
         'ends_at' => '2027-01-06T09:30:00',
-    ])->assertSessionHasErrors('todo_item_id');
+    ])->assertSessionHasErrors('focus_item_id');
 
     expect(TimeboxItem::count())->toBe(0);
 })->with([
-    'another user\'s to-do' => [fn (User $user) => TodoItem::factory()->create()],
-    'a closed to-do' => [fn (User $user) => TodoItem::factory()->create(['creating_user_id' => $user->id, 'status' => TodoStatus::Closed])],
+    'another user\'s focus item' => [fn (User $user) => FocusItem::factory()->create()],
+    'a closed focus item' => [fn (User $user) => FocusItem::factory()->create(['creating_user_id' => $user->id, 'status' => FocusStatus::Closed])],
 ]);
 
 test('a time box must end after it starts', function (string $field, array $times) {
     $user = User::factory()->create();
-    $todo = TodoItem::factory()->create(['creating_user_id' => $user->id]);
+    $focusItem = FocusItem::factory()->create(['creating_user_id' => $user->id]);
 
     $this->actingAs($user)
-        ->post(route('timebox-items.store'), ['todo_item_id' => $todo->id, ...$times])
+        ->post(route('timebox-items.store'), ['focus_item_id' => $focusItem->id, ...$times])
         ->assertSessionHasErrors($field);
 })->with([
     'end before start' => ['ends_at', ['starts_at' => '2027-01-06T09:00:00', 'ends_at' => '2027-01-06T08:30:00']],
@@ -194,10 +194,10 @@ test('a user cannot edit another user\'s time box', function () {
     expect($item->refresh()->title)->toBe('Original');
 });
 
-test('a user can delete a time box, which leaves its to-do in place', function () {
+test('a user can delete a time box, which leaves its focus item in place', function () {
     $user = User::factory()->create();
-    $todo = TodoItem::factory()->create(['creating_user_id' => $user->id]);
-    $item = TimeboxItem::factory()->for(TimeboxCalendar::factory()->for($user))->create(['todo_item_id' => $todo->id]);
+    $focusItem = FocusItem::factory()->create(['creating_user_id' => $user->id]);
+    $item = TimeboxItem::factory()->for(TimeboxCalendar::factory()->for($user))->create(['focus_item_id' => $focusItem->id]);
 
     $this->actingAs($user)
         ->from(route('dashboard'))
@@ -205,7 +205,7 @@ test('a user can delete a time box, which leaves its to-do in place', function (
         ->assertRedirect(route('dashboard'));
 
     expect(TimeboxItem::find($item->id))->toBeNull()
-        ->and($todo->fresh())->not->toBeNull();
+        ->and($focusItem->fresh())->not->toBeNull();
 });
 
 test('a user cannot delete another user\'s time box', function () {

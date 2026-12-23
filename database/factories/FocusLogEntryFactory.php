@@ -2,14 +2,14 @@
 
 namespace Database\Factories;
 
-use App\Models\TodoItem;
-use App\Models\TodoLogEntry;
+use App\Models\FocusItem;
+use App\Models\FocusLogEntry;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<TodoLogEntry>
+ * @extends Factory<FocusLogEntry>
  */
-class TodoLogEntryFactory extends Factory
+class FocusLogEntryFactory extends Factory
 {
     /**
      * Define the model's default state.
@@ -19,8 +19,8 @@ class TodoLogEntryFactory extends Factory
     public function definition(): array
     {
         return [
-            'todo_item_id' => TodoItem::factory(),
-            'user_id' => fn (array $attributes) => TodoItem::whereKey($attributes['todo_item_id'])->firstOrFail()->user_id,
+            'focus_item_id' => FocusItem::factory(),
+            'user_id' => fn (array $attributes) => FocusItem::whereKey($attributes['focus_item_id'])->firstOrFail()->user_id,
             'logged_at' => now(),
             'log' => fake()->paragraph(),
         ];

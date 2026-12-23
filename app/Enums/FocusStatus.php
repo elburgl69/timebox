@@ -3,9 +3,9 @@
 namespace App\Enums;
 
 /**
- * The statuses a todo item can have (requirement 2.2).
+ * The statuses a focus item can have (requirement 2.2).
  */
-enum TodoStatus: string
+enum FocusStatus: string
 {
     case Open = 'open';
     case OnHold = 'on_hold';

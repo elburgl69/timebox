@@ -6,12 +6,12 @@ import TimeboxCalendar from '@/components/TimeboxCalendar.vue';
 import { visitCalendarDate } from '@/lib/calendar';
 import { __, dateLocale, translatable } from '@/lib/i18n';
 import { dashboard } from '@/routes';
-import type { CalendarConfig, TimeboxItem, TodoItemSummary } from '@/types';
+import type { CalendarConfig, TimeboxItem, FocusItemSummary } from '@/types';
 
 const props = defineProps<{
     calendar: CalendarConfig;
     timeboxItems: TimeboxItem[];
-    todoItems: TodoItemSummary[];
+    focusItems: FocusItemSummary[];
 }>();
 
 defineOptions({
@@ -30,24 +30,24 @@ defineOptions({
 });
 
 /**
- * The to-do list lives in the drawer (teleported with `defer`), so make its items
+ * The focus item list lives in the drawer (teleported with `defer`), so make its items
  * draggable once the list element exists, and again if it is re-created.
  */
-const todoList = ref<HTMLElement | null>(null);
+const focusList = ref<HTMLElement | null>(null);
 let draggable: Draggable | null = null;
 
 watch(
-    todoList,
+    focusList,
     (element) => {
         draggable?.destroy();
         draggable = element
             ? new Draggable(element, {
-                  itemSelector: '.todo-draggable',
+                  itemSelector: '.focus-draggable',
                   eventData: (item: HTMLElement) => ({
-                      title: item.dataset.todoTitle ?? '',
+                      title: item.dataset.focusTitle ?? '',
                       duration: { minutes: props.calendar.newItemMinutes },
                       extendedProps: {
-                          todoItemId: Number(item.dataset.todoId),
+                          focusItemId: Number(item.dataset.focusId),
                       },
                   }),
               })
@@ -112,53 +112,60 @@ function formatDueDate(date: string): string {
 
                 <q-separator class="q-my-sm" />
 
-                <q-item-label header>{{ __('To-do items') }}</q-item-label>
+                <q-item-label header>{{ __('Focus items') }}</q-item-label>
 
                 <div
-                    v-if="todoItems.length"
+                    v-if="focusItems.length"
                     class="text-caption text-muted q-px-md q-mb-xs"
                 >
-                    {{ __('Drag a to-do into the calendar.') }}
+                    {{ __('Drag a focus item into the calendar.') }}
                 </div>
 
-                <div ref="todoList">
+                <div ref="focusList">
                     <q-list dense>
                         <q-item
-                            v-for="todo in todoItems"
-                            :key="todo.id"
-                            class="todo-draggable"
-                            :data-todo-id="todo.id"
-                            :data-todo-title="todo.title"
-                            data-test="todo-draggable"
+                            v-for="focusItem in focusItems"
+                            :key="focusItem.id"
+                            class="focus-draggable"
+                            :data-focus-id="focusItem.id"
+                            :data-focus-title="focusItem.title"
+                            data-test="focus-draggable"
                         >
                             <q-item-section
                                 avatar
-                                class="todo-draggable__handle"
+                                class="focus-draggable__handle"
                             >
                                 <q-icon name="drag_indicator" size="xs" />
                             </q-item-section>
                             <q-item-section>
                                 <q-item-label lines="2">{{
-                                    todo.title
+                                    focusItem.title
                                 }}</q-item-label>
-                                <q-item-label v-if="todo.dueAt" caption>
+                                <q-item-label v-if="focusItem.dueAt" caption>
                                     {{
                                         __('Due :date', {
-                                            date: formatDueDate(todo.dueAt),
+                                            date: formatDueDate(
+                                                focusItem.dueAt,
+                                            ),
                                         })
                                     }}
                                 </q-item-label>
                             </q-item-section>
-                            <q-item-section v-if="todo.plannedCount > 0" side>
+                            <q-item-section
+                                v-if="focusItem.plannedCount > 0"
+                                side
+                            >
                                 <q-badge
                                     color="primary"
-                                    :label="todo.plannedCount"
+                                    :label="focusItem.plannedCount"
                                     :aria-label="
-                                        plannedLabel(todo.plannedCount)
+                                        plannedLabel(focusItem.plannedCount)
                                     "
                                 >
                                     <q-tooltip>
-                                        {{ plannedLabel(todo.plannedCount) }}
+                                        {{
+                                            plannedLabel(focusItem.plannedCount)
+                                        }}
                                     </q-tooltip>
                                 </q-badge>
                             </q-item-section>
@@ -167,10 +174,10 @@ function formatDueDate(date: string): string {
                 </div>
 
                 <div
-                    v-if="!todoItems.length"
+                    v-if="!focusItems.length"
                     class="text-caption text-muted q-px-md"
                 >
-                    {{ __('No open to-do items.') }}
+                    {{ __('No open focus items.') }}
                 </div>
             </div>
         </Teleport>
@@ -205,11 +212,11 @@ function formatDueDate(date: string): string {
     overflow: hidden;
 }
 
-.todo-draggable {
+.focus-draggable {
     cursor: grab;
 }
 
-.todo-draggable__handle {
+.focus-draggable__handle {
     min-width: 28px;
 }
 </style>
