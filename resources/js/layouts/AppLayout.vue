@@ -8,7 +8,7 @@ import UserInfo from '@/components/UserInfo.vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { translatable } from '@/lib/i18n';
 import { toUrl, visitLink } from '@/lib/utils';
-import { dashboard, logout } from '@/routes';
+import { calendar, logout } from '@/routes';
 import { edit as editProfile } from '@/routes/profile';
 import type { BreadcrumbItem, DrawerPanel, NavItem } from '@/types';
 
@@ -26,7 +26,7 @@ const { isCurrentUrl } = useCurrentUrl();
 const mainNavItems: NavItem[] = [
     {
         title: translatable('Calendar'),
-        href: dashboard(),
+        href: calendar(),
         icon: 'calendar_month',
     },
 ];
@@ -160,9 +160,9 @@ function handleLogout(): void {
                 <q-item
                     clickable
                     tag="a"
-                    :href="toUrl(dashboard())"
+                    :href="toUrl(calendar())"
                     class="q-mb-sm"
-                    @click="(event: Event) => visitLink(event, dashboard())"
+                    @click="(event: Event) => visitLink(event, calendar())"
                 >
                     <AppLogo :show-name="showDrawerLabels" />
                 </q-item>

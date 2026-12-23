@@ -16,15 +16,19 @@ beforeEach(function () {
 });
 
 test('guests are redirected to the login page', function () {
-    $response = $this->get(route('dashboard'));
+    $response = $this->get(route('calendar'));
     $response->assertRedirect(route('login'));
 });
 
-test('authenticated users can visit the dashboard', function () {
+test('the old dashboard address redirects to the calendar', function () {
+    $this->get('/dashboard')->assertRedirect('/calendar')->assertStatus(301);
+});
+
+test('authenticated users can visit the calendar', function () {
     $user = User::factory()->create();
     $this->actingAs($user);
 
-    $response = $this->get(route('dashboard'));
+    $response = $this->get(route('calendar'));
     $response->assertOk();
 });
 
@@ -40,9 +44,9 @@ test('the calendar follows the user\'s settings: days shown, interval and work h
     ]);
 
     $this->actingAs($user)
-        ->get(route('dashboard'))
+        ->get(route('calendar'))
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Dashboard')
+            ->component('Calendar')
             ->where('calendar', [
                 'start' => '2027-01-06',
                 'previousStart' => '2027-01-01',
@@ -62,7 +66,7 @@ test('users without settings get the default calendar', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)
-        ->get(route('dashboard'))
+        ->get(route('calendar'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('calendar.dayCount', 5)
             ->where('calendar.intervalMinutes', 15)
@@ -76,7 +80,7 @@ test('the calendar can start at another date', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)
-        ->get(route('dashboard', ['date' => '2027-01-14']))
+        ->get(route('calendar', ['date' => '2027-01-14']))
         ->assertInertia(fn (Assert $page) => $page
             ->where('calendar.start', '2027-01-14')
             ->where('calendar.nextStart', '2027-01-19'),
@@ -88,7 +92,7 @@ test('the calendar shows weekends too, and can start on one', function () {
     UserSetting::factory()->for($user)->create(['calendar_days' => 3]);
 
     $this->actingAs($user)
-        ->get(route('dashboard', ['date' => '2027-01-09']))
+        ->get(route('calendar', ['date' => '2027-01-09']))
         ->assertInertia(fn (Assert $page) => $page
             ->where('calendar.start', '2027-01-09')
             ->where('calendar.days', ['2027-01-09', '2027-01-10', '2027-01-11'])
@@ -100,7 +104,7 @@ test('an invalid date is rejected', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)
-        ->get(route('dashboard', ['date' => 'not-a-date']))
+        ->get(route('calendar', ['date' => 'not-a-date']))
         ->assertSessionHasErrors('date');
 });
 
@@ -133,7 +137,7 @@ test('the calendar shows only the user\'s own time boxes inside the window', fun
     TimeboxItem::factory()->create(['starts_at' => '2027-01-07 09:00:00', 'ends_at' => '2027-01-07 10:00:00']);
 
     $this->actingAs($user)
-        ->get(route('dashboard'))
+        ->get(route('calendar'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('timeboxItems', [
                 [
@@ -194,7 +198,7 @@ test('the focus item panel lists the user\'s open focus items, due first, with h
     ];
 
     $this->actingAs($user)
-        ->get(route('dashboard'))
+        ->get(route('calendar'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('focusItems', [
                 $details($soon->refresh(), ['parentId' => $later->id, 'parentTitle' => 'Later', 'dueAt' => '2027-01-08 12:30', 'plannedCount' => 2]),
@@ -204,7 +208,7 @@ test('the focus item panel lists the user\'s open focus items, due first, with h
         );
 });
 
-test('the dashboard offers the focus item statuses, and the user and their group and organisation members to assign to', function () {
+test('the calendar offers the focus item statuses, and the user and their group and organisation members to assign to', function () {
     $user = User::factory()->create(['name' => 'Leo']);
     $groupMember = User::factory()->create(['name' => 'Anna']);
     $organisationMember = User::factory()->create(['name' => 'Bram']);
@@ -213,7 +217,7 @@ test('the dashboard offers the focus item statuses, and the user and their group
     Organisation::factory()->create()->members()->attach([$user->id, $organisationMember->id]);
 
     $this->actingAs($user)
-        ->get(route('dashboard'))
+        ->get(route('calendar'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('assignees', [
                 ['id' => $groupMember->id, 'name' => 'Anna'],

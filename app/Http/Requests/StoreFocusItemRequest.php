@@ -10,7 +10,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Creates a focus item from the dashboard's focus item dialog: for a block selected in the calendar
+ * Creates a focus item from the calendar page's focus item dialog: for a block selected in the calendar
  * (starts_at and ends_at, which plan a time box for it), or for a time box that has no focus item yet.
  */
 class StoreFocusItemRequest extends FormRequest

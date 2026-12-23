@@ -12,14 +12,14 @@ test('dropping a focus item on the calendar plans a time box for it in the user\
     $focusItem = FocusItem::factory()->create(['creating_user_id' => $user->id, 'title' => 'Write report']);
 
     $this->actingAs($user)
-        ->from(route('dashboard'))
+        ->from(route('calendar'))
         ->post(route('timebox-items.store'), [
             'focus_item_id' => $focusItem->id,
             'starts_at' => '2027-01-06T09:00:00',
             'ends_at' => '2027-01-06T09:30:00',
         ])
         ->assertSessionHasNoErrors()
-        ->assertRedirect(route('dashboard'));
+        ->assertRedirect(route('calendar'));
 
     $item = TimeboxItem::sole();
 
@@ -79,13 +79,13 @@ test('moving or resizing a time box stores its new times', function () {
         ->create(['starts_at' => '2027-01-06 09:00:00', 'ends_at' => '2027-01-06 09:30:00']);
 
     $this->actingAs($user)
-        ->from(route('dashboard'))
+        ->from(route('calendar'))
         ->patch(route('timebox-items.update', $item), [
             'starts_at' => '2027-01-07T13:15:00',
             'ends_at' => '2027-01-07T14:00:00',
         ])
         ->assertSessionHasNoErrors()
-        ->assertRedirect(route('dashboard'));
+        ->assertRedirect(route('calendar'));
 
     $item->refresh();
 
@@ -130,13 +130,13 @@ test('a time box\'s title and description can be edited without changing its tim
         ->create(['starts_at' => '2027-01-06 09:00:00', 'ends_at' => '2027-01-06 09:30:00']);
 
     $this->actingAs($user)
-        ->from(route('dashboard'))
+        ->from(route('calendar'))
         ->patch(route('timebox-items.update', $item), [
             'title' => 'Write the report',
             'description' => 'First draft only.',
         ])
         ->assertSessionHasNoErrors()
-        ->assertRedirect(route('dashboard'));
+        ->assertRedirect(route('calendar'));
 
     $item->refresh();
 
@@ -200,9 +200,9 @@ test('a user can delete a time box, which leaves its focus item in place', funct
     $item = TimeboxItem::factory()->for(TimeboxCalendar::factory()->for($user))->create(['focus_item_id' => $focusItem->id]);
 
     $this->actingAs($user)
-        ->from(route('dashboard'))
+        ->from(route('calendar'))
         ->delete(route('timebox-items.destroy', $item))
-        ->assertRedirect(route('dashboard'));
+        ->assertRedirect(route('calendar'));
 
     expect(TimeboxItem::find($item->id))->toBeNull()
         ->and($focusItem->fresh())->not->toBeNull();

@@ -6,7 +6,7 @@ import FocusItemDialog from '@/components/FocusItemDialog.vue';
 import TimeboxCalendar from '@/components/TimeboxCalendar.vue';
 import { visitCalendarDate } from '@/lib/calendar';
 import { __, dateLocale, translatable } from '@/lib/i18n';
-import { dashboard } from '@/routes';
+import { calendar as calendarPage } from '@/routes';
 import type {
     Assignee,
     CalendarConfig,
@@ -30,7 +30,7 @@ defineOptions({
         breadcrumbs: [
             {
                 title: translatable('Calendar'),
-                href: dashboard(),
+                href: calendarPage(),
             },
         ],
         drawerPanel: {
@@ -227,7 +227,7 @@ function formatDueDate(dueAt: string): string {
             </div>
         </Teleport>
 
-        <q-card flat bordered class="dashboard-main" data-test="dashboard-main">
+        <q-card flat bordered class="calendar-main" data-test="calendar-main">
             <TimeboxCalendar
                 ref="calendarRef"
                 :calendar="calendar"
@@ -264,7 +264,7 @@ function formatDueDate(dueAt: string): string {
 }
 
 /* Fill the page: viewport minus the header (50px toolbar + 1px border) and q-page's 16px padding. */
-.dashboard-main {
+.calendar-main {
     height: calc(100vh - 51px - 32px);
     overflow: hidden;
 }

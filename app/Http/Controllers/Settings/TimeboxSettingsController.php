@@ -11,7 +11,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The user's own timebox settings (requirement 5.7), which the dashboard calendar follows.
+ * The user's own timebox settings (requirement 5.7), which the calendar page follows.
  */
 class TimeboxSettingsController extends Controller
 {

@@ -36,7 +36,7 @@ test('a selected block in the calendar creates a focus item with a time box for 
     $parent = FocusItem::factory()->create(['creating_user_id' => $user->id]);
 
     $this->actingAs($user)
-        ->from(route('dashboard'))
+        ->from(route('calendar'))
         ->post(route('focus-items.store'), focusItemInput([
             'user_id' => $user->id,
             'parent_id' => $parent->id,
@@ -46,7 +46,7 @@ test('a selected block in the calendar creates a focus item with a time box for 
             'ends_at' => '2027-01-06T10:30:00',
         ]))
         ->assertSessionHasNoErrors()
-        ->assertRedirect(route('dashboard'))
+        ->assertRedirect(route('calendar'))
         ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Focus item created.']);
 
     $focusItem = FocusItem::query()->where('title', 'Write report')->sole();
@@ -190,14 +190,14 @@ test('editing a focus item saves its fields and renames the time boxes planned f
     $parent = FocusItem::factory()->create(['creating_user_id' => $user->id]);
 
     $this->actingAs($user)
-        ->from(route('dashboard'))
+        ->from(route('calendar'))
         ->patch(route('focus-items.update', $focusItem), focusItemInput([
             'user_id' => $user->id,
             'parent_id' => $parent->id,
             'status' => FocusStatus::Closed->value,
         ]))
         ->assertSessionHasNoErrors()
-        ->assertRedirect(route('dashboard'))
+        ->assertRedirect(route('calendar'))
         ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Focus item saved.']);
 
     $focusItem->refresh();

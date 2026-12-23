@@ -9,7 +9,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Changes a focus item from the dashboard's focus item dialog.
+ * Changes a focus item from the calendar page's focus item dialog.
  */
 class UpdateFocusItemRequest extends FormRequest
 {

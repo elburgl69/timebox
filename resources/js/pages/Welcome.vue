@@ -3,7 +3,7 @@ import { Head } from '@inertiajs/vue3';
 import AppLogo from '@/components/AppLogo.vue';
 import LocaleSwitcher from '@/components/LocaleSwitcher.vue';
 import { toUrl, visitLink } from '@/lib/utils';
-import { dashboard, login, register } from '@/routes';
+import { calendar, login, register } from '@/routes';
 </script>
 
 <template>
@@ -22,8 +22,8 @@ import { dashboard, login, register } from '@/routes';
                     outline
                     no-caps
                     :label="__('Calendar')"
-                    :href="toUrl(dashboard())"
-                    @click="(event: Event) => visitLink(event, dashboard())"
+                    :href="toUrl(calendar())"
+                    @click="(event: Event) => visitLink(event, calendar())"
                 />
                 <template v-else>
                     <q-btn

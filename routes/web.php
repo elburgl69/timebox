@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\FocusItemController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\SubscriptionPaymentController;
@@ -11,8 +11,11 @@ Route::inertia('/', 'Welcome')->name('home');
 
 Route::put('locale', LocaleController::class)->name('locale.update');
 
+// The calendar page used to be called the dashboard; keep old links and bookmarks working.
+Route::permanentRedirect('dashboard', '/calendar');
+
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('dashboard', DashboardController::class)->name('dashboard');
+    Route::get('calendar', CalendarController::class)->name('calendar');
 
     Route::post('focus-items', [FocusItemController::class, 'store'])->name('focus-items.store');
     Route::patch('focus-items/{focusItem}', [FocusItemController::class, 'update'])->name('focus-items.update');

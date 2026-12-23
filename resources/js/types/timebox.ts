@@ -1,4 +1,4 @@
-/** The dashboard calendar's window and the user's settings (DashboardController). */
+/** The calendar page's window and the user's settings (CalendarController). */
 export type CalendarConfig = {
     /** First visible day, YYYY-MM-DD. */
     start: string;
@@ -47,7 +47,7 @@ export type FocusItemDetails = {
     dueAt: string | null;
 };
 
-/** An open focus item in the dashboard's drawer panel. */
+/** An open focus item in the calendar page's drawer panel. */
 export type FocusItemSummary = FocusItemDetails & {
     /** How many time boxes are planned for it. */
     plannedCount: number;
