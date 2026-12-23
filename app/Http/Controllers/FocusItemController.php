@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ReorderFocusItemsRequest;
 use App\Http\Requests\StoreFocusItemRequest;
 use App\Http\Requests\UpdateFocusItemRequest;
 use App\Models\FocusItem;
@@ -11,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 /**
- * Creates and edits focus items from the calendar page's focus item dialog.
+ * Creates and edits focus items from the calendar page's focus item dialog, and reorders the focus item list.
  */
 class FocusItemController extends Controller
 {
@@ -62,6 +63,26 @@ class FocusItemController extends Controller
         });
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Focus item saved.')]);
+
+        return back();
+    }
+
+    /**
+     * Number the user's focus items from 1 in the order of the list they dragged into shape.
+     */
+    public function reorder(ReorderFocusItemsRequest $request): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        /** @var list<int> $ids */
+        $ids = $request->validated('ids');
+
+        DB::transaction(function () use ($user, $ids): void {
+            foreach ($ids as $index => $id) {
+                $user->focusItems()->whereKey($id)->update(['display_order' => $index + 1]);
+            }
+        });
 
         return back();
     }

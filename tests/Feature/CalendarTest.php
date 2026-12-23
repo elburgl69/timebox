@@ -172,13 +172,13 @@ test('the calendar shows only the user\'s own time boxes inside the window', fun
         );
 });
 
-test('the focus item panel lists the user\'s open focus items, due first, with how often each is planned', function () {
+test('the focus item panel lists the user\'s open focus items in their display order, with how often each is planned', function () {
     $user = User::factory()->create();
     $calendar = TimeboxCalendar::factory()->for($user)->create();
 
-    $later = FocusItem::factory()->create(['creating_user_id' => $user->id, 'title' => 'Later', 'description' => 'Some day', 'due_at' => '2027-02-01 12:00:00']);
-    $soon = FocusItem::factory()->for($later, 'parent')->create(['creating_user_id' => $user->id, 'title' => 'Soon', 'description' => null, 'is_group' => true, 'due_at' => '2027-01-08 12:30:00', 'status' => FocusStatus::OnHold]);
-    $undated = FocusItem::factory()->create(['creating_user_id' => $user->id, 'title' => 'Any time', 'description' => null]);
+    $later = FocusItem::factory()->create(['creating_user_id' => $user->id, 'title' => 'Later', 'description' => 'Some day', 'due_at' => '2027-02-01 12:00:00', 'display_order' => 2]);
+    $soon = FocusItem::factory()->for($later, 'parent')->create(['creating_user_id' => $user->id, 'title' => 'Soon', 'description' => null, 'is_group' => true, 'due_at' => '2027-01-08 12:30:00', 'status' => FocusStatus::OnHold, 'display_order' => 1]);
+    $undated = FocusItem::factory()->create(['creating_user_id' => $user->id, 'title' => 'Any time', 'description' => null, 'display_order' => 3]);
     FocusItem::factory()->create(['creating_user_id' => $user->id, 'status' => FocusStatus::Closed]);
     FocusItem::factory()->create();
     TimeboxItem::factory()->for($calendar)->count(2)->create(['focus_item_id' => $soon->id]);

@@ -70,9 +70,8 @@ class CalendarController extends Controller
                 ->where('status', '!=', FocusStatus::Closed)
                 ->with('parent')
                 ->withCount('timeboxItems')
-                ->orderByRaw('due_at is null')
-                ->orderBy('due_at')
-                ->orderBy('title')
+                ->orderBy('display_order')
+                ->orderBy('id')
                 ->get()
                 ->map(fn (FocusItem $focusItem): array => [
                     ...self::focusItemDetails($focusItem),

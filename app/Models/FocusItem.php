@@ -21,10 +21,11 @@ use Illuminate\Support\Carbon;
  * @property bool $is_group
  * @property Carbon|null $due_at
  * @property FocusStatus $status
+ * @property int $display_order Position in the assignee's focus item list, from 1.
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['parent_id', 'creating_user_id', 'user_id', 'title', 'description', 'is_group', 'due_at', 'status'])]
+#[Fillable(['parent_id', 'creating_user_id', 'user_id', 'title', 'description', 'is_group', 'due_at', 'status', 'display_order'])]
 class FocusItem extends Model
 {
     /** @use HasFactory<FocusItemFactory> */
@@ -32,6 +33,32 @@ class FocusItem extends Model
 
     /** The format the focus item dialog exchanges a due date in. */
     public const string DUE_AT_FORMAT = 'Y-m-d H:i';
+
+    /**
+     * A new focus item, or one assigned to another user, goes to the end of its assignee's list.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (FocusItem $focusItem): void {
+            if (! $focusItem->display_order) {
+                $focusItem->display_order = self::nextDisplayOrder($focusItem->user_id);
+            }
+        });
+
+        static::updating(function (FocusItem $focusItem): void {
+            if ($focusItem->isDirty('user_id') && ! $focusItem->isDirty('display_order')) {
+                $focusItem->display_order = self::nextDisplayOrder($focusItem->user_id);
+            }
+        });
+    }
+
+    /**
+     * The position after the last focus item in the user's list.
+     */
+    public static function nextDisplayOrder(int $userId): int
+    {
+        return (int) self::query()->where('user_id', $userId)->max('display_order') + 1;
+    }
 
     /**
      * Get the attributes that should be cast.
@@ -42,6 +69,7 @@ class FocusItem extends Model
     {
         return [
             'is_group' => 'boolean',
+            'display_order' => 'integer',
             'due_at' => 'datetime',
             'status' => FocusStatus::class,
         ];
