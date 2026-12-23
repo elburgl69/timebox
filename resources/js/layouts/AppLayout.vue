@@ -8,10 +8,12 @@ import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { toUrl, visitLink } from '@/lib/utils';
 import { dashboard, logout } from '@/routes';
 import { edit as editProfile } from '@/routes/profile';
-import type { BreadcrumbItem, NavItem } from '@/types';
+import type { BreadcrumbItem, DrawerPanel, NavItem } from '@/types';
 
-const { breadcrumbs = [] } = defineProps<{
+const { breadcrumbs = [], drawerPanel } = defineProps<{
     breadcrumbs?: BreadcrumbItem[];
+    /** A page-specific panel below the navigation; the page teleports its content to #app-drawer-panel. */
+    drawerPanel?: DrawerPanel;
 }>();
 
 const $q = useQuasar();
@@ -31,6 +33,7 @@ const mainNavItems: NavItem[] = [
 const isMobile = computed(() => $q.screen.lt.md);
 const drawerVisible = ref(false);
 const drawerExpanded = ref(page.props.sidebarOpen);
+const showDrawerLabels = computed(() => isMobile.value || drawerExpanded.value);
 
 watch(drawerExpanded, (expanded) => {
     document.cookie = `sidebar_state=${expanded};path=/;max-age=${60 * 60 * 24 * 7};SameSite=Lax`;
@@ -153,10 +156,10 @@ function handleLogout(): void {
                     class="q-mb-sm"
                     @click="(event: Event) => visitLink(event, dashboard())"
                 >
-                    <AppLogo :show-name="isMobile || drawerExpanded" />
+                    <AppLogo :show-name="showDrawerLabels" />
                 </q-item>
 
-                <q-item-label v-if="isMobile || drawerExpanded" header>
+                <q-item-label v-if="showDrawerLabels" header>
                     Platform
                 </q-item-label>
 
@@ -175,7 +178,7 @@ function handleLogout(): void {
                     </q-item-section>
                     <q-item-section>{{ item.title }}</q-item-section>
                     <q-tooltip
-                        v-if="!isMobile && !drawerExpanded"
+                        v-if="!showDrawerLabels"
                         anchor="center right"
                         self="center left"
                     >
@@ -183,6 +186,37 @@ function handleLogout(): void {
                     </q-tooltip>
                 </q-item>
             </q-list>
+
+            <template v-if="drawerPanel">
+                <q-separator />
+
+                <q-list v-if="!showDrawerLabels" padding>
+                    <q-item
+                        clickable
+                        :aria-label="`Show ${drawerPanel.title}`"
+                        data-test="drawer-panel-expand"
+                        @click="drawerExpanded = true"
+                    >
+                        <q-item-section avatar>
+                            <q-icon :name="drawerPanel.icon" />
+                        </q-item-section>
+                        <q-tooltip anchor="center right" self="center left">
+                            {{ drawerPanel.title }}
+                        </q-tooltip>
+                    </q-item>
+                </q-list>
+
+                <q-item-label v-else header>
+                    {{ drawerPanel.title }}
+                </q-item-label>
+            </template>
+
+            <!-- Kept in the DOM on every page, so a page's <Teleport defer> always finds its target. -->
+            <div
+                v-show="drawerPanel && showDrawerLabels"
+                id="app-drawer-panel"
+                data-test="drawer-panel"
+            />
         </q-drawer>
 
         <q-page-container>
