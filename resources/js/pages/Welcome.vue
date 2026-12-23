@@ -21,7 +21,7 @@ import { dashboard, login, register } from '@/routes';
                     v-if="$page.props.auth.user"
                     outline
                     no-caps
-                    :label="__('Dashboard')"
+                    :label="__('Calendar')"
                     :href="toUrl(dashboard())"
                     @click="(event: Event) => visitLink(event, dashboard())"
                 />

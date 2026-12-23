@@ -25,9 +25,9 @@ const { isCurrentUrl } = useCurrentUrl();
 
 const mainNavItems: NavItem[] = [
     {
-        title: translatable('Dashboard'),
+        title: translatable('Calendar'),
         href: dashboard(),
-        icon: 'dashboard',
+        icon: 'calendar_month',
     },
 ];
 
