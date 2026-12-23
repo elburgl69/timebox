@@ -29,7 +29,7 @@ defineOptions({
     layout: {
         breadcrumbs: [
             {
-                title: translatable('Dashboard'),
+                title: translatable('Calendar'),
                 href: dashboard(),
             },
         ],
@@ -132,7 +132,7 @@ function formatDueDate(dueAt: string): string {
 <template>
     <!-- One root element, so Inertia's shared props can be passed on without a Vue warning. -->
     <div>
-        <Head :title="__('Dashboard')" />
+        <Head :title="__('Calendar')" />
 
         <Teleport defer to="#app-drawer-panel">
             <div class="q-pb-md">

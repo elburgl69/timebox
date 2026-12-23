@@ -8,7 +8,7 @@ export type BreadcrumbItem = {
 export type NavItem = {
     title: string;
     href: NonNullable<InertiaLinkProps['href']>;
-    /** A Material Icons name, e.g. "dashboard". */
+    /** A Material Icons name, e.g. "calendar_month". */
     icon?: string;
     isActive?: boolean;
 };
