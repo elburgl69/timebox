@@ -9,7 +9,6 @@ export const timeboxSettingKeys: (keyof TimeboxSettings)[] = [
     'work_day_starts_at',
     'work_day_ends_at',
     'workdays',
-    'show_weekends',
 ];
 
 export type TimeboxSettingsErrors = Partial<

@@ -22,7 +22,6 @@ use Illuminate\Support\Carbon;
  * @property string $work_day_starts_at
  * @property string $work_day_ends_at
  * @property list<int> $workdays ISO weekday numbers, 1 (Monday) to 7 (Sunday)
- * @property bool $show_weekends
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -33,7 +32,6 @@ use Illuminate\Support\Carbon;
     'work_day_starts_at',
     'work_day_ends_at',
     'workdays',
-    'show_weekends',
 ])]
 class UserSetting extends Model
 {
@@ -52,7 +50,6 @@ class UserSetting extends Model
             'calendar_interval_minutes' => 'integer',
             'calendar_days' => 'integer',
             'workdays' => 'array',
-            'show_weekends' => 'boolean',
         ];
     }
 
@@ -79,7 +76,7 @@ class UserSetting extends Model
     /**
      * The settings as the timebox settings page edits them.
      *
-     * @return array{new_item_minutes: int, calendar_interval_minutes: int, calendar_days: int, work_day_starts_at: string, work_day_ends_at: string, workdays: list<int>, show_weekends: bool}
+     * @return array{new_item_minutes: int, calendar_interval_minutes: int, calendar_days: int, work_day_starts_at: string, work_day_ends_at: string, workdays: list<int>}
      */
     public function toForm(): array
     {
@@ -90,7 +87,6 @@ class UserSetting extends Model
             'work_day_starts_at' => $this->work_day_starts_at,
             'work_day_ends_at' => $this->work_day_ends_at,
             'workdays' => $this->workdays,
-            'show_weekends' => $this->show_weekends,
         ];
     }
 

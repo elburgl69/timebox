@@ -21,7 +21,6 @@ use Illuminate\Support\Carbon;
  * @property string $default_work_day_starts_at
  * @property string $default_work_day_ends_at
  * @property list<int> $default_workdays ISO weekday numbers, 1 (Monday) to 7 (Sunday)
- * @property bool $default_show_weekends
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -34,7 +33,6 @@ use Illuminate\Support\Carbon;
     'default_work_day_starts_at',
     'default_work_day_ends_at',
     'default_workdays',
-    'default_show_weekends',
 ])]
 class ApplicationSetting extends Model
 {
@@ -53,7 +51,7 @@ class ApplicationSetting extends Model
     /**
      * The timebox settings a new user starts with, as `user_settings` attributes.
      *
-     * @return array{new_item_minutes: int, calendar_interval_minutes: int, calendar_days: int, work_day_starts_at: string, work_day_ends_at: string, workdays: list<int>, show_weekends: bool}
+     * @return array{new_item_minutes: int, calendar_interval_minutes: int, calendar_days: int, work_day_starts_at: string, work_day_ends_at: string, workdays: list<int>}
      */
     public function newUserSettingDefaults(): array
     {
@@ -64,7 +62,6 @@ class ApplicationSetting extends Model
             'work_day_starts_at' => $this->default_work_day_starts_at,
             'work_day_ends_at' => $this->default_work_day_ends_at,
             'workdays' => $this->default_workdays,
-            'show_weekends' => $this->default_show_weekends,
         ];
     }
 
@@ -98,7 +95,6 @@ class ApplicationSetting extends Model
             'default_calendar_interval_minutes' => 'integer',
             'default_calendar_days' => 'integer',
             'default_workdays' => 'array',
-            'default_show_weekends' => 'boolean',
         ];
     }
 

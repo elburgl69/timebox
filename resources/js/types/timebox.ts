@@ -5,9 +5,7 @@ export type CalendarConfig = {
     previousStart: string;
     nextStart: string;
     dayCount: number;
-    /** Weekdays to hide, 0 = Sunday. */
-    hiddenDays: number[];
-    /** The visible days, YYYY-MM-DD. */
+    /** The days shown, YYYY-MM-DD (consecutive, weekends included). */
     days: string[];
     intervalMinutes: number;
     newItemMinutes: number;
@@ -48,7 +46,6 @@ export type TimeboxSettings = {
     work_day_ends_at: string;
     /** ISO weekdays, 1 = Monday. */
     workdays: number[];
-    show_weekends: boolean;
 };
 
 /** The application-wide settings, with the new users' timebox settings prefixed "default_". */

@@ -223,7 +223,6 @@ return [
         'work_day_ends_at' => 'einde werkdag',
         'workdays' => 'werkdagen',
         'workdays.*' => 'werkdag',
-        'show_weekends' => 'weekenden tonen',
         'require_two_factor' => 'tweestapsverificatie verplicht',
         'registration_open' => 'registratie open',
         'default_new_item_minutes' => 'lengte nieuw tijdblok',
@@ -233,7 +232,6 @@ return [
         'default_work_day_ends_at' => 'einde werkdag',
         'default_workdays' => 'werkdagen',
         'default_workdays.*' => 'werkdag',
-        'default_show_weekends' => 'weekenden tonen',
     ],
 
 ];

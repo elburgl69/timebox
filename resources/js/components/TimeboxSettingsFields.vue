@@ -188,26 +188,16 @@ function testId(name: string): string {
                         )
                 "
             />
+            <div class="text-caption text-muted">
+                {{
+                    __(
+                        'The calendar shows every day; days that are not work days are greyed out.',
+                    )
+                }}
+            </div>
             <div v-if="workdaysError" class="text-caption text-negative">
                 {{ workdaysError }}
             </div>
-        </div>
-
-        <q-toggle
-            :model-value="settings.show_weekends"
-            color="primary"
-            :label="__('Show weekends in the calendar')"
-            :data-test="testId('show-weekends')"
-            @update:model-value="
-                (value: boolean) => update('show_weekends', value)
-            "
-        />
-        <div class="text-caption text-muted q-mt-none">
-            {{
-                __(
-                    'When off, the calendar hides the days that are not work days.',
-                )
-            }}
         </div>
     </div>
 </template>

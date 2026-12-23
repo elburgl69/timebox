@@ -20,7 +20,6 @@ return new class extends Migration
             $table->time('work_day_starts_at')->default('08:00:00');
             $table->time('work_day_ends_at')->default('17:00:00');
             $table->json('workdays')->default('[1,2,3,4,5]');
-            $table->boolean('show_weekends')->default(false);
             $table->timestamps();
         });
     }

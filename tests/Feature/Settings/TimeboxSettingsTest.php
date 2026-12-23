@@ -19,7 +19,6 @@ function timeboxSettings(): array
         'work_day_starts_at' => '07:00',
         'work_day_ends_at' => '15:00',
         'workdays' => [1, 2, 3, 4, 6],
-        'show_weekends' => true,
     ];
 }
 
@@ -70,7 +69,6 @@ test('invalid timebox settings are rejected', function (string $field, mixed $va
     'not a time' => ['work_day_starts_at', '25:00'],
     'end before start' => ['work_day_ends_at', '06:30'],
     'no workdays' => ['workdays', []],
-    'not a boolean' => ['show_weekends', 'maybe'],
 ]);
 
 test('workdays must be weekday numbers', function () {

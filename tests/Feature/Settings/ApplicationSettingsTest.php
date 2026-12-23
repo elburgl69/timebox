@@ -20,7 +20,6 @@ function applicationSettings(): array
         'default_work_day_starts_at' => '07:30',
         'default_work_day_ends_at' => '15:30',
         'default_workdays' => [1, 2, 3, 4],
-        'default_show_weekends' => true,
     ];
 }
 
@@ -39,7 +38,6 @@ test('administrators see the application settings', function () {
                 'default_work_day_starts_at' => '08:00',
                 'default_work_day_ends_at' => '17:00',
                 'default_workdays' => [1, 2, 3, 4, 5],
-                'default_show_weekends' => false,
             ])
         );
 });
@@ -61,7 +59,6 @@ test('administrators can update the application settings', function () {
             'work_day_starts_at' => '07:30',
             'work_day_ends_at' => '15:30',
             'workdays' => [1, 2, 3, 4],
-            'show_weekends' => true,
         ]);
 });
 
