@@ -1,0 +1,100 @@
+<?php
+
+use App\Models\ApplicationSetting;
+use App\Models\User;
+use Inertia\Testing\AssertableInertia as Assert;
+
+/**
+ * Valid application settings, with every field changed from its default.
+ *
+ * @return array<string, mixed>
+ */
+function applicationSettings(): array
+{
+    return [
+        'require_two_factor' => true,
+        'registration_open' => false,
+        'default_new_item_minutes' => 45,
+        'default_calendar_interval_minutes' => 30,
+        'default_calendar_days' => 3,
+        'default_work_day_starts_at' => '07:30',
+        'default_work_day_ends_at' => '15:30',
+        'default_workdays' => [1, 2, 3, 4],
+        'default_show_weekends' => true,
+    ];
+}
+
+test('administrators see the application settings', function () {
+    $this->actingAs(User::factory()->administrator()->create())
+        ->get(route('application-settings.edit'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('settings/Application')
+            ->where('settings', [
+                'require_two_factor' => false,
+                'registration_open' => true,
+                'default_new_item_minutes' => 30,
+                'default_calendar_interval_minutes' => 15,
+                'default_calendar_days' => 5,
+                'default_work_day_starts_at' => '08:00',
+                'default_work_day_ends_at' => '17:00',
+                'default_workdays' => [1, 2, 3, 4, 5],
+                'default_show_weekends' => false,
+            ])
+        );
+});
+
+test('administrators can update the application settings', function () {
+    $this->actingAs(User::factory()->administrator()->create())
+        ->patch(route('application-settings.update'), applicationSettings())
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('application-settings.edit'));
+
+    $settings = ApplicationSetting::current()->fresh();
+
+    expect($settings->require_two_factor)->toBeTrue()
+        ->and($settings->registration_open)->toBeFalse()
+        ->and($settings->newUserSettingDefaults())->toBe([
+            'new_item_minutes' => 45,
+            'calendar_interval_minutes' => 30,
+            'calendar_days' => 3,
+            'work_day_starts_at' => '07:30',
+            'work_day_ends_at' => '15:30',
+            'workdays' => [1, 2, 3, 4],
+            'show_weekends' => true,
+        ]);
+});
+
+test('invalid application settings are rejected', function (string $field, mixed $value) {
+    $this->actingAs(User::factory()->administrator()->create())
+        ->patch(route('application-settings.update'), [...applicationSettings(), $field => $value])
+        ->assertSessionHasErrors($field);
+})->with([
+    'unknown interval' => ['default_calendar_interval_minutes', 7],
+    'too many days' => ['default_calendar_days', 8],
+    'end before start' => ['default_work_day_ends_at', '07:00'],
+    'no workdays' => ['default_workdays', []],
+    'not a boolean' => ['require_two_factor', 'maybe'],
+]);
+
+test('users who are not administrators cannot see or change the application settings', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->get(route('application-settings.edit'))->assertForbidden();
+    $this->actingAs($user)->patch(route('application-settings.update'), applicationSettings())->assertForbidden();
+
+    expect(ApplicationSetting::current()->fresh()->registration_open)->toBeTrue();
+});
+
+test('guests are sent to the login page', function () {
+    $this->get(route('application-settings.edit'))->assertRedirect(route('login'));
+});
+
+test('the shared props say whether the user can manage the application', function (bool $isAdministrator) {
+    $this->actingAs(User::factory()->state(['beheerder' => $isAdministrator])->create())
+        ->get(route('profile.edit'))
+        ->assertInertia(fn (Assert $page) => $page->where('auth.canManageApplication', $isAdministrator));
+})->with([
+    'administrator' => true,
+    'other user' => false,
+]);

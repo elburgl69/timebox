@@ -19,6 +19,8 @@ declare module '@inertiajs/core' {
             name: string;
             auth: Auth;
             sidebarOpen: boolean;
+            /** Whether new users can register (Fortify feature on and registration open). */
+            canRegister: boolean;
             [key: string]: unknown;
         };
     }

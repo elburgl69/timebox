@@ -26,7 +26,7 @@ test('authenticated users can visit the dashboard', function () {
     $response->assertOk();
 });
 
-test('the calendar shows 7 days from today, with the user\'s interval and work hours', function () {
+test('the calendar follows the user\'s settings: days shown, weekends, interval and work hours', function () {
     $user = User::factory()->create();
     UserSetting::factory()->for($user)->create([
         'calendar_days' => 5,
@@ -46,8 +46,9 @@ test('the calendar shows 7 days from today, with the user\'s interval and work h
                 'start' => '2027-01-06',
                 'previousStart' => '2026-12-30',
                 'nextStart' => '2027-01-13',
-                'dayCount' => 7,
-                'hiddenDays' => [],
+                'dayCount' => 5,
+                'hiddenDays' => [0, 6],
+                'days' => ['2027-01-06', '2027-01-07', '2027-01-08', '2027-01-11', '2027-01-12'],
                 'intervalMinutes' => 30,
                 'newItemMinutes' => 45,
                 'workDayStartsAt' => '07:30',
@@ -63,7 +64,8 @@ test('users without settings get the default calendar', function () {
     $this->actingAs($user)
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('calendar.dayCount', 7)
+            ->where('calendar.dayCount', 5)
+            ->where('calendar.hiddenDays', [0, 6])
             ->where('calendar.intervalMinutes', 15)
             ->where('calendar.workDayStartsAt', '08:00'),
         );
@@ -75,10 +77,32 @@ test('the calendar can start at another date', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)
-        ->get(route('dashboard', ['date' => '2027-01-16']))
+        ->get(route('dashboard', ['date' => '2027-01-14']))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('calendar.start', '2027-01-16')
-            ->where('calendar.nextStart', '2027-01-23'),
+            ->where('calendar.start', '2027-01-14')
+            ->where('calendar.nextStart', '2027-01-21'),
+        );
+});
+
+test('a start on a hidden day moves to the next visible day', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->get(route('dashboard', ['date' => '2027-01-16']))
+        ->assertInertia(fn (Assert $page) => $page->where('calendar.start', '2027-01-18'));
+});
+
+test('with weekends shown the calendar includes them', function () {
+    $user = User::factory()->create();
+    UserSetting::factory()->for($user)->create(['calendar_days' => 3, 'show_weekends' => true]);
+
+    $this->actingAs($user)
+        ->get(route('dashboard', ['date' => '2027-01-08']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('calendar.dayCount', 3)
+            ->where('calendar.hiddenDays', [])
+            ->where('calendar.days', ['2027-01-08', '2027-01-09', '2027-01-10'])
+            ->where('calendar.nextStart', '2027-01-11'),
         );
 });
 

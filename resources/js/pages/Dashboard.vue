@@ -3,7 +3,7 @@ import { Draggable } from '@fullcalendar/vue3/interaction';
 import { Head } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import TimeboxCalendar from '@/components/TimeboxCalendar.vue';
-import { addDays, visitCalendarDate } from '@/lib/calendar';
+import { visitCalendarDate } from '@/lib/calendar';
 import { dashboard } from '@/routes';
 import type { CalendarConfig, TimeboxItem, TodoItemSummary } from '@/types';
 
@@ -58,15 +58,9 @@ watch(
 onBeforeUnmount(() => draggable?.destroy());
 
 /** The days the main calendar shows, as YYYY/MM/DD (QDate's event format). */
-const visibleDays = computed(() => {
-    const days = new Set<string>();
-
-    for (let offset = 0; offset < props.calendar.dayCount; offset++) {
-        days.add(addDays(props.calendar.start, offset).replaceAll('-', '/'));
-    }
-
-    return days;
-});
+const visibleDays = computed(
+    () => new Set(props.calendar.days.map((day) => day.replaceAll('-', '/'))),
+);
 
 /** Mark the days the main calendar shows in the month calendar. */
 function isVisibleDay(date: string): boolean {

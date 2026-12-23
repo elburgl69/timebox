@@ -8,8 +8,7 @@ use Carbon\CarbonInterface;
 
 /**
  * The days a timebox calendar shows from a given date: a number of visible days, skipping hidden
- * weekdays. from() derives these from the user's settings ("Calaner Component" 1.1–1.4);
- * consecutive() shows every day, as the dashboard does.
+ * weekdays. from() derives these from the user's settings ("Calaner Component" 1.1–1.4).
  *
  * Weekdays are ISO numbers internally (1 = Monday, 7 = Sunday). The methods meant for the
  * frontend return FullCalendar's numbering (0 = Sunday, 6 = Saturday).
@@ -45,14 +44,6 @@ final class CalendarWindow
     public static function from(CarbonInterface $date, UserSetting $settings): self
     {
         return new self(CarbonImmutable::instance($date), $settings->calendar_days, self::hiddenIsoWeekdaysFor($settings));
-    }
-
-    /**
-     * A window of the given number of consecutive days from the given date, hiding nothing.
-     */
-    public static function consecutive(CarbonInterface $date, int $dayCount): self
-    {
-        return new self(CarbonImmutable::instance($date), $dayCount, []);
     }
 
     /**

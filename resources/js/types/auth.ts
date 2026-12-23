@@ -5,6 +5,15 @@ export type User = {
     avatar?: string;
     email_verified_at: string | null;
     two_factor_enabled?: boolean;
+    roepnaam: string | null;
+    tussenvoegsel: string | null;
+    naam: string | null;
+    adres: string | null;
+    postcode: string | null;
+    woonplaats: string | null;
+    mobiel: string | null;
+    telefoon: string | null;
+    land: string | null;
     created_at: string;
     updated_at: string;
     [key: string]: unknown;
@@ -12,6 +21,7 @@ export type User = {
 
 export type Auth = {
     user: User;
+    canManageApplication: boolean;
 };
 
 export type Passkey = {

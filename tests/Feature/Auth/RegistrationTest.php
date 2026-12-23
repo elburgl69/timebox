@@ -1,7 +1,9 @@
 <?php
 
 use App\Enums\SubscriptionType;
+use App\Models\ApplicationSetting;
 use App\Models\User;
+use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Fortify\Features;
 
 beforeEach(function () {
@@ -111,4 +113,51 @@ test('registration is rejected without a valid membership model', function (arra
     'group without a name' => [['membership_type' => 'group', 'group_name' => ''], 'group_name'],
     'group name too long' => [['membership_type' => 'group', 'group_name' => str_repeat('a', 81)], 'group_name'],
     'organisation without a name' => [['membership_type' => 'organisation', 'organisation_name' => ''], 'organisation_name'],
+]);
+
+test('new users start with the application\'s default timebox settings', function () {
+    ApplicationSetting::current()->update([
+        'default_new_item_minutes' => 45,
+        'default_calendar_interval_minutes' => 30,
+        'default_calendar_days' => 3,
+        'default_work_day_starts_at' => '07:30',
+        'default_work_day_ends_at' => '15:30',
+        'default_workdays' => [1, 2, 3, 4],
+        'default_show_weekends' => true,
+    ]);
+
+    $this->post(route('register.store'), registration());
+
+    $settings = User::where('email', 'test@example.com')->firstOrFail()->settings->refresh();
+
+    expect($settings->only(['new_item_minutes', 'calendar_interval_minutes', 'calendar_days', 'work_day_starts_at', 'work_day_ends_at', 'workdays', 'show_weekends']))
+        ->toBe([
+            'new_item_minutes' => 45,
+            'calendar_interval_minutes' => 30,
+            'calendar_days' => 3,
+            'work_day_starts_at' => '07:30',
+            'work_day_ends_at' => '15:30',
+            'workdays' => [1, 2, 3, 4],
+            'show_weekends' => true,
+        ]);
+});
+
+test('nobody can register while registration is closed', function () {
+    ApplicationSetting::current()->update(['registration_open' => false]);
+
+    $this->get(route('register'))->assertNotFound();
+    $this->post(route('register.store'), registration())->assertNotFound();
+
+    $this->assertGuest();
+    expect(User::count())->toBe(0);
+});
+
+test('the shared props say whether registration is open', function (bool $isOpen) {
+    ApplicationSetting::current()->update(['registration_open' => $isOpen]);
+
+    $this->get(route('login'))
+        ->assertInertia(fn (Assert $page) => $page->where('canRegister', $isOpen));
+})->with([
+    'open' => true,
+    'closed' => false,
 ]);
