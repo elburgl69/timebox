@@ -7,6 +7,7 @@ import { translatable } from '@/lib/i18n';
 import { toUrl, visitLink } from '@/lib/utils';
 import { edit as editAppearance } from '@/routes/appearance';
 import { edit as editApplication } from '@/routes/application-settings';
+import { edit as editCalendars } from '@/routes/calendar-connections';
 import { edit as editProfile } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
 import { edit as editTimebox } from '@/routes/timebox-settings';
@@ -24,6 +25,11 @@ const sidebarNavItems = computed<NavItem[]>(() => [
         title: translatable('Timebox'),
         href: editTimebox(),
         icon: 'calendar_month',
+    },
+    {
+        title: translatable('Connected calendars'),
+        href: editCalendars(),
+        icon: 'event',
     },
     {
         title: translatable('Security'),

@@ -2,6 +2,7 @@
 
 namespace App\Concerns;
 
+use DateTimeZone;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
 
@@ -32,6 +33,7 @@ trait TimeboxSettingsValidationRules
             $prefix.'work_day_ends_at' => ['required', 'date_format:H:i', 'after:'.$prefix.'work_day_starts_at'],
             $prefix.'workdays' => ['required', 'array', 'min:1'],
             $prefix.'workdays.*' => ['integer', 'distinct', 'between:1,7'],
+            $prefix.'timezone' => ['required', 'string', Rule::in(DateTimeZone::listIdentifiers())],
         ];
     }
 

@@ -22,6 +22,7 @@ use Illuminate\Support\Carbon;
  * @property string $work_day_starts_at
  * @property string $work_day_ends_at
  * @property list<int> $workdays ISO weekday numbers, 1 (Monday) to 7 (Sunday)
+ * @property string $timezone The time zone Outlook appointments are shown in, e.g. Europe/Amsterdam
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -32,6 +33,7 @@ use Illuminate\Support\Carbon;
     'work_day_starts_at',
     'work_day_ends_at',
     'workdays',
+    'timezone',
 ])]
 class UserSetting extends Model
 {
@@ -76,7 +78,7 @@ class UserSetting extends Model
     /**
      * The settings as the timebox settings page edits them.
      *
-     * @return array{new_item_minutes: int, calendar_interval_minutes: int, calendar_days: int, work_day_starts_at: string, work_day_ends_at: string, workdays: list<int>}
+     * @return array{new_item_minutes: int, calendar_interval_minutes: int, calendar_days: int, work_day_starts_at: string, work_day_ends_at: string, workdays: list<int>, timezone: string}
      */
     public function toForm(): array
     {
@@ -87,6 +89,7 @@ class UserSetting extends Model
             'work_day_starts_at' => $this->work_day_starts_at,
             'work_day_ends_at' => $this->work_day_ends_at,
             'workdays' => $this->workdays,
+            'timezone' => $this->timezone,
         ];
     }
 

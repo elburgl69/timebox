@@ -20,14 +20,25 @@ import '@fullcalendar/vue3/themes/forma/palettes/blue.css';
 import { router } from '@inertiajs/vue3';
 import { Notify, useQuasar } from 'quasar';
 import { computed, ref } from 'vue';
-import { visitCalendarDate } from '@/lib/calendar';
+import { reloadAppointments, visitCalendarDate } from '@/lib/calendar';
 import { __, locale } from '@/lib/i18n';
+import { toUrl, visitLink } from '@/lib/utils';
+import { update as updateAppointment } from '@/routes/appointments';
+import { edit as editCalendarConnections } from '@/routes/calendar-connections';
 import { store, update } from '@/routes/timebox-items';
-import type { CalendarConfig, CalendarSelection, TimeboxItem } from '@/types';
+import type {
+    Appointment,
+    AppointmentsStatus,
+    CalendarConfig,
+    CalendarSelection,
+    TimeboxItem,
+} from '@/types';
 
 const props = defineProps<{
     calendar: CalendarConfig;
     timeboxItems: TimeboxItem[];
+    /** The Outlook appointments; undefined while they are still being fetched. */
+    appointments?: AppointmentsStatus;
 }>();
 
 const emit = defineEmits<{
@@ -35,7 +46,14 @@ const emit = defineEmits<{
     select: [selection: CalendarSelection];
     /** A time box was double-clicked. */
     openItem: [item: TimeboxItem];
+    /** An Outlook appointment was double-clicked. */
+    openAppointment: [appointment: Appointment];
 }>();
+
+/** Outlook appointments get ids of their own, so they never clash with time box ids. */
+const APPOINTMENT_PREFIX = 'outlook:';
+
+const appointmentItems = computed(() => props.appointments?.items ?? []);
 
 const $q = useQuasar();
 const title = ref('');
@@ -49,22 +67,31 @@ function selectBlock(info: DateSelectInfo): void {
 }
 
 /**
- * FullCalendar has no double-click callback, so each time box element carries its id
- * (`eventDidMount`) and double clicks are caught on the calendar's wrapper.
+ * FullCalendar has no double-click callback, so each event element carries its time box or
+ * appointment id (`eventDidMount`) and double clicks are caught on the calendar's wrapper.
  */
 function tagEventElement(info: EventDisplayInfo & { el: HTMLElement }): void {
-    info.el.dataset.timeboxItemId = info.event.id;
+    if (info.event.extendedProps.source === 'outlook') {
+        info.el.dataset.appointmentId = info.event.extendedProps.appointmentId;
+    } else {
+        info.el.dataset.timeboxItemId = info.event.id;
+    }
 }
 
 function openDoubleClickedItem(event: MouseEvent): void {
     const element = (event.target as HTMLElement | null)?.closest<HTMLElement>(
-        '[data-timebox-item-id]',
+        '[data-timebox-item-id], [data-appointment-id]',
+    );
+    const appointment = appointmentItems.value.find(
+        (candidate) => candidate.id === element?.dataset.appointmentId,
     );
     const item = props.timeboxItems.find(
         (candidate) => String(candidate.id) === element?.dataset.timeboxItemId,
     );
 
-    if (item) {
+    if (appointment) {
+        emit('openAppointment', appointment);
+    } else if (item) {
         emit('openItem', item);
     }
 }
@@ -87,17 +114,46 @@ function toWallClock(date: Date | null): string {
     return date ? date.toISOString().slice(0, 19) : '';
 }
 
-const events = computed<EventInput[]>(() =>
-    props.timeboxItems.map((item) => ({
+const events = computed<EventInput[]>(() => [
+    ...props.timeboxItems.map((item) => ({
         id: String(item.id),
         title: item.title,
         start: item.start,
         end: item.end,
         extendedProps: { focusItemId: item.focusItemId },
     })),
+    // Outlook appointments: their own colour and a dashed edge, so they never look like time boxes.
+    ...appointmentItems.value.map((appointment) => ({
+        id: APPOINTMENT_PREFIX + appointment.id,
+        title: appointment.title,
+        start: appointment.start,
+        end: appointment.end,
+        allDay: appointment.allDay,
+        startEditable: appointment.canMove,
+        durationEditable: appointment.canMove,
+        color: 'var(--timebox-calendar-appointment)',
+        className: [
+            'timebox-calendar__appointment',
+            appointment.showAs === 'free'
+                ? 'timebox-calendar__appointment--free'
+                : '',
+        ].join(' '),
+        extendedProps: { source: 'outlook', appointmentId: appointment.id },
+    })),
+]);
+
+/** Only show the all-day row when there are all-day appointments. */
+const hasAllDayAppointments = computed(() =>
+    appointmentItems.value.some((appointment) => appointment.allDay),
 );
 
 function saveMovedEvent(info: EventDropInfo | EventResizeDoneInfo): void {
+    if (info.event.extendedProps.source === 'outlook') {
+        moveAppointment(info);
+
+        return;
+    }
+
     router.visit(update(Number(info.event.id)), {
         data: {
             starts_at: toWallClock(info.event.start),
@@ -112,6 +168,40 @@ function saveMovedEvent(info: EventDropInfo | EventResizeDoneInfo): void {
                 type: 'negative',
                 message: __('The time box could not be moved.'),
             });
+        },
+    });
+}
+
+/** An Outlook appointment was dragged or resized: move it in Outlook. */
+function moveAppointment(info: EventDropInfo | EventResizeDoneInfo): void {
+    const appointment = appointmentItems.value.find(
+        (candidate) => candidate.id === info.event.extendedProps.appointmentId,
+    );
+
+    if (!appointment) {
+        info.revert();
+
+        return;
+    }
+
+    router.visit(updateAppointment(), {
+        data: {
+            id: appointment.id,
+            starts_at: toWallClock(info.event.start),
+            ends_at: toWallClock(info.event.end),
+            last_modified: appointment.lastModified,
+        },
+        only: ['appointments'],
+        preserveScroll: true,
+        preserveState: true,
+        onError: (errors) => {
+            info.revert();
+            Notify.create({
+                type: 'negative',
+                message: errors.id ?? __('The appointment could not be moved.'),
+            });
+            // Show the appointment as it is in Outlook now.
+            reloadAppointments();
         },
     });
 }
@@ -160,7 +250,8 @@ const options = computed<CalendarOptions>(() => ({
     scopeClass: 'timebox-calendar',
     headerToolbar: false,
     height: '100%',
-    allDaySlot: false,
+    allDaySlot: hasAllDayAppointments.value,
+    allDayText: __('All day'),
     slotMinTime: '00:00',
     slotMaxTime: '24:00',
     scrollTime: props.calendar.workDayStartsAt,
@@ -238,6 +329,85 @@ const options = computed<CalendarOptions>(() => ({
             <div class="text-subtitle1 q-ml-md" data-test="calendar-title">
                 {{ title }}
             </div>
+
+            <q-space />
+
+            <!-- Outlook: still loading, not connected, needs reconnecting, failing, or a legend. -->
+            <div
+                class="row items-center q-gutter-x-sm"
+                data-test="outlook-status"
+            >
+                <q-spinner-dots
+                    v-if="!appointments"
+                    color="grey-6"
+                    size="sm"
+                    :aria-label="__('Loading Outlook appointments')"
+                />
+                <template v-else-if="appointments.enabled">
+                    <q-btn
+                        v-if="!appointments.connected"
+                        flat
+                        dense
+                        no-caps
+                        color="primary"
+                        icon="event"
+                        :label="__('Show Outlook appointments')"
+                        :href="toUrl(editCalendarConnections())"
+                        data-test="outlook-connect"
+                        @click="
+                            (event: Event) =>
+                                visitLink(event, editCalendarConnections())
+                        "
+                    />
+                    <q-btn
+                        v-else-if="appointments.needsReconnect"
+                        flat
+                        dense
+                        no-caps
+                        color="warning"
+                        icon="warning"
+                        :label="__('Connect Outlook again')"
+                        :href="toUrl(editCalendarConnections())"
+                        data-test="outlook-reconnect"
+                        @click="
+                            (event: Event) =>
+                                visitLink(event, editCalendarConnections())
+                        "
+                    />
+                    <template v-else>
+                        <span
+                            v-if="appointments.error"
+                            class="text-caption text-negative"
+                            data-test="outlook-error"
+                            >{{ appointments.error }}</span
+                        >
+                        <span class="timebox-calendar__legend">
+                            <span
+                                class="timebox-calendar__swatch timebox-calendar__swatch--timebox"
+                            />{{ __('Time box') }}
+                        </span>
+                        <span class="timebox-calendar__legend">
+                            <span
+                                class="timebox-calendar__swatch timebox-calendar__swatch--appointment"
+                            />{{ __('Outlook') }}
+                        </span>
+                        <q-btn
+                            flat
+                            round
+                            dense
+                            size="sm"
+                            icon="refresh"
+                            :aria-label="__('Refresh Outlook appointments')"
+                            data-test="outlook-refresh"
+                            @click="reloadAppointments()"
+                        >
+                            <q-tooltip>{{
+                                __('Refresh Outlook appointments')
+                            }}</q-tooltip>
+                        </q-btn>
+                    </template>
+                </template>
+            </div>
         </div>
 
         <div
@@ -271,6 +441,46 @@ const options = computed<CalendarOptions>(() => ({
 
 .timebox-calendar[data-color-scheme='dark'] {
     --fc-forma-background: var(--q-dark);
+}
+
+/* Outlook appointments: blue-grey, so they read as ordinary appointments next to the time boxes. */
+.timebox-calendar {
+    --timebox-calendar-appointment: #{$blue-grey-5};
+}
+
+.timebox-calendar[data-color-scheme='dark'] {
+    --timebox-calendar-appointment: #{$blue-grey-4};
+}
+
+.timebox-calendar__appointment {
+    border-left: 3px dashed var(--timebox-calendar-appointment) !important;
+}
+
+/* Appointments marked "free" in Outlook don't block time. */
+.timebox-calendar__appointment--free {
+    opacity: 0.6;
+}
+
+.timebox-calendar__legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.75rem;
+}
+
+.timebox-calendar__swatch {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+}
+
+.timebox-calendar__swatch--timebox {
+    background: var(--q-primary);
+}
+
+.timebox-calendar__swatch--appointment {
+    background: var(--timebox-calendar-appointment);
 }
 
 .timebox-calendar__body {

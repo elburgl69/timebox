@@ -21,6 +21,7 @@ defineOptions({
 
 const props = defineProps<{
     settings: ApplicationSettings;
+    timezones: string[];
 }>();
 
 const form = useForm<ApplicationSettings>({ ...props.settings });
@@ -121,6 +122,7 @@ function submit(): void {
             <TimeboxSettingsFields
                 v-model="newUserSettings"
                 :errors="newUserErrors"
+                :timezones="timezones"
                 test-prefix="default"
             />
         </div>

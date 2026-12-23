@@ -28,6 +28,41 @@ export type TimeboxItem = {
     focusItem: FocusItemDetails | null;
 };
 
+/**
+ * An Outlook appointment. Times are on the user's wall clock like time boxes ("YYYY-MM-DDTHH:MM:SS"),
+ * or dates ("YYYY-MM-DD") for all-day appointments.
+ */
+export type Appointment = {
+    /** The Microsoft Graph event id. */
+    id: string;
+    title: string;
+    start: string;
+    end: string;
+    allDay: boolean;
+    location: string | null;
+    organizer: string | null;
+    isOrganizer: boolean;
+    isMeeting: boolean;
+    /** Outlook's free/busy status: free, tentative, busy, oof, workingElsewhere or unknown. */
+    showAs: string;
+    webLink: string | null;
+    /** When it last changed in Outlook; sent back so changes made since are noticed. */
+    lastModified: string;
+    canMove: boolean;
+    /** Deleting deletes it (organiser) or declines it (meeting organised by someone else). */
+    deleteAction: 'delete' | 'decline';
+};
+
+/** The Outlook appointments for the calendar's days, and how the connection is doing. */
+export type AppointmentsStatus = {
+    /** Whether Outlook can be connected on this server at all. */
+    enabled: boolean;
+    connected: boolean;
+    needsReconnect: boolean;
+    error: string | null;
+    items: Appointment[];
+};
+
 /** The statuses a focus item can have (requirement 2.2). */
 export type FocusStatus =
     'open' | 'on_hold' | 'awaiting_external_input' | 'closed';
@@ -91,6 +126,8 @@ export type TimeboxSettings = {
     work_day_ends_at: string;
     /** ISO weekdays, 1 = Monday. */
     workdays: number[];
+    /** IANA time zone Outlook appointments are shown in, e.g. "Europe/Amsterdam". */
+    timezone: string;
 };
 
 /** The application-wide settings, with the new users' timebox settings prefixed "default_". */

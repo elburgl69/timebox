@@ -3,10 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Enums\FocusStatus;
+use App\Models\CalendarConnection;
 use App\Models\FocusItem;
 use App\Models\TimeboxItem;
 use App\Models\User;
 use App\Support\CalendarWindow;
+use App\Support\Microsoft\Appointment;
+use App\Support\Microsoft\CalendarConnectionExpired;
+use App\Support\Microsoft\OutlookCalendar;
+use App\Support\Microsoft\OutlookCalendarException;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -84,7 +89,44 @@ class CalendarController extends Controller
                 ->map(fn (User $assignee): array => ['id' => $assignee->id, 'name' => $assignee->name])
                 ->all(),
             'focusStatuses' => FocusStatus::options(),
+            // Fetched from Outlook after the page shows, so a slow Microsoft doesn't hold up the calendar.
+            'appointments' => Inertia::defer(fn (): array => self::appointments($user, $window, $settings->timezone), 'outlook'),
         ]);
+    }
+
+    /**
+     * The user's Outlook appointments for the calendar's days, and whether Outlook is connected and working.
+     *
+     * @return array{enabled: bool, connected: bool, needsReconnect: bool, error: string|null, items: list<array<string, mixed>>}
+     */
+    private static function appointments(User $user, CalendarWindow $window, string $timezone): array
+    {
+        $status = ['enabled' => CalendarConnection::microsoftIsConfigured(), 'connected' => false, 'needsReconnect' => false, 'error' => null, 'items' => []];
+        $connection = $user->calendarConnection;
+
+        if (! $status['enabled'] || $connection === null) {
+            return $status;
+        }
+
+        $status['connected'] = true;
+
+        if ($connection->needs_reconnect) {
+            return [...$status, 'needsReconnect' => true];
+        }
+
+        try {
+            $appointments = OutlookCalendar::for($connection)->appointments(
+                CarbonImmutable::parse($window->start()->toDateString(), $timezone),
+                CarbonImmutable::parse($window->end()->toDateString(), $timezone),
+                $timezone,
+            );
+        } catch (CalendarConnectionExpired) {
+            return [...$status, 'needsReconnect' => true];
+        } catch (OutlookCalendarException $exception) {
+            return [...$status, 'error' => $exception->getMessage()];
+        }
+
+        return [...$status, 'items' => array_map(fn (Appointment $appointment): array => $appointment->toArray(), $appointments)];
     }
 
     /**

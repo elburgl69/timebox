@@ -21,6 +21,7 @@ defineOptions({
 
 const props = defineProps<{
     settings: TimeboxSettings;
+    timezones: string[];
 }>();
 
 const form = useForm<TimeboxSettings>({ ...props.settings });
@@ -48,7 +49,11 @@ function submit(): void {
         />
 
         <q-form class="q-gutter-y-md" @submit="submit">
-            <TimeboxSettingsFields v-model="timeboxSettings" :errors="errors" />
+            <TimeboxSettingsFields
+                v-model="timeboxSettings"
+                :errors="errors"
+                :timezones="timezones"
+            />
 
             <q-btn
                 type="submit"

@@ -44,7 +44,41 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * Configure the Microsoft app, so the Outlook integration is switched on.
+ */
+function configureMicrosoft(): void
 {
-    // ..
+    config([
+        'services.microsoft.client_id' => 'client-id',
+        'services.microsoft.client_secret' => 'client-secret',
+        'services.microsoft.redirect' => 'http://localhost/settings/calendars/microsoft/callback',
+        'services.microsoft.tenant' => 'common',
+    ]);
+}
+
+/**
+ * An Outlook event as Microsoft Graph returns it (times in UTC), with the given fields replaced.
+ *
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function outlookEvent(array $overrides = []): array
+{
+    return array_replace_recursive([
+        'id' => 'AAMkAD/event+1=',
+        'subject' => 'Team meeting',
+        'start' => ['dateTime' => '2027-01-06T08:00:00.0000000', 'timeZone' => 'UTC'],
+        'end' => ['dateTime' => '2027-01-06T09:00:00.0000000', 'timeZone' => 'UTC'],
+        'isAllDay' => false,
+        'isCancelled' => false,
+        'isOrganizer' => true,
+        'showAs' => 'busy',
+        'type' => 'singleInstance',
+        'location' => ['displayName' => 'Room 1'],
+        'organizer' => ['emailAddress' => ['name' => 'Leo', 'address' => 'leo@example.com']],
+        'attendees' => [],
+        'webLink' => 'https://outlook.office365.com/owa/?itemid=1',
+        'lastModifiedDateTime' => '2027-01-01T10:00:00Z',
+    ], $overrides);
 }
