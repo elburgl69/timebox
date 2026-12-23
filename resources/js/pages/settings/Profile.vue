@@ -21,9 +21,102 @@ defineOptions({
 const page = usePage();
 const user = computed(() => page.props.auth.user);
 
+type PersonalDetail =
+    | 'roepnaam'
+    | 'tussenvoegsel'
+    | 'naam'
+    | 'adres'
+    | 'postcode'
+    | 'woonplaats'
+    | 'land'
+    | 'mobiel'
+    | 'telefoon';
+
+/**
+ * The personal details from requirement 5.2, in form order. The Dutch field
+ * name is the hint; the maximum lengths match ProfileValidationRules.
+ */
+const personalDetails: {
+    field: PersonalDetail;
+    label: string;
+    maxlength: number;
+    columns: string;
+    autocomplete: string;
+    type?: 'tel';
+}[] = [
+    {
+        field: 'roepnaam',
+        label: 'First name',
+        maxlength: 40,
+        columns: 'col-sm-4',
+        autocomplete: 'given-name',
+    },
+    {
+        field: 'tussenvoegsel',
+        label: 'Infix',
+        maxlength: 25,
+        columns: 'col-sm-3',
+        autocomplete: 'additional-name',
+    },
+    {
+        field: 'naam',
+        label: 'Surname',
+        maxlength: 225,
+        columns: 'col-sm-5',
+        autocomplete: 'family-name',
+    },
+    {
+        field: 'adres',
+        label: 'Address',
+        maxlength: 255,
+        columns: 'col-sm-12',
+        autocomplete: 'street-address',
+    },
+    {
+        field: 'postcode',
+        label: 'Postcode',
+        maxlength: 7,
+        columns: 'col-sm-4',
+        autocomplete: 'postal-code',
+    },
+    {
+        field: 'woonplaats',
+        label: 'City',
+        maxlength: 255,
+        columns: 'col-sm-8',
+        autocomplete: 'address-level2',
+    },
+    {
+        field: 'land',
+        label: 'Country',
+        maxlength: 255,
+        columns: 'col-sm-12',
+        autocomplete: 'country-name',
+    },
+    {
+        field: 'mobiel',
+        label: 'Mobile',
+        maxlength: 15,
+        columns: 'col-sm-6',
+        autocomplete: 'tel',
+        type: 'tel',
+    },
+    {
+        field: 'telefoon',
+        label: 'Phone',
+        maxlength: 15,
+        columns: 'col-sm-6',
+        autocomplete: 'tel',
+        type: 'tel',
+    },
+];
+
 const form = useForm({
     name: user.value.name,
     email: user.value.email,
+    ...(Object.fromEntries(
+        personalDetails.map(({ field }) => [field, user.value[field] ?? null]),
+    ) as Record<PersonalDetail, string | null>),
 });
 
 function submit(): void {
@@ -42,7 +135,7 @@ function submit(): void {
         <Heading
             variant="small"
             title="Profile"
-            description="Update your name and email address"
+            description="Update your name, email address and personal details"
         />
 
         <q-form class="q-gutter-y-md" @submit="submit">
@@ -80,6 +173,35 @@ function submit(): void {
                     class="text-body2 text-positive q-mt-sm"
                 >
                     A new verification link has been sent to your email address.
+                </div>
+            </div>
+
+            <div>
+                <div class="text-subtitle1">Personal details</div>
+                <div class="text-body2 text-muted">
+                    Optional, used for your membership and invoices
+                </div>
+            </div>
+
+            <div class="row q-col-gutter-md">
+                <div
+                    v-for="detail in personalDetails"
+                    :key="detail.field"
+                    :class="['col-12', detail.columns]"
+                >
+                    <q-input
+                        v-model="form[detail.field]"
+                        outlined
+                        clearable
+                        :type="detail.type ?? 'text'"
+                        :label="detail.label"
+                        :hint="detail.field"
+                        :maxlength="detail.maxlength"
+                        :autocomplete="detail.autocomplete"
+                        :error="!!form.errors[detail.field]"
+                        :error-message="form.errors[detail.field]"
+                        :data-test="`profile-${detail.field}`"
+                    />
                 </div>
             </div>
 

@@ -2,8 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\ApplicationSetting;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
+use Laravel\Fortify\Features;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -40,7 +42,10 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'auth' => [
                 'user' => $request->user(),
+                'canManageApplication' => $request->user()?->can('manage-application') ?? false,
             ],
+            'canRegister' => Features::enabled(Features::registration())
+                && ApplicationSetting::current()->registration_open,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

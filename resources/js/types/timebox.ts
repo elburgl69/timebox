@@ -7,6 +7,8 @@ export type CalendarConfig = {
     dayCount: number;
     /** Weekdays to hide, 0 = Sunday. */
     hiddenDays: number[];
+    /** The visible days, YYYY-MM-DD. */
+    days: string[];
     intervalMinutes: number;
     newItemMinutes: number;
     /** "HH:MM". */
@@ -34,4 +36,25 @@ export type TodoItemSummary = {
     dueAt: string | null;
     /** How many time boxes are planned for it. */
     plannedCount: number;
+};
+
+/** The timebox settings (requirement 5.7) as the settings pages edit them. */
+export type TimeboxSettings = {
+    new_item_minutes: number;
+    calendar_interval_minutes: number;
+    calendar_days: number;
+    /** "HH:MM". */
+    work_day_starts_at: string;
+    work_day_ends_at: string;
+    /** ISO weekdays, 1 = Monday. */
+    workdays: number[];
+    show_weekends: boolean;
+};
+
+/** The application-wide settings, with the new users' timebox settings prefixed "default_". */
+export type ApplicationSettings = {
+    require_two_factor: boolean;
+    registration_open: boolean;
+} & {
+    [Key in keyof TimeboxSettings as `default_${Key}`]: TimeboxSettings[Key];
 };

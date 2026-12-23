@@ -12,13 +12,3 @@ export function visitCalendarDate(date?: string): void {
         preserveState: true,
     });
 }
-
-/**
- * The day the given number of days after a YYYY-MM-DD date, as YYYY-MM-DD.
- */
-export function addDays(date: string, days: number): string {
-    const day = new Date(`${date}T00:00:00Z`);
-    day.setUTCDate(day.getUTCDate() + days);
-
-    return day.toISOString().slice(0, 10);
-}

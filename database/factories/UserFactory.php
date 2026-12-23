@@ -57,4 +57,14 @@ class UserFactory extends Factory
             'two_factor_confirmed_at' => now(),
         ]);
     }
+
+    /**
+     * Indicate that the user is an application administrator (beheerder).
+     */
+    public function administrator(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'beheerder' => true,
+        ]);
+    }
 }

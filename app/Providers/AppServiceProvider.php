@@ -2,10 +2,12 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -26,6 +28,15 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureTrustedProxies();
+        $this->configureGates();
+    }
+
+    /**
+     * Define the application-wide abilities: administrators (beheerders) manage the application settings.
+     */
+    protected function configureGates(): void
+    {
+        Gate::define('manage-application', fn (User $user): bool => $user->beheerder === true);
     }
 
     /**

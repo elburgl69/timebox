@@ -5,6 +5,7 @@ namespace App\Actions\Fortify;
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Enums\SubscriptionType;
+use App\Models\ApplicationSetting;
 use App\Models\Organisation;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -42,7 +43,7 @@ class CreateNewUser implements CreatesNewUsers
             ]);
 
             $user->timeboxCalendar()->create();
-            $user->settings()->create();
+            $user->settings()->create(ApplicationSetting::current()->newUserSettingDefaults());
 
             $user->subscriptions()->create([
                 'type' => $membershipType,

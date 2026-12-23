@@ -83,3 +83,69 @@ test('correct password must be provided to delete account', function () {
 
     expect($user->fresh())->not->toBeNull();
 });
+
+/**
+ * The personal details from requirement 5.2, filled in.
+ *
+ * @return array<string, string>
+ */
+function personalDetails(): array
+{
+    return [
+        'roepnaam' => 'Leo',
+        'tussenvoegsel' => 'van',
+        'naam' => 'Elburg',
+        'adres' => 'Dorpsstraat 1',
+        'postcode' => '1234 AB',
+        'woonplaats' => 'Utrecht',
+        'mobiel' => '+31612345678',
+        'telefoon' => '0301234567',
+        'land' => 'Nederland',
+    ];
+}
+
+test('personal details can be saved on the profile', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->patch(route('profile.update'), [
+            'name' => $user->name,
+            'email' => $user->email,
+            ...personalDetails(),
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect($user->refresh()->only(array_keys(personalDetails())))->toBe(personalDetails());
+});
+
+test('personal details can be cleared', function () {
+    $user = User::factory()->create(personalDetails());
+
+    $this->actingAs($user)
+        ->patch(route('profile.update'), [
+            'name' => $user->name,
+            'email' => $user->email,
+            ...array_fill_keys(array_keys(personalDetails()), null),
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect(array_filter($user->refresh()->only(array_keys(personalDetails()))))->toBe([]);
+});
+
+test('personal details longer than the requirements allow are rejected', function (string $field, int $length) {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->patch(route('profile.update'), [
+            'name' => $user->name,
+            'email' => $user->email,
+            $field => str_repeat('a', $length),
+        ])
+        ->assertSessionHasErrors($field);
+})->with([
+    'postcode' => ['postcode', 8],
+    'roepnaam' => ['roepnaam', 41],
+    'tussenvoegsel' => ['tussenvoegsel', 26],
+    'mobiel' => ['mobiel', 16],
+    'telefoon' => ['telefoon', 16],
+]);

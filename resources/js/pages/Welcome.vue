@@ -32,6 +32,7 @@ import { dashboard, login, register } from '@/routes';
                         @click="(event: Event) => visitLink(event, login())"
                     />
                     <q-btn
+                        v-if="$page.props.canRegister"
                         outline
                         no-caps
                         class="q-ml-sm"

@@ -1,0 +1,199 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import type { TimeboxSettingsErrors } from '@/lib/timeboxSettings';
+import type { TimeboxSettings } from '@/types';
+
+const settings = defineModel<TimeboxSettings>({ required: true });
+
+const props = defineProps<{
+    errors: TimeboxSettingsErrors;
+    /** Prefix for the data-test attributes, so a page can hold more than one set. */
+    testPrefix?: string;
+}>();
+
+const intervalOptions = [5, 10, 15, 20, 30, 60].map((minutes) => ({
+    label: `${minutes} minutes`,
+    value: minutes,
+}));
+
+const itemLengthOptions = [
+    5,
+    10,
+    ...Array.from({ length: 16 }, (_, index) => (index + 1) * 15),
+].map((minutes) => ({ label: formatDuration(minutes), value: minutes }));
+
+/** ISO weekdays, Monday first. */
+const weekdayOptions = [
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+    'Sunday',
+].map((label, index) => ({ label, value: index + 1 }));
+
+const workdaysError = computed(
+    () =>
+        props.errors.workdays ??
+        Object.entries(props.errors).find(([field]) =>
+            field.startsWith('workdays.'),
+        )?.[1],
+);
+
+function formatDuration(minutes: number): string {
+    if (minutes < 60) {
+        return `${minutes} minutes`;
+    }
+
+    const hours = Math.floor(minutes / 60);
+    const rest = minutes % 60;
+    const hoursLabel = `${hours} ${hours === 1 ? 'hour' : 'hours'}`;
+
+    return rest === 0 ? hoursLabel : `${hoursLabel} ${rest} minutes`;
+}
+
+function update<Key extends keyof TimeboxSettings>(
+    key: Key,
+    value: TimeboxSettings[Key],
+): void {
+    settings.value = { ...settings.value, [key]: value };
+}
+
+function testId(name: string): string {
+    return `${props.testPrefix ?? 'timebox'}-${name}`;
+}
+</script>
+
+<template>
+    <div class="q-gutter-y-md">
+        <div class="row q-col-gutter-md">
+            <div class="col-12 col-sm-6">
+                <q-select
+                    :model-value="settings.calendar_interval_minutes"
+                    outlined
+                    emit-value
+                    map-options
+                    label="Calendar interval"
+                    hint="The height of one row in the calendar"
+                    :options="intervalOptions"
+                    :error="!!errors.calendar_interval_minutes"
+                    :error-message="errors.calendar_interval_minutes"
+                    :data-test="testId('interval')"
+                    @update:model-value="
+                        (value: number) =>
+                            update('calendar_interval_minutes', value)
+                    "
+                />
+            </div>
+            <div class="col-12 col-sm-6">
+                <q-select
+                    :model-value="settings.new_item_minutes"
+                    outlined
+                    emit-value
+                    map-options
+                    label="New time box length"
+                    hint="When you drag a to-do into the calendar"
+                    :options="itemLengthOptions"
+                    :error="!!errors.new_item_minutes"
+                    :error-message="errors.new_item_minutes"
+                    :data-test="testId('item-length')"
+                    @update:model-value="
+                        (value: number) => update('new_item_minutes', value)
+                    "
+                />
+            </div>
+        </div>
+
+        <div>
+            <div class="text-body2">
+                Days shown: {{ settings.calendar_days }}
+            </div>
+            <q-slider
+                :model-value="settings.calendar_days"
+                :min="1"
+                :max="7"
+                markers
+                marker-labels
+                snap
+                color="primary"
+                :data-test="testId('days')"
+                @update:model-value="
+                    (value: number | null) =>
+                        update('calendar_days', value ?? 1)
+                "
+            />
+            <div v-if="errors.calendar_days" class="text-caption text-negative">
+                {{ errors.calendar_days }}
+            </div>
+        </div>
+
+        <div class="row q-col-gutter-md">
+            <div class="col-12 col-sm-6">
+                <q-input
+                    :model-value="settings.work_day_starts_at"
+                    outlined
+                    type="time"
+                    label="Work day starts at"
+                    :error="!!errors.work_day_starts_at"
+                    :error-message="errors.work_day_starts_at"
+                    :data-test="testId('starts-at')"
+                    @update:model-value="
+                        (value: string | number | null) =>
+                            update('work_day_starts_at', String(value ?? ''))
+                    "
+                />
+            </div>
+            <div class="col-12 col-sm-6">
+                <q-input
+                    :model-value="settings.work_day_ends_at"
+                    outlined
+                    type="time"
+                    label="Work day ends at"
+                    :error="!!errors.work_day_ends_at"
+                    :error-message="errors.work_day_ends_at"
+                    :data-test="testId('ends-at')"
+                    @update:model-value="
+                        (value: string | number | null) =>
+                            update('work_day_ends_at', String(value ?? ''))
+                    "
+                />
+            </div>
+        </div>
+
+        <div>
+            <div class="text-body2">Work days</div>
+            <q-option-group
+                :model-value="settings.workdays"
+                type="checkbox"
+                inline
+                color="primary"
+                :options="weekdayOptions"
+                :data-test="testId('workdays')"
+                @update:model-value="
+                    (value: number[]) =>
+                        update(
+                            'workdays',
+                            [...value].sort((a, b) => a - b),
+                        )
+                "
+            />
+            <div v-if="workdaysError" class="text-caption text-negative">
+                {{ workdaysError }}
+            </div>
+        </div>
+
+        <q-toggle
+            :model-value="settings.show_weekends"
+            color="primary"
+            label="Show weekends in the calendar"
+            :data-test="testId('show-weekends')"
+            @update:model-value="
+                (value: boolean) => update('show_weekends', value)
+            "
+        />
+        <div class="text-caption text-muted q-mt-none">
+            When off, the calendar hides the days that are not work days.
+        </div>
+    </div>
+</template>

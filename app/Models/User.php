@@ -117,6 +117,20 @@ class User extends Authenticatable implements PasskeyUser
     }
 
     /**
+     * The user's timebox preferences, created with the application's defaults if the user has none yet.
+     */
+    public function timeboxSettings(): UserSetting
+    {
+        if ($this->settings === null) {
+            $this->setRelation('settings', $this->settings()
+                ->create(ApplicationSetting::current()->newUserSettingDefaults())
+                ->refresh());
+        }
+
+        return $this->settings;
+    }
+
+    /**
      * The user's subscriptions.
      *
      * @return HasMany<Subscription, $this>

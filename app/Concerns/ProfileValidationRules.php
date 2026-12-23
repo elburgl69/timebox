@@ -9,6 +9,23 @@ use Illuminate\Validation\Rule;
 trait ProfileValidationRules
 {
     /**
+     * The personal details from requirement 5.2 with their maximum lengths.
+     *
+     * @var array<string, int>
+     */
+    public const array PERSONAL_DETAIL_MAX_LENGTHS = [
+        'roepnaam' => 40,
+        'tussenvoegsel' => 25,
+        'naam' => 225,
+        'adres' => 255,
+        'postcode' => 7,
+        'woonplaats' => 255,
+        'mobiel' => 15,
+        'telefoon' => 15,
+        'land' => 255,
+    ];
+
+    /**
      * Get the validation rules used to validate user profiles.
      *
      * @return array<string, array<int, ValidationRule|array<mixed>|string>>
@@ -19,6 +36,19 @@ trait ProfileValidationRules
             'name' => $this->nameRules(),
             'email' => $this->emailRules($userId),
         ];
+    }
+
+    /**
+     * Get the validation rules for the optional personal details (requirement 5.2),
+     * with the maximum lengths from the specification.
+     *
+     * @return array<string, array<int, string>>
+     */
+    protected function personalDetailsRules(): array
+    {
+        return collect(self::PERSONAL_DETAIL_MAX_LENGTHS)
+            ->map(fn (int $maxLength): array => ['nullable', 'string', 'max:'.$maxLength])
+            ->all();
     }
 
     /**

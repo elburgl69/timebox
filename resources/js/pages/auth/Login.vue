@@ -89,7 +89,10 @@ function submit(): void {
             data-test="login-button"
         />
 
-        <div class="text-center text-body2 text-muted">
+        <div
+            v-if="$page.props.canRegister"
+            class="text-center text-body2 text-muted"
+        >
             Don't have an account?
             <TextLink :href="register()" :tabindex="5">Sign up</TextLink>
         </div>

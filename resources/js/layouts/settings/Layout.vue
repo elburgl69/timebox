@@ -1,17 +1,28 @@
 <script setup lang="ts">
+import { usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import Heading from '@/components/Heading.vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { toUrl, visitLink } from '@/lib/utils';
 import { edit as editAppearance } from '@/routes/appearance';
+import { edit as editApplication } from '@/routes/application-settings';
 import { edit as editProfile } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
+import { edit as editTimebox } from '@/routes/timebox-settings';
 import type { NavItem } from '@/types';
 
-const sidebarNavItems: NavItem[] = [
+const page = usePage();
+
+const sidebarNavItems = computed<NavItem[]>(() => [
     {
         title: 'Profile',
         href: editProfile(),
         icon: 'person',
+    },
+    {
+        title: 'Timebox',
+        href: editTimebox(),
+        icon: 'schedule',
     },
     {
         title: 'Security',
@@ -23,7 +34,16 @@ const sidebarNavItems: NavItem[] = [
         href: editAppearance(),
         icon: 'palette',
     },
-];
+    ...(page.props.auth.canManageApplication
+        ? [
+              {
+                  title: 'Application',
+                  href: editApplication(),
+                  icon: 'admin_panel_settings',
+              },
+          ]
+        : []),
+]);
 
 const { isCurrentOrParentUrl } = useCurrentUrl();
 </script>
@@ -32,7 +52,7 @@ const { isCurrentOrParentUrl } = useCurrentUrl();
     <div>
         <Heading
             title="Settings"
-            description="Manage your profile and account settings"
+            description="Manage your profile, calendar and account settings"
         />
 
         <div class="row q-col-gutter-xl">

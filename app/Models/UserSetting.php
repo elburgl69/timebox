@@ -77,6 +77,24 @@ class UserSetting extends Model
     }
 
     /**
+     * The settings as the timebox settings page edits them.
+     *
+     * @return array{new_item_minutes: int, calendar_interval_minutes: int, calendar_days: int, work_day_starts_at: string, work_day_ends_at: string, workdays: list<int>, show_weekends: bool}
+     */
+    public function toForm(): array
+    {
+        return [
+            'new_item_minutes' => $this->new_item_minutes,
+            'calendar_interval_minutes' => $this->calendar_interval_minutes,
+            'calendar_days' => $this->calendar_days,
+            'work_day_starts_at' => $this->work_day_starts_at,
+            'work_day_ends_at' => $this->work_day_ends_at,
+            'workdays' => $this->workdays,
+            'show_weekends' => $this->show_weekends,
+        ];
+    }
+
+    /**
      * The work days in FullCalendar numbering (0 = Sunday), for highlighting work hours.
      *
      * @return list<int>

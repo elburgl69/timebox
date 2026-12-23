@@ -6,8 +6,8 @@ use App\Enums\TodoStatus;
 use App\Models\TimeboxItem;
 use App\Models\TodoItem;
 use App\Models\User;
-use App\Models\UserSetting;
 use App\Support\CalendarWindow;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Inertia\Inertia;
@@ -21,9 +21,6 @@ class DashboardController extends Controller
     /** The wall-clock format the calendar exchanges times in (no time zone offset). */
     public const string DATETIME_FORMAT = 'Y-m-d\TH:i:s';
 
-    /** The dashboard always shows this many consecutive days, weekends included. */
-    public const int DAYS_SHOWN = 7;
-
     public function __invoke(Request $request): Response
     {
         $validated = $request->validate([
@@ -33,10 +30,10 @@ class DashboardController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        $settings = $this->settingsFor($user);
-        $window = CalendarWindow::consecutive(
+        $settings = $user->timeboxSettings();
+        $window = CalendarWindow::from(
             isset($validated['date']) ? Carbon::parse($validated['date']) : today(),
-            self::DAYS_SHOWN,
+            $settings,
         );
 
         return Inertia::render('Dashboard', [
@@ -46,6 +43,7 @@ class DashboardController extends Controller
                 'nextStart' => $window->nextStart()->toDateString(),
                 'dayCount' => $window->dayCount(),
                 'hiddenDays' => $window->hiddenDays(),
+                'days' => array_map(fn (CarbonImmutable $day): string => $day->toDateString(), $window->visibleDays()),
                 'intervalMinutes' => $settings->calendar_interval_minutes,
                 'newItemMinutes' => $settings->new_item_minutes,
                 'workDayStartsAt' => $settings->work_day_starts_at,
@@ -81,13 +79,5 @@ class DashboardController extends Controller
                 ])
                 ->all(),
         ]);
-    }
-
-    /**
-     * The user's settings, created with the defaults if the user has none yet.
-     */
-    private function settingsFor(User $user): UserSetting
-    {
-        return $user->settings ?? $user->settings()->create()->refresh();
     }
 }
