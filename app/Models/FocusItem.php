@@ -30,6 +30,9 @@ class FocusItem extends Model
     /** @use HasFactory<FocusItemFactory> */
     use HasFactory;
 
+    /** The format the focus item dialog exchanges a due date in. */
+    public const string DUE_AT_FORMAT = 'Y-m-d H:i';
+
     /**
      * Get the attributes that should be cast.
      *
