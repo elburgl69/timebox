@@ -82,3 +82,9 @@ test('workdays must be weekday numbers', function () {
 test('guests are sent to the login page from the timebox settings', function () {
     $this->get(route('timebox-settings.edit'))->assertRedirect(route('login'));
 });
+
+test('a work day that ends before it starts gets a clear message', function () {
+    $this->actingAs(User::factory()->create())
+        ->patch(route('timebox-settings.update'), [...timeboxSettings(), 'work_day_ends_at' => '06:30'])
+        ->assertSessionHasErrors(['work_day_ends_at' => 'The work day must end after it starts.']);
+});

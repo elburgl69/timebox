@@ -98,3 +98,9 @@ test('the shared props say whether the user can manage the application', functio
     'administrator' => true,
     'other user' => false,
 ]);
+
+test('a default work day that ends before it starts gets a clear message', function () {
+    $this->actingAs(User::factory()->administrator()->create())
+        ->patch(route('application-settings.update'), [...applicationSettings(), 'default_work_day_ends_at' => '07:00'])
+        ->assertSessionHasErrors(['default_work_day_ends_at' => 'The work day must end after it starts.']);
+});

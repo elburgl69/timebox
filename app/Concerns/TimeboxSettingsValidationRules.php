@@ -37,6 +37,18 @@ trait TimeboxSettingsValidationRules
     }
 
     /**
+     * Get the custom validation messages for the timebox settings, with each field name prefixed.
+     *
+     * @return array<string, string>
+     */
+    protected function timeboxSettingsMessages(string $prefix = ''): array
+    {
+        return [
+            $prefix.'work_day_ends_at.after' => __('The work day must end after it starts.'),
+        ];
+    }
+
+    /**
      * The validated timebox settings, with the work days as sorted ISO weekday numbers.
      *
      * @param  array<string, mixed>  $validated
