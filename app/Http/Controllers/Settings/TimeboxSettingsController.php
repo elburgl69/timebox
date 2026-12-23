@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Settings;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\TimeboxSettingsUpdateRequest;
 use App\Models\User;
+use DateTimeZone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -25,6 +26,7 @@ class TimeboxSettingsController extends Controller
 
         return Inertia::render('settings/Timebox', [
             'settings' => $user->timeboxSettings()->toForm(),
+            'timezones' => DateTimeZone::listIdentifiers(),
         ]);
     }
 

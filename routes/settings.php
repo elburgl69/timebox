@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Settings\ApplicationSettingsController;
+use App\Http\Controllers\Settings\CalendarConnectionController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Controllers\Settings\TimeboxSettingsController;
@@ -19,6 +20,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('settings/timebox', [TimeboxSettingsController::class, 'edit'])->name('timebox-settings.edit');
     Route::patch('settings/timebox', [TimeboxSettingsController::class, 'update'])->name('timebox-settings.update');
+
+    Route::get('settings/calendars', [CalendarConnectionController::class, 'edit'])->name('calendar-connections.edit');
+    Route::get('settings/calendars/microsoft', [CalendarConnectionController::class, 'redirect'])->name('calendar-connections.redirect');
+    Route::get('settings/calendars/microsoft/callback', [CalendarConnectionController::class, 'callback'])->name('calendar-connections.callback');
+    Route::delete('settings/calendars/microsoft', [CalendarConnectionController::class, 'destroy'])->name('calendar-connections.destroy');
 
     Route::get('settings/security', [SecurityController::class, 'edit'])
         ->middleware(RequirePassword::class)

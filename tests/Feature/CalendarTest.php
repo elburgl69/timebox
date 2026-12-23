@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\FocusStatus;
+use App\Models\CalendarConnection;
 use App\Models\FocusItem;
 use App\Models\Group;
 use App\Models\Organisation;
@@ -8,6 +9,8 @@ use App\Models\TimeboxCalendar;
 use App\Models\TimeboxItem;
 use App\Models\User;
 use App\Models\UserSetting;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
@@ -230,5 +233,82 @@ test('the calendar offers the focus item statuses, and the user and their group 
                 ['value' => 'awaiting_external_input', 'label' => 'Awaiting external input'],
                 ['value' => 'closed', 'label' => 'Closed'],
             ]),
+        );
+});
+
+test('without a configured Microsoft app the calendar shows no Outlook appointments', function () {
+    $this->actingAs(User::factory()->create())
+        ->get(route('calendar'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->missing('appointments')
+            ->loadDeferredProps('outlook', fn (Assert $reload) => $reload
+                ->where('appointments', ['enabled' => false, 'connected' => false, 'needsReconnect' => false, 'error' => null, 'items' => []])
+            )
+        );
+});
+
+test('a user without a connected Outlook calendar is invited to connect one', function () {
+    configureMicrosoft();
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('calendar'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->loadDeferredProps('outlook', fn (Assert $reload) => $reload
+                ->where('appointments', ['enabled' => true, 'connected' => false, 'needsReconnect' => false, 'error' => null, 'items' => []])
+            )
+        );
+});
+
+test('the calendar loads the user\'s Outlook appointments for its days, in their time zone', function () {
+    configureMicrosoft();
+    Http::preventStrayRequests();
+    Http::fake(['graph.microsoft.com/*' => Http::response(['value' => [outlookEvent()]])]);
+    $user = User::factory()->create();
+    UserSetting::factory()->for($user)->create(['calendar_days' => 3, 'timezone' => 'Europe/London']);
+    CalendarConnection::factory()->for($user)->create();
+
+    $this->actingAs($user)
+        ->get(route('calendar'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->loadDeferredProps('outlook', fn (Assert $reload) => $reload
+                ->where('appointments.connected', true)
+                ->where('appointments.items.0.id', 'AAMkAD/event+1=')
+                ->where('appointments.items.0.start', '2027-01-06T08:00:00')
+            )
+        );
+
+    Http::assertSent(fn (Request $request) => $request['startDateTime'] === '2027-01-06T00:00:00Z'
+        && $request['endDateTime'] === '2027-01-09T00:00:00Z');
+});
+
+test('the calendar still works when Outlook fails or the connection has expired', function () {
+    configureMicrosoft();
+    Http::fake([
+        'login.microsoftonline.com/*' => Http::response(['error' => 'invalid_grant'], 400),
+        'graph.microsoft.com/*' => Http::response(['error' => ['code' => 'ServiceUnavailable']], 503),
+    ]);
+    $expired = User::factory()->create();
+    CalendarConnection::factory()->expired()->for($expired)->create();
+    $failing = User::factory()->create();
+    CalendarConnection::factory()->for($failing)->create();
+
+    $this->actingAs($expired)
+        ->get(route('calendar'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->loadDeferredProps('outlook', fn (Assert $reload) => $reload
+                ->where('appointments.needsReconnect', true)
+                ->where('appointments.items', [])
+            )
+        );
+
+    $this->actingAs($failing)
+        ->get(route('calendar'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->loadDeferredProps('outlook', fn (Assert $reload) => $reload
+                ->where('appointments.error', 'Outlook could not be reached. Try again later.')
+                ->where('appointments.items', [])
+            )
         );
 });

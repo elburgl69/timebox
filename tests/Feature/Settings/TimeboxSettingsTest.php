@@ -19,6 +19,7 @@ function timeboxSettings(): array
         'work_day_starts_at' => '07:00',
         'work_day_ends_at' => '15:00',
         'workdays' => [1, 2, 3, 4, 6],
+        'timezone' => 'Europe/London',
     ];
 }
 
@@ -32,6 +33,7 @@ test('the timebox settings page shows the user\'s settings', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('settings/Timebox')
             ->where('settings', timeboxSettings())
+            ->where('timezones', fn ($timezones) => collect($timezones)->contains('Europe/Amsterdam'))
         );
 });
 
@@ -69,6 +71,7 @@ test('invalid timebox settings are rejected', function (string $field, mixed $va
     'not a time' => ['work_day_starts_at', '25:00'],
     'end before start' => ['work_day_ends_at', '06:30'],
     'no workdays' => ['workdays', []],
+    'unknown time zone' => ['timezone', 'Europe/Atlantis'],
 ]);
 
 test('workdays must be weekday numbers', function () {

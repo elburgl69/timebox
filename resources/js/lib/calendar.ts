@@ -8,10 +8,15 @@ import { calendar } from '@/routes';
  */
 export function visitCalendarDate(date?: string): void {
     router.visit(date ? calendar({ query: { date } }) : calendar(), {
-        only: ['calendar', 'timeboxItems'],
+        only: ['calendar', 'timeboxItems', 'appointments'],
         preserveScroll: true,
         preserveState: true,
     });
+}
+
+/** Fetch the Outlook appointments again, e.g. after a change or when asked to refresh. */
+export function reloadAppointments(): void {
+    router.reload({ only: ['appointments'] });
 }
 
 /**

@@ -20,6 +20,7 @@ function applicationSettings(): array
         'default_work_day_starts_at' => '07:30',
         'default_work_day_ends_at' => '15:30',
         'default_workdays' => [1, 2, 3, 4],
+        'default_timezone' => 'Europe/London',
     ];
 }
 
@@ -29,6 +30,7 @@ test('administrators see the application settings', function () {
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('settings/Application')
+            ->where('timezones', fn ($timezones) => collect($timezones)->contains('Europe/Amsterdam'))
             ->where('settings', [
                 'require_two_factor' => false,
                 'registration_open' => true,
@@ -38,6 +40,7 @@ test('administrators see the application settings', function () {
                 'default_work_day_starts_at' => '08:00',
                 'default_work_day_ends_at' => '17:00',
                 'default_workdays' => [1, 2, 3, 4, 5],
+                'default_timezone' => 'Europe/Amsterdam',
             ])
         );
 });
@@ -59,6 +62,7 @@ test('administrators can update the application settings', function () {
             'work_day_starts_at' => '07:30',
             'work_day_ends_at' => '15:30',
             'workdays' => [1, 2, 3, 4],
+            'timezone' => 'Europe/London',
         ]);
 });
 
@@ -71,6 +75,7 @@ test('invalid application settings are rejected', function (string $field, mixed
     'too many days' => ['default_calendar_days', 8],
     'end before start' => ['default_work_day_ends_at', '07:00'],
     'no workdays' => ['default_workdays', []],
+    'unknown time zone' => ['default_timezone', 'Mars/Olympus'],
     'not a boolean' => ['require_two_factor', 'maybe'],
 ]);
 

@@ -35,4 +35,15 @@ return [
         ],
     ],
 
+    /*
+     * The Microsoft Entra app that connects Outlook calendars (Microsoft 365 and personal Microsoft accounts)
+     * through Microsoft Graph. Without a client id and secret the Outlook integration stays hidden.
+     */
+    'microsoft' => [
+        'client_id' => env('MICROSOFT_CLIENT_ID'),
+        'client_secret' => env('MICROSOFT_CLIENT_SECRET'),
+        'redirect' => env('MICROSOFT_REDIRECT_URI', rtrim((string) env('APP_URL', 'http://localhost'), '/').'/settings/calendars/microsoft/callback'),
+        'tenant' => env('MICROSOFT_TENANT', 'common'),
+    ],
+
 ];

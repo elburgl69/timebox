@@ -176,6 +176,16 @@ class User extends Authenticatable implements PasskeyUser
     }
 
     /**
+     * The user's connection to their Outlook calendar, if they connected one.
+     *
+     * @return HasOne<CalendarConnection, $this>
+     */
+    public function calendarConnection(): HasOne
+    {
+        return $this->hasOne(CalendarConnection::class);
+    }
+
+    /**
      * The users this user can assign a focus item to (requirement 2.3): themselves,
      * and the members of the groups and organisations they belong to.
      *

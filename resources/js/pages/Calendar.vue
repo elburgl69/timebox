@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Draggable } from '@fullcalendar/vue3/interaction';
-import { Head, router } from '@inertiajs/vue3';
+import { Head, router, usePoll } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import AppointmentDialog from '@/components/AppointmentDialog.vue';
 import FocusItemDialog from '@/components/FocusItemDialog.vue';
 import TimeboxCalendar from '@/components/TimeboxCalendar.vue';
 import { visitCalendarDate } from '@/lib/calendar';
@@ -9,6 +10,8 @@ import { __, dateLocale, translatable } from '@/lib/i18n';
 import { calendar as calendarPage } from '@/routes';
 import { reorder } from '@/routes/focus-items';
 import type {
+    Appointment,
+    AppointmentsStatus,
     Assignee,
     CalendarConfig,
     CalendarSelection,
@@ -24,7 +27,21 @@ const props = defineProps<{
     focusItems: FocusItemSummary[];
     assignees: Assignee[];
     focusStatuses: FocusStatusOption[];
+    /** Deferred: undefined until the Outlook appointments have been fetched. */
+    appointments?: AppointmentsStatus;
 }>();
+
+/** Fetch the Outlook appointments again every 5 minutes, to pick up changes made in Outlook. */
+usePoll(5 * 60 * 1000, { only: ['appointments'] });
+
+/** The Outlook appointment shown in the appointment dialog. */
+const selectedAppointment = ref<Appointment | null>(null);
+const isAppointmentDialogOpen = ref(false);
+
+function openAppointment(appointment: Appointment): void {
+    selectedAppointment.value = appointment;
+    isAppointmentDialogOpen.value = true;
+}
 
 defineOptions({
     layout: {
@@ -349,10 +366,17 @@ function formatDueDate(dueAt: string): string {
                 ref="calendarRef"
                 :calendar="calendar"
                 :timebox-items="timeboxItems"
+                :appointments="appointments"
                 @select="createForSelection"
                 @open-item="openTimeboxItem"
+                @open-appointment="openAppointment"
             />
         </q-card>
+
+        <AppointmentDialog
+            v-model="isAppointmentDialogOpen"
+            :appointment="selectedAppointment"
+        />
 
         <FocusItemDialog
             v-model="isDialogOpen"

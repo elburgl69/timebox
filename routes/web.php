@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\FocusItemController;
 use App\Http\Controllers\LocaleController;
@@ -16,6 +17,9 @@ Route::permanentRedirect('dashboard', '/calendar');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('calendar', CalendarController::class)->name('calendar');
+
+    Route::patch('appointments', [AppointmentController::class, 'update'])->name('appointments.update');
+    Route::delete('appointments', [AppointmentController::class, 'destroy'])->name('appointments.destroy');
 
     Route::post('focus-items', [FocusItemController::class, 'store'])->name('focus-items.store');
     Route::put('focus-items/order', [FocusItemController::class, 'reorder'])->name('focus-items.reorder');

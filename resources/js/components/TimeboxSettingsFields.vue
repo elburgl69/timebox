@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { __ } from '@/lib/i18n';
 import type { TimeboxSettingsErrors } from '@/lib/timeboxSettings';
 import type { TimeboxSettings } from '@/types';
@@ -8,6 +8,8 @@ const settings = defineModel<TimeboxSettings>({ required: true });
 
 const props = defineProps<{
     errors: TimeboxSettingsErrors;
+    /** The time zones that can be chosen (PHP's list, which the server validates against). */
+    timezones: string[];
     /** Prefix for the data-test attributes, so a page can hold more than one set. */
     testPrefix?: string;
 }>();
@@ -66,6 +68,22 @@ function update<Key extends keyof TimeboxSettings>(
     value: TimeboxSettings[Key],
 ): void {
     settings.value = { ...settings.value, [key]: value };
+}
+
+/** The time zones matching what is typed in the time zone field. */
+const filteredTimezones = ref<string[]>([]);
+
+function filterTimezones(
+    search: string,
+    done: (callback: () => void) => void,
+): void {
+    const needle = search.toLowerCase().replaceAll(' ', '_');
+
+    done(() => {
+        filteredTimezones.value = props.timezones.filter((timezone) =>
+            timezone.toLowerCase().includes(needle),
+        );
+    });
 }
 
 function testId(name: string): string {
@@ -197,6 +215,31 @@ function testId(name: string): string {
             </div>
             <div v-if="workdaysError" class="text-caption text-negative">
                 {{ workdaysError }}
+            </div>
+        </div>
+
+        <div class="row q-col-gutter-md">
+            <div class="col-12 col-sm-6">
+                <q-select
+                    :model-value="settings.timezone"
+                    outlined
+                    use-input
+                    fill-input
+                    hide-selected
+                    input-debounce="0"
+                    :label="__('Time zone')"
+                    :hint="
+                        __('Outlook appointments are shown in this time zone')
+                    "
+                    :options="filteredTimezones"
+                    :error="!!errors.timezone"
+                    :error-message="errors.timezone"
+                    :data-test="testId('timezone')"
+                    @filter="filterTimezones"
+                    @update:model-value="
+                        (value: string) => update('timezone', value)
+                    "
+                />
             </div>
         </div>
     </div>
