@@ -2,6 +2,8 @@
 
 use App\Enums\FocusStatus;
 use App\Models\FocusItem;
+use App\Models\Group;
+use App\Models\Organisation;
 use App\Models\TimeboxCalendar;
 use App\Models\TimeboxItem;
 use App\Models\User;
@@ -105,7 +107,13 @@ test('an invalid date is rejected', function () {
 test('the calendar shows only the user\'s own time boxes inside the window', function () {
     $user = User::factory()->create();
     $calendar = TimeboxCalendar::factory()->for($user)->create();
-    $focusItem = FocusItem::factory()->create(['creating_user_id' => $user->id]);
+    $focusItem = FocusItem::factory()->create([
+        'creating_user_id' => $user->id,
+        'title' => 'Report',
+        'description' => null,
+        'status' => FocusStatus::Closed,
+        'due_at' => null,
+    ]);
 
     $inside = TimeboxItem::factory()->for($calendar)->create([
         'title' => 'Write report',
@@ -135,6 +143,7 @@ test('the calendar shows only the user\'s own time boxes inside the window', fun
                     'start' => '2027-01-09T10:00:00',
                     'end' => '2027-01-09T11:00:00',
                     'focusItemId' => null,
+                    'focusItem' => null,
                 ],
                 [
                     'id' => $inside->id,
@@ -143,6 +152,17 @@ test('the calendar shows only the user\'s own time boxes inside the window', fun
                     'start' => '2027-01-10T09:00:00',
                     'end' => '2027-01-10T09:30:00',
                     'focusItemId' => $focusItem->id,
+                    'focusItem' => [
+                        'id' => $focusItem->id,
+                        'title' => 'Report',
+                        'description' => null,
+                        'status' => 'closed',
+                        'isGroup' => false,
+                        'parentId' => null,
+                        'parentTitle' => null,
+                        'userId' => $user->id,
+                        'dueAt' => null,
+                    ],
                 ],
             ]),
         );
@@ -152,20 +172,59 @@ test('the focus item panel lists the user\'s open focus items, due first, with h
     $user = User::factory()->create();
     $calendar = TimeboxCalendar::factory()->for($user)->create();
 
-    $later = FocusItem::factory()->create(['creating_user_id' => $user->id, 'title' => 'Later', 'due_at' => '2027-02-01 12:00:00']);
-    $soon = FocusItem::factory()->create(['creating_user_id' => $user->id, 'title' => 'Soon', 'due_at' => '2027-01-08 12:00:00', 'status' => FocusStatus::OnHold]);
-    $undated = FocusItem::factory()->create(['creating_user_id' => $user->id, 'title' => 'Any time']);
+    $later = FocusItem::factory()->create(['creating_user_id' => $user->id, 'title' => 'Later', 'description' => 'Some day', 'due_at' => '2027-02-01 12:00:00']);
+    $soon = FocusItem::factory()->for($later, 'parent')->create(['creating_user_id' => $user->id, 'title' => 'Soon', 'description' => null, 'is_group' => true, 'due_at' => '2027-01-08 12:30:00', 'status' => FocusStatus::OnHold]);
+    $undated = FocusItem::factory()->create(['creating_user_id' => $user->id, 'title' => 'Any time', 'description' => null]);
     FocusItem::factory()->create(['creating_user_id' => $user->id, 'status' => FocusStatus::Closed]);
     FocusItem::factory()->create();
     TimeboxItem::factory()->for($calendar)->count(2)->create(['focus_item_id' => $soon->id]);
+
+    $details = fn (FocusItem $item, array $fields): array => [
+        'id' => $item->id,
+        'title' => $item->title,
+        'description' => $item->description,
+        'status' => $item->status->value,
+        'isGroup' => $item->is_group,
+        'parentId' => null,
+        'parentTitle' => null,
+        'userId' => $user->id,
+        'dueAt' => null,
+        'plannedCount' => 0,
+        ...$fields,
+    ];
 
     $this->actingAs($user)
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('focusItems', [
-                ['id' => $soon->id, 'title' => 'Soon', 'dueAt' => '2027-01-08', 'plannedCount' => 2],
-                ['id' => $later->id, 'title' => 'Later', 'dueAt' => '2027-02-01', 'plannedCount' => 0],
-                ['id' => $undated->id, 'title' => 'Any time', 'dueAt' => null, 'plannedCount' => 0],
+                $details($soon->refresh(), ['parentId' => $later->id, 'parentTitle' => 'Later', 'dueAt' => '2027-01-08 12:30', 'plannedCount' => 2]),
+                $details($later->refresh(), ['dueAt' => '2027-02-01 12:00']),
+                $details($undated->refresh(), []),
+            ]),
+        );
+});
+
+test('the dashboard offers the focus item statuses, and the user and their group and organisation members to assign to', function () {
+    $user = User::factory()->create(['name' => 'Leo']);
+    $groupMember = User::factory()->create(['name' => 'Anna']);
+    $organisationMember = User::factory()->create(['name' => 'Bram']);
+    User::factory()->create(['name' => 'Stranger']);
+    Group::factory()->create()->members()->attach([$user->id, $groupMember->id]);
+    Organisation::factory()->create()->members()->attach([$user->id, $organisationMember->id]);
+
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('assignees', [
+                ['id' => $groupMember->id, 'name' => 'Anna'],
+                ['id' => $organisationMember->id, 'name' => 'Bram'],
+                ['id' => $user->id, 'name' => 'Leo'],
+            ])
+            ->where('focusStatuses', [
+                ['value' => 'open', 'label' => 'Open'],
+                ['value' => 'on_hold', 'label' => 'On hold'],
+                ['value' => 'awaiting_external_input', 'label' => 'Awaiting external input'],
+                ['value' => 'closed', 'label' => 'Closed'],
             ]),
         );
 });

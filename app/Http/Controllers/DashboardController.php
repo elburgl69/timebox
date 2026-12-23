@@ -14,7 +14,8 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The dashboard: the user's timebox calendar, and their open focus items to drag into it.
+ * The dashboard: the user's timebox calendar, and their open focus items to drag into it,
+ * with what the focus item dialog needs to create and edit them.
  */
 class DashboardController extends Controller
 {
@@ -50,6 +51,7 @@ class DashboardController extends Controller
                 'workdays' => $settings->fullCalendarWorkdays(),
             ],
             'timeboxItems' => fn (): array => $user->timeboxItems()
+                ->with('focusItem.parent')
                 ->where('starts_at', '>=', $window->start())
                 ->where('starts_at', '<', $window->end())
                 ->orderBy('starts_at')
@@ -61,22 +63,48 @@ class DashboardController extends Controller
                     'start' => $item->starts_at->format(self::DATETIME_FORMAT),
                     'end' => $item->ends_at->format(self::DATETIME_FORMAT),
                     'focusItemId' => $item->focus_item_id,
+                    'focusItem' => $item->focusItem ? self::focusItemDetails($item->focusItem) : null,
                 ])
                 ->all(),
             'focusItems' => fn (): array => $user->focusItems()
                 ->where('status', '!=', FocusStatus::Closed)
+                ->with('parent')
                 ->withCount('timeboxItems')
                 ->orderByRaw('due_at is null')
                 ->orderBy('due_at')
                 ->orderBy('title')
                 ->get()
                 ->map(fn (FocusItem $focusItem): array => [
-                    'id' => $focusItem->id,
-                    'title' => $focusItem->title,
-                    'dueAt' => $focusItem->due_at?->toDateString(),
+                    ...self::focusItemDetails($focusItem),
                     'plannedCount' => (int) $focusItem->getAttribute('timebox_items_count'),
                 ])
                 ->all(),
+            'assignees' => fn (): array => $user->assignableUsers()
+                ->orderBy('name')
+                ->get(['id', 'name'])
+                ->map(fn (User $assignee): array => ['id' => $assignee->id, 'name' => $assignee->name])
+                ->all(),
+            'focusStatuses' => FocusStatus::options(),
         ]);
+    }
+
+    /**
+     * A focus item as the focus item dialog edits it; load its parent first.
+     *
+     * @return array{id: int, title: string, description: string|null, status: string, isGroup: bool, parentId: int|null, parentTitle: string|null, userId: int, dueAt: string|null}
+     */
+    private static function focusItemDetails(FocusItem $focusItem): array
+    {
+        return [
+            'id' => $focusItem->id,
+            'title' => $focusItem->title,
+            'description' => $focusItem->description,
+            'status' => $focusItem->status->value,
+            'isGroup' => $focusItem->is_group,
+            'parentId' => $focusItem->parent_id,
+            'parentTitle' => $focusItem->parent?->title,
+            'userId' => $focusItem->user_id,
+            'dueAt' => $focusItem->due_at?->format(FocusItem::DUE_AT_FORMAT),
+        ];
     }
 }

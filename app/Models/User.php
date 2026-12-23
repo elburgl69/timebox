@@ -6,6 +6,7 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -172,5 +173,22 @@ class User extends Authenticatable implements PasskeyUser
             ->using(OrganisationMembership::class)
             ->withPivot('is_admin')
             ->withTimestamps();
+    }
+
+    /**
+     * The users this user can assign a focus item to (requirement 2.3): themselves,
+     * and the members of the groups and organisations they belong to.
+     *
+     * @return Builder<User>
+     */
+    public function assignableUsers(): Builder
+    {
+        $groupIds = $this->groups()->pluck('groups.id');
+        $organisationIds = $this->organisations()->pluck('organisations.id');
+
+        return User::query()
+            ->whereKey($this->id)
+            ->orWhereHas('groups', fn (Builder $query) => $query->whereKey($groupIds))
+            ->orWhereHas('organisations', fn (Builder $query) => $query->whereKey($organisationIds));
     }
 }

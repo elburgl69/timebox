@@ -2,16 +2,27 @@
 import { Draggable } from '@fullcalendar/vue3/interaction';
 import { Head } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import FocusItemDialog from '@/components/FocusItemDialog.vue';
 import TimeboxCalendar from '@/components/TimeboxCalendar.vue';
 import { visitCalendarDate } from '@/lib/calendar';
 import { __, dateLocale, translatable } from '@/lib/i18n';
 import { dashboard } from '@/routes';
-import type { CalendarConfig, TimeboxItem, FocusItemSummary } from '@/types';
+import type {
+    Assignee,
+    CalendarConfig,
+    CalendarSelection,
+    FocusItemDialogTarget,
+    FocusItemSummary,
+    FocusStatusOption,
+    TimeboxItem,
+} from '@/types';
 
 const props = defineProps<{
     calendar: CalendarConfig;
     timeboxItems: TimeboxItem[];
     focusItems: FocusItemSummary[];
+    assignees: Assignee[];
+    focusStatuses: FocusStatusOption[];
 }>();
 
 defineOptions({
@@ -58,6 +69,31 @@ watch(
 
 onBeforeUnmount(() => draggable?.destroy());
 
+/**
+ * The focus item dialog, opened by selecting a block in the calendar, or by double-clicking
+ * a time box in the calendar or a focus item in the list.
+ */
+const calendarRef = ref<InstanceType<typeof TimeboxCalendar> | null>(null);
+const dialogTarget = ref<FocusItemDialogTarget | null>(null);
+const isDialogOpen = ref(false);
+
+function openDialog(target: FocusItemDialogTarget): void {
+    dialogTarget.value = target;
+    isDialogOpen.value = true;
+}
+
+function createForSelection(selection: CalendarSelection): void {
+    openDialog({ selection });
+}
+
+function openTimeboxItem(timeboxItem: TimeboxItem): void {
+    openDialog({ timeboxItem });
+}
+
+function openFocusItem(focusItem: FocusItemSummary): void {
+    openDialog({ focusItem });
+}
+
 /** The days the main calendar shows, as YYYY/MM/DD (QDate's event format). */
 const visibleDays = computed(
     () => new Set(props.calendar.days.map((day) => day.replaceAll('-', '/'))),
@@ -81,11 +117,15 @@ function plannedLabel(count: number): string {
         : __('Planned :count times', { count });
 }
 
-function formatDueDate(date: string): string {
-    return new Date(`${date}T00:00:00`).toLocaleDateString(dateLocale(), {
-        day: 'numeric',
-        month: 'short',
-    });
+/** The day of a due date ("YYYY-MM-DD HH:mm"). */
+function formatDueDate(dueAt: string): string {
+    return new Date(`${dueAt.slice(0, 10)}T00:00:00`).toLocaleDateString(
+        dateLocale(),
+        {
+            day: 'numeric',
+            month: 'short',
+        },
+    );
 }
 </script>
 
@@ -118,7 +158,11 @@ function formatDueDate(date: string): string {
                     v-if="focusItems.length"
                     class="text-caption text-muted q-px-md q-mb-xs"
                 >
-                    {{ __('Drag a focus item into the calendar.') }}
+                    {{
+                        __(
+                            'Drag a focus item into the calendar, or double-click it to edit it.',
+                        )
+                    }}
                 </div>
 
                 <div ref="focusList">
@@ -130,6 +174,7 @@ function formatDueDate(date: string): string {
                             :data-focus-id="focusItem.id"
                             :data-focus-title="focusItem.title"
                             data-test="focus-draggable"
+                            @dblclick="openFocusItem(focusItem)"
                         >
                             <q-item-section
                                 avatar
@@ -184,10 +229,22 @@ function formatDueDate(date: string): string {
 
         <q-card flat bordered class="dashboard-main" data-test="dashboard-main">
             <TimeboxCalendar
+                ref="calendarRef"
                 :calendar="calendar"
                 :timebox-items="timeboxItems"
+                @select="createForSelection"
+                @open-item="openTimeboxItem"
             />
         </q-card>
+
+        <FocusItemDialog
+            v-model="isDialogOpen"
+            :target="dialogTarget"
+            :focus-items="focusItems"
+            :assignees="assignees"
+            :statuses="focusStatuses"
+            @hide="calendarRef?.unselect()"
+        />
     </div>
 </template>
 

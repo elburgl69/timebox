@@ -24,16 +24,61 @@ export type TimeboxItem = {
     start: string;
     end: string;
     focusItemId: number | null;
+    /** The focus item it was planned for, as the focus item dialog edits it. */
+    focusItem: FocusItemDetails | null;
+};
+
+/** The statuses a focus item can have (requirement 2.2). */
+export type FocusStatus =
+    'open' | 'on_hold' | 'awaiting_external_input' | 'closed';
+
+/** A focus item as the focus item dialog edits it (requirement 2.2). */
+export type FocusItemDetails = {
+    id: number;
+    title: string;
+    description: string | null;
+    status: FocusStatus;
+    isGroup: boolean;
+    parentId: number | null;
+    parentTitle: string | null;
+    /** The user it is assigned to. */
+    userId: number;
+    /** "YYYY-MM-DD HH:mm", or null without a due date. */
+    dueAt: string | null;
 };
 
 /** An open focus item in the dashboard's drawer panel. */
-export type FocusItemSummary = {
-    id: number;
-    title: string;
-    /** YYYY-MM-DD, or null without a due date. */
-    dueAt: string | null;
+export type FocusItemSummary = FocusItemDetails & {
     /** How many time boxes are planned for it. */
     plannedCount: number;
+};
+
+/** A user a focus item can be assigned to. */
+export type Assignee = {
+    id: number;
+    name: string;
+};
+
+/** A focus item status with its name in the current language. */
+export type FocusStatusOption = {
+    value: FocusStatus;
+    label: string;
+};
+
+/** A block selected in the calendar; wall-clock "YYYY-MM-DDTHH:MM:SS". */
+export type CalendarSelection = {
+    start: string;
+    end: string;
+};
+
+/** What the focus item dialog was opened for: one of these is set, or none for a plain new focus item. */
+export type FocusItemDialogTarget = {
+    /** The focus item to edit. */
+    focusItem?: FocusItemDetails | null;
+    /** The time box it was opened from (double click); without a focus item, the new one is linked to it. */
+    timeboxItem?: TimeboxItem | null;
+    /** The block selected in the calendar, which gets a time box for the new focus item. */
+    selection?: CalendarSelection | null;
 };
 
 /** The timebox settings (requirement 5.7) as the settings pages edit them. */

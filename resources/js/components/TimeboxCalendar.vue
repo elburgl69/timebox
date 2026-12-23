@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type {
     CalendarOptions,
+    DateSelectInfo,
     DatesSetInfo,
-    EventClickInfo,
+    EventDisplayInfo,
     EventDropInfo,
     EventInput,
     EventReceiveInfo,
@@ -19,30 +20,61 @@ import '@fullcalendar/vue3/themes/forma/palettes/blue.css';
 import { router } from '@inertiajs/vue3';
 import { Notify, useQuasar } from 'quasar';
 import { computed, ref } from 'vue';
-import TimeboxItemDialog from '@/components/TimeboxItemDialog.vue';
 import { visitCalendarDate } from '@/lib/calendar';
 import { __, locale } from '@/lib/i18n';
 import { store, update } from '@/routes/timebox-items';
-import type { CalendarConfig, TimeboxItem } from '@/types';
+import type { CalendarConfig, CalendarSelection, TimeboxItem } from '@/types';
 
 const props = defineProps<{
     calendar: CalendarConfig;
     timeboxItems: TimeboxItem[];
 }>();
 
+const emit = defineEmits<{
+    /** A block was selected: the mouse button was released after dragging over free slots. */
+    select: [selection: CalendarSelection];
+    /** A time box was double-clicked. */
+    openItem: [item: TimeboxItem];
+}>();
+
 const $q = useQuasar();
 const title = ref('');
+const calendarRef = ref<InstanceType<typeof FullCalendar> | null>(null);
 
-/** The time box being edited in the dialog. */
-const selectedItem = ref<TimeboxItem | null>(null);
-const isDialogOpen = ref(false);
-
-function openItem(info: EventClickInfo): void {
-    selectedItem.value =
-        props.timeboxItems.find((item) => String(item.id) === info.event.id) ??
-        null;
-    isDialogOpen.value = selectedItem.value !== null;
+function selectBlock(info: DateSelectInfo): void {
+    emit('select', {
+        start: toWallClock(info.start),
+        end: toWallClock(info.end),
+    });
 }
+
+/**
+ * FullCalendar has no double-click callback, so each time box element carries its id
+ * (`eventDidMount`) and double clicks are caught on the calendar's wrapper.
+ */
+function tagEventElement(info: EventDisplayInfo & { el: HTMLElement }): void {
+    info.el.dataset.timeboxItemId = info.event.id;
+}
+
+function openDoubleClickedItem(event: MouseEvent): void {
+    const element = (event.target as HTMLElement | null)?.closest<HTMLElement>(
+        '[data-timebox-item-id]',
+    );
+    const item = props.timeboxItems.find(
+        (candidate) => String(candidate.id) === element?.dataset.timeboxItemId,
+    );
+
+    if (item) {
+        emit('openItem', item);
+    }
+}
+
+/** Clear the selected block, once the dialog it opened has closed. */
+function unselect(): void {
+    calendarRef.value?.getApi().unselect();
+}
+
+defineExpose({ unselect });
 
 /** Props reloaded after a time box is planned or moved. */
 const reloadedProps = ['timeboxItems', 'focusItems'];
@@ -153,11 +185,16 @@ const options = computed<CalendarOptions>(() => ({
     eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
     editable: true,
     droppable: true,
+    // Selecting a block of free slots opens the focus item dialog for it.
+    selectable: true,
+    // Keep the block highlighted while the dialog is open; it is cleared when the dialog closes.
+    unselectAuto: false,
     events: events.value,
     eventDrop: saveMovedEvent,
     eventResize: saveMovedEvent,
     eventReceive: planDroppedFocusItem,
-    eventClick: openItem,
+    select: selectBlock,
+    eventDidMount: tagEventElement,
     datesSet: (info: DatesSetInfo) => {
         title.value = info.view.title;
     },
@@ -203,15 +240,18 @@ const options = computed<CalendarOptions>(() => ({
             </div>
         </div>
 
-        <div class="col timebox-calendar__body">
+        <div
+            class="col timebox-calendar__body"
+            data-test="calendar-body"
+            @dblclick="openDoubleClickedItem"
+        >
             <!-- Re-created when paging, so it opens at the new start date. -->
             <FullCalendar
+                ref="calendarRef"
                 :key="`${calendar.start}-${locale}`"
                 :options="options"
             />
         </div>
-
-        <TimeboxItemDialog v-model="isDialogOpen" :item="selectedItem" />
     </div>
 </template>
 
