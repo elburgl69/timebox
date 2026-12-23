@@ -49,3 +49,9 @@ test('a user cannot have a second settings row', function () {
 
     UserSetting::factory()->for($user)->create();
 })->throws(UniqueConstraintViolationException::class);
+
+test('work days are given in FullCalendar numbering, with Sunday as 0', function () {
+    $settings = new UserSetting(['workdays' => [7, 1, 2]]);
+
+    expect($settings->fullCalendarWorkdays())->toBe([0, 1, 2]);
+});

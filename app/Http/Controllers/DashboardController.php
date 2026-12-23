@@ -21,6 +21,9 @@ class DashboardController extends Controller
     /** The wall-clock format the calendar exchanges times in (no time zone offset). */
     public const string DATETIME_FORMAT = 'Y-m-d\TH:i:s';
 
+    /** The dashboard always shows this many consecutive days, weekends included. */
+    public const int DAYS_SHOWN = 7;
+
     public function __invoke(Request $request): Response
     {
         $validated = $request->validate([
@@ -31,9 +34,9 @@ class DashboardController extends Controller
         $user = $request->user();
 
         $settings = $this->settingsFor($user);
-        $window = CalendarWindow::from(
+        $window = CalendarWindow::consecutive(
             isset($validated['date']) ? Carbon::parse($validated['date']) : today(),
-            $settings,
+            self::DAYS_SHOWN,
         );
 
         return Inertia::render('Dashboard', [
@@ -47,7 +50,7 @@ class DashboardController extends Controller
                 'newItemMinutes' => $settings->new_item_minutes,
                 'workDayStartsAt' => $settings->work_day_starts_at,
                 'workDayEndsAt' => $settings->work_day_ends_at,
-                'workdays' => $window->workdays(),
+                'workdays' => $settings->fullCalendarWorkdays(),
             ],
             'timeboxItems' => fn (): array => $user->timeboxItems()
                 ->where('starts_at', '>=', $window->start())

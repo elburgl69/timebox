@@ -90,10 +90,26 @@ test('settings that would hide every day show every day instead', function () {
         ->and($window->start()->toDateString())->toBe('2027-01-09');
 });
 
-test('work days are given in FullCalendar numbering, with Sunday as 0', function () {
-    $window = CalendarWindow::from(CarbonImmutable::parse('2027-01-04'), calendarSettings([
-        'workdays' => [1, 2, 7],
-    ]));
+test('a consecutive window shows every day, weekends included', function () {
+    $window = CalendarWindow::consecutive(CarbonImmutable::parse('2027-01-06'), 7);
 
-    expect($window->workdays())->toBe([0, 1, 2]);
+    expect(dates($window))->toBe([
+        '2027-01-06', '2027-01-07', '2027-01-08', '2027-01-09', '2027-01-10', '2027-01-11', '2027-01-12',
+    ])
+        ->and($window->hiddenDays())->toBe([])
+        ->and($window->dayCount())->toBe(7)
+        ->and($window->end()->toDateString())->toBe('2027-01-13');
+});
+
+test('a consecutive window can start on a weekend', function () {
+    $window = CalendarWindow::consecutive(CarbonImmutable::parse('2027-01-09'), 7);
+
+    expect($window->start()->toDateString())->toBe('2027-01-09');
+});
+
+test('a consecutive window pages by its own length', function () {
+    $window = CalendarWindow::consecutive(CarbonImmutable::parse('2027-01-06'), 7);
+
+    expect($window->previousStart()->toDateString())->toBe('2026-12-30')
+        ->and($window->nextStart()->toDateString())->toBe('2027-01-13');
 });
