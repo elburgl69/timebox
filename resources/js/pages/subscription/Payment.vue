@@ -5,7 +5,7 @@ import { translatable } from '@/lib/i18n';
 import { membershipModel } from '@/lib/membership';
 import type { MembershipType } from '@/lib/membership';
 import { toUrl, visitLink } from '@/lib/utils';
-import { dashboard } from '@/routes';
+import { calendar } from '@/routes';
 import { payment } from '@/routes/subscription';
 
 const props = defineProps<{
@@ -91,10 +91,10 @@ const model = computed(() => membershipModel(props.subscription.type));
                     unelevated
                     no-caps
                     color="primary"
-                    :label="__('Continue to dashboard')"
-                    :href="toUrl(dashboard())"
-                    @click="(e: Event) => visitLink(e, dashboard())"
-                    data-test="continue-to-dashboard"
+                    :label="__('Continue to calendar')"
+                    :href="toUrl(calendar())"
+                    @click="(e: Event) => visitLink(e, calendar())"
+                    data-test="continue-to-calendar"
                 />
             </q-card-actions>
         </q-card>

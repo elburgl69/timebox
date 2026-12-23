@@ -14,10 +14,10 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The dashboard: the user's timebox calendar, and their open focus items to drag into it,
+ * The calendar page: the user's timebox calendar, and their open focus items to drag into it,
  * with what the focus item dialog needs to create and edit them.
  */
-class DashboardController extends Controller
+class CalendarController extends Controller
 {
     /** The wall-clock format the calendar exchanges times in (no time zone offset). */
     public const string DATETIME_FORMAT = 'Y-m-d\TH:i:s';
@@ -37,7 +37,7 @@ class DashboardController extends Controller
             $settings,
         );
 
-        return Inertia::render('Dashboard', [
+        return Inertia::render('Calendar', [
             'calendar' => [
                 'start' => $window->start()->toDateString(),
                 'previousStart' => $window->previousStart()->toDateString(),

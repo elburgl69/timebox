@@ -48,9 +48,9 @@ test('signed-in users keep the chosen locale on their account', function () {
     $user = User::factory()->create(['locale' => 'nl']);
 
     $this->actingAs($user)
-        ->from(route('dashboard'))
+        ->from(route('calendar'))
         ->put(route('locale.update'), ['locale' => 'en'])
-        ->assertRedirect(route('dashboard'))
+        ->assertRedirect(route('calendar'))
         ->assertPlainCookie('locale', 'en');
 
     expect($user->refresh()->locale)->toBe('en');

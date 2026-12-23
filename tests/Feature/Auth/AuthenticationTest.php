@@ -20,7 +20,7 @@ test('users can authenticate using the login screen', function () {
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('calendar', absolute: false));
 });
 
 test('users with two factor enabled are redirected to two factor challenge', function () {
@@ -68,7 +68,7 @@ test('authenticated pages encrypt the browser history', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)
-        ->get(route('dashboard'))
+        ->get(route('calendar'))
         ->assertInertia(fn (AssertableInertia $page) => expect($page->toArray())->toHaveKey('encryptHistory', true));
 });
 

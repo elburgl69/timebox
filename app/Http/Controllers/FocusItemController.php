@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 /**
- * Creates and edits focus items from the dashboard's focus item dialog.
+ * Creates and edits focus items from the calendar page's focus item dialog.
  */
 class FocusItemController extends Controller
 {

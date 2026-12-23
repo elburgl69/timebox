@@ -2,7 +2,7 @@
 
 namespace App\Concerns;
 
-use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\CalendarController;
 use Illuminate\Contracts\Validation\ValidationRule;
 
 trait TimeboxItemTimeRules
@@ -15,7 +15,7 @@ trait TimeboxItemTimeRules
      */
     protected function timeboxItemTimeRules(bool $required = true): array
     {
-        $format = 'date_format:'.DashboardController::DATETIME_FORMAT;
+        $format = 'date_format:'.CalendarController::DATETIME_FORMAT;
 
         return [
             'starts_at' => [$required ? 'required' : 'required_with:ends_at', $format],

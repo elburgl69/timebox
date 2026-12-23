@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 
 /**
- * Plans, moves, edits and deletes time boxes in the user's calendar, from the dashboard.
+ * Plans, moves, edits and deletes time boxes in the user's calendar, from the calendar page.
  */
 class TimeboxItemController extends Controller
 {

@@ -42,11 +42,11 @@ test('the payment page names the group or organisation being paid for', function
     'organisation' => [SubscriptionType::Organisation, 'Acme'],
 ]);
 
-test('users with nothing to pay are sent to the dashboard', function () {
+test('users with nothing to pay are sent to the calendar', function () {
     $user = User::factory()->create();
     Subscription::factory()->for($user)->create(['paid_at' => now()]);
 
     $this->actingAs($user)
         ->get(route('subscription.payment'))
-        ->assertRedirect(route('dashboard'));
+        ->assertRedirect(route('calendar'));
 });

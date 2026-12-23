@@ -12,7 +12,7 @@ test('when two-factor authentication is required, users without it are sent to t
     requireTwoFactor();
 
     $this->actingAs(User::factory()->create())
-        ->get(route('dashboard'))
+        ->get(route('calendar'))
         ->assertRedirect(route('security.edit'))
         ->assertInertiaFlash('toast.type', 'warning');
 });
@@ -34,7 +34,7 @@ test('users with two-factor authentication are not redirected', function () {
     requireTwoFactor();
 
     $this->actingAs(User::factory()->withTwoFactor()->create())
-        ->get(route('dashboard'))
+        ->get(route('calendar'))
         ->assertOk();
 });
 
@@ -42,7 +42,7 @@ test('when two-factor authentication is optional, nobody is redirected', functio
     requireTwoFactor(false);
 
     $this->actingAs(User::factory()->create())
-        ->get(route('dashboard'))
+        ->get(route('calendar'))
         ->assertOk();
 });
 

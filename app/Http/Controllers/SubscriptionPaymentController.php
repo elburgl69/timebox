@@ -29,7 +29,7 @@ class SubscriptionPaymentController extends Controller
             ->first();
 
         if ($subscription === null) {
-            return to_route('dashboard');
+            return to_route('calendar');
         }
 
         return Inertia::render('subscription/Payment', [
