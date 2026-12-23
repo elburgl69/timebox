@@ -9,9 +9,10 @@ use App\Models\TodoItem;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
+use Inertia\Inertia;
 
 /**
- * Plans and moves time boxes in the user's calendar, from drag and drop on the dashboard.
+ * Plans, moves, edits and deletes time boxes in the user's calendar, from the dashboard.
  */
 class TimeboxItemController extends Controller
 {
@@ -36,16 +37,30 @@ class TimeboxItemController extends Controller
     }
 
     /**
-     * Store a time box's new start and end after it was moved or resized.
+     * Store a time box's new times after it was moved or resized, or its title and description
+     * from the edit dialog. Only edits from the dialog get a toast; drags show their own result.
      */
     public function update(UpdateTimeboxItemRequest $request, TimeboxItem $timeboxItem): RedirectResponse
     {
-        Gate::authorize('update', $timeboxItem);
+        $timeboxItem->update($request->validated());
 
-        $timeboxItem->update([
-            'starts_at' => $request->date('starts_at'),
-            'ends_at' => $request->date('ends_at'),
-        ]);
+        if ($request->has('title')) {
+            Inertia::flash('toast', ['type' => 'success', 'message' => __('Time box updated.')]);
+        }
+
+        return back();
+    }
+
+    /**
+     * Delete a time box; the to-do it was planned for stays.
+     */
+    public function destroy(TimeboxItem $timeboxItem): RedirectResponse
+    {
+        Gate::authorize('delete', $timeboxItem);
+
+        $timeboxItem->delete();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Time box deleted.')]);
 
         return back();
     }

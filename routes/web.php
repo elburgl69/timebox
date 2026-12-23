@@ -12,6 +12,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::post('timebox-items', [TimeboxItemController::class, 'store'])->name('timebox-items.store');
     Route::patch('timebox-items/{timeboxItem}', [TimeboxItemController::class, 'update'])->name('timebox-items.update');
+    Route::delete('timebox-items/{timeboxItem}', [TimeboxItemController::class, 'destroy'])->name('timebox-items.destroy');
 });
 
 Route::middleware('auth')->group(function () {

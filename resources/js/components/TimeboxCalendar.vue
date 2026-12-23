@@ -2,6 +2,7 @@
 import type {
     CalendarOptions,
     DatesSetInfo,
+    EventClickInfo,
     EventDropInfo,
     EventInput,
     EventReceiveInfo,
@@ -17,6 +18,7 @@ import '@fullcalendar/vue3/themes/forma/palettes/blue.css';
 import { router } from '@inertiajs/vue3';
 import { Notify, useQuasar } from 'quasar';
 import { computed, ref } from 'vue';
+import TimeboxItemDialog from '@/components/TimeboxItemDialog.vue';
 import { dashboard } from '@/routes';
 import { store, update } from '@/routes/timebox-items';
 import type { CalendarConfig, TimeboxItem } from '@/types';
@@ -28,6 +30,17 @@ const props = defineProps<{
 
 const $q = useQuasar();
 const title = ref('');
+
+/** The time box being edited in the dialog. */
+const selectedItem = ref<TimeboxItem | null>(null);
+const isDialogOpen = ref(false);
+
+function openItem(info: EventClickInfo): void {
+    selectedItem.value =
+        props.timeboxItems.find((item) => String(item.id) === info.event.id) ??
+        null;
+    isDialogOpen.value = selectedItem.value !== null;
+}
 
 /** Props reloaded after a time box is planned or moved. */
 const reloadedProps = ['timeboxItems', 'todoItems'];
@@ -137,6 +150,7 @@ const options = computed<CalendarOptions>(() => ({
     eventDrop: saveMovedEvent,
     eventResize: saveMovedEvent,
     eventReceive: planDroppedTodo,
+    eventClick: openItem,
     datesSet: (info: DatesSetInfo) => {
         title.value = info.view.title;
     },
@@ -186,6 +200,8 @@ const options = computed<CalendarOptions>(() => ({
             <!-- Re-created when paging, so it opens at the new start date. -->
             <FullCalendar :key="calendar.start" :options="options" />
         </div>
+
+        <TimeboxItemDialog v-model="isDialogOpen" :item="selectedItem" />
     </div>
 </template>
 
