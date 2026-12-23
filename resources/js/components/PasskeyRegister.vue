@@ -3,6 +3,7 @@ import { Passkeys } from '@laravel/passkeys';
 import { usePasskeyRegister } from '@laravel/passkeys/vue';
 import { onUnmounted, ref } from 'vue';
 import InputError from '@/components/InputError.vue';
+import { __ } from '@/lib/i18n';
 
 const emit = defineEmits<{
     success: [];
@@ -27,7 +28,11 @@ const getDefaultPasskeyName = () => {
         { pattern: /Windows/, name: 'Windows' },
     ].find(({ pattern }) => pattern.test(ua))?.name;
 
-    return [browser, os].filter(Boolean).join(' on ') || '';
+    if (browser && os) {
+        return __(':browser on :os', { browser, os });
+    }
+
+    return browser ?? os ?? '';
 };
 
 const name = ref(getDefaultPasskeyName());
@@ -60,7 +65,7 @@ onUnmounted(() => Passkeys.cancel());
 
 <template>
     <div v-if="!isSupported" class="text-body2 text-muted">
-        Passkeys are not supported in this browser.
+        {{ __('Passkeys are not supported in this browser.') }}
     </div>
 
     <q-btn
@@ -68,7 +73,7 @@ onUnmounted(() => Passkeys.cancel());
         outline
         no-caps
         color="primary"
-        label="Add passkey"
+        :label="__('Add passkey')"
         @click="showForm = true"
     />
 
@@ -77,9 +82,9 @@ onUnmounted(() => Passkeys.cancel());
             <q-input
                 v-model="name"
                 outlined
-                label="Passkey name"
-                placeholder="e.g., MacBook Pro, iPhone"
-                hint="A name helps you identify this passkey later."
+                :label="__('Passkey name')"
+                :placeholder="__('e.g., MacBook Pro, iPhone')"
+                :hint="__('A name helps you identify this passkey later.')"
                 autofocus
             />
 
@@ -91,17 +96,24 @@ onUnmounted(() => Passkeys.cancel());
                     unelevated
                     no-caps
                     color="primary"
-                    label="Register passkey"
+                    :label="__('Register passkey')"
                     :loading="isLoading"
                     :disable="!name.trim()"
                 />
-                <q-btn flat no-caps label="Cancel" @click="handleCancel" />
+                <q-btn
+                    flat
+                    no-caps
+                    :label="__('Cancel')"
+                    @click="handleCancel"
+                />
             </div>
 
             <div v-if="isLoading" class="text-body2 text-muted">
-                Follow your browser's passkey prompt. If nothing appears, your
-                browser may not support passkeys: try Chrome, Edge, Firefox or
-                Safari.
+                {{
+                    __(
+                        "Follow your browser's passkey prompt. If nothing appears, your browser may not support passkeys: try Chrome, Edge, Firefox or Safari.",
+                    )
+                }}
             </div>
         </q-form>
     </q-card>

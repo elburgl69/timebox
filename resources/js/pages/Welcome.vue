@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 import AppLogo from '@/components/AppLogo.vue';
+import LocaleSwitcher from '@/components/LocaleSwitcher.vue';
 import { toUrl, visitLink } from '@/lib/utils';
 import { dashboard, login, register } from '@/routes';
 </script>
 
 <template>
-    <Head title="Welcome" />
+    <Head :title="__('Welcome')" />
 
     <q-layout view="hHh lpr fff">
         <q-header
@@ -15,11 +16,12 @@ import { dashboard, login, register } from '@/routes';
         >
             <q-toolbar class="q-pa-md">
                 <q-space />
+                <LocaleSwitcher class="q-mr-sm" />
                 <q-btn
                     v-if="$page.props.auth.user"
                     outline
                     no-caps
-                    label="Dashboard"
+                    :label="__('Dashboard')"
                     :href="toUrl(dashboard())"
                     @click="(event: Event) => visitLink(event, dashboard())"
                 />
@@ -27,7 +29,7 @@ import { dashboard, login, register } from '@/routes';
                     <q-btn
                         flat
                         no-caps
-                        label="Log in"
+                        :label="__('Log in')"
                         :href="toUrl(login())"
                         @click="(event: Event) => visitLink(event, login())"
                     />
@@ -36,7 +38,7 @@ import { dashboard, login, register } from '@/routes';
                         outline
                         no-caps
                         class="q-ml-sm"
-                        label="Register"
+                        :label="__('Register')"
                         :href="toUrl(register())"
                         @click="(event: Event) => visitLink(event, register())"
                     />
@@ -55,8 +57,11 @@ import { dashboard, login, register } from '@/routes';
                         {{ $page.props.name }}
                     </h1>
                     <p class="text-body1 text-muted">
-                        Plan your work in timeboxes, keep track of your to-dos,
-                        and share them with your group or organisation.
+                        {{
+                            __(
+                                'Plan your work in timeboxes, keep track of your to-dos, and share them with your group or organisation.',
+                            )
+                        }}
                     </p>
                 </div>
             </q-page>

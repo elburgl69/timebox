@@ -7,6 +7,7 @@ import ManagePasskeys from '@/components/ManagePasskeys.vue';
 import type { Props as ManageTwoFactorProps } from '@/components/ManageTwoFactor.vue';
 import ManageTwoFactor from '@/components/ManageTwoFactor.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
+import { translatable } from '@/lib/i18n';
 import { edit } from '@/routes/security';
 
 type Props = {
@@ -20,7 +21,7 @@ defineOptions({
     layout: {
         breadcrumbs: [
             {
-                title: 'Security settings',
+                title: translatable('Security settings'),
                 href: edit(),
             },
         ],
@@ -43,21 +44,25 @@ function submit(): void {
 </script>
 
 <template>
-    <Head title="Security settings" />
+    <Head :title="__('Security settings')" />
 
-    <h1 class="sr-only">Security settings</h1>
+    <h1 class="sr-only">{{ __('Security settings') }}</h1>
 
     <div>
         <Heading
             variant="small"
-            title="Update password"
-            description="Ensure your account is using a long, random password to stay secure"
+            :title="__('Update password')"
+            :description="
+                __(
+                    'Ensure your account is using a long, random password to stay secure',
+                )
+            "
         />
 
         <q-form class="q-gutter-y-md" @submit="submit">
             <PasswordInput
                 v-model="form.current_password"
-                label="Current password"
+                :label="__('Current password')"
                 autocomplete="current-password"
                 :error="!!form.errors.current_password"
                 :error-message="form.errors.current_password"
@@ -65,7 +70,7 @@ function submit(): void {
 
             <PasswordInput
                 v-model="form.password"
-                label="New password"
+                :label="__('New password')"
                 autocomplete="new-password"
                 :passwordrules="props.passwordRules"
                 :error="!!form.errors.password"
@@ -74,7 +79,7 @@ function submit(): void {
 
             <PasswordInput
                 v-model="form.password_confirmation"
-                label="Confirm password"
+                :label="__('Confirm password')"
                 autocomplete="new-password"
                 :passwordrules="props.passwordRules"
                 :error="!!form.errors.password_confirmation"
@@ -86,7 +91,7 @@ function submit(): void {
                 unelevated
                 no-caps
                 color="primary"
-                label="Save"
+                :label="__('Save')"
                 :loading="form.processing"
                 data-test="update-password-button"
             />

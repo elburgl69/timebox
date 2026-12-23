@@ -41,8 +41,8 @@ const { verify, isLoading, error, isSupported } = usePasskeyVerify({
             :loading="isLoading"
             :label="
                 isLoading
-                    ? (props.loadingLabel ?? 'Authenticating...')
-                    : (props.label ?? 'Sign in with a passkey')
+                    ? (props.loadingLabel ?? __('Authenticating...'))
+                    : (props.label ?? __('Sign in with a passkey'))
             "
             @click="verify"
         />
@@ -54,7 +54,7 @@ const { verify, isLoading, error, isSupported } = usePasskeyVerify({
         <div class="row items-center q-my-lg">
             <q-separator class="col" />
             <span class="q-px-sm text-caption text-uppercase text-muted">
-                {{ props.separator ?? 'Or continue with email' }}
+                {{ props.separator ?? __('Or continue with email') }}
             </span>
             <q-separator class="col" />
         </div>

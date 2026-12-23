@@ -43,11 +43,14 @@ onMounted(async () => {
         <q-card-section>
             <div class="text-subtitle1 text-weight-medium row items-center">
                 <q-icon name="lock" size="xs" class="q-mr-sm" />
-                2FA recovery codes
+                {{ __('2FA recovery codes') }}
             </div>
             <div class="text-body2 text-muted">
-                Recovery codes let you regain access if you lose your 2FA
-                device. Store them in a secure password manager.
+                {{
+                    __(
+                        'Recovery codes let you regain access if you lose your 2FA device. Store them in a secure password manager.',
+                    )
+                }}
             </div>
         </q-card-section>
 
@@ -60,7 +63,11 @@ onMounted(async () => {
                     :icon="
                         isRecoveryCodesVisible ? 'visibility_off' : 'visibility'
                     "
-                    :label="`${isRecoveryCodesVisible ? 'Hide' : 'View'} recovery codes`"
+                    :label="
+                        isRecoveryCodesVisible
+                            ? __('Hide recovery codes')
+                            : __('View recovery codes')
+                    "
                     @click="toggleRecoveryCodesVisibility"
                 />
                 <q-btn
@@ -68,7 +75,7 @@ onMounted(async () => {
                     outline
                     no-caps
                     icon="refresh"
-                    label="Regenerate codes"
+                    :label="__('Regenerate codes')"
                     :loading="regenerateForm.processing"
                     @click="regenerate"
                 />
@@ -103,13 +110,11 @@ onMounted(async () => {
                             </div>
                         </div>
                         <p class="text-caption text-muted q-mt-sm q-mb-none">
-                            Each recovery code can be used once to access your
-                            account and will be removed after use. If you need
-                            more, click
-                            <span class="text-weight-bold"
-                                >Regenerate codes</span
-                            >
-                            above.
+                            {{
+                                __(
+                                    'Each recovery code can be used once to access your account and will be removed after use. If you need more, click Regenerate codes above.',
+                                )
+                            }}
                         </p>
                     </div>
                 </div>

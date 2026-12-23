@@ -9,6 +9,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { initializeFlashToast } from '@/lib/flashToast';
+import { __, initializeLocale } from '@/lib/i18n';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -26,13 +27,17 @@ createInertiaApp({
                 return AppLayout;
         }
     },
-    withApp: (app) => {
+    withApp: (app, { page }) => {
         app.use(Quasar, {
             plugins: { Dark, Dialog, Notify },
             config: {
                 notify: { position: 'top-right', timeout: 4000 },
             },
         });
+
+        // Translate templates with __() and start in the page's language...
+        app.config.globalProperties.__ = __;
+        initializeLocale(page.props.locale);
 
         // Set light / dark mode now that Quasar's Dark plugin is installed...
         initializeTheme();

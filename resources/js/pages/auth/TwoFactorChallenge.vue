@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, setLayoutProps, useForm } from '@inertiajs/vue3';
 import { computed, ref, watchEffect } from 'vue';
+import { translatable } from '@/lib/i18n';
 import { store } from '@/routes/two-factor/login';
 import type { TwoFactorConfigContent } from '@/types';
 
@@ -14,18 +15,20 @@ const form = useForm({
 const authConfigContent = computed<TwoFactorConfigContent>(() => {
     if (showRecoveryInput.value) {
         return {
-            title: 'Recovery code',
-            description:
+            title: translatable('Recovery code'),
+            description: translatable(
                 'Please confirm access to your account by entering one of your emergency recovery codes.',
-            buttonText: 'login using an authentication code',
+            ),
+            buttonText: translatable('login using an authentication code'),
         };
     }
 
     return {
-        title: 'Authentication code',
-        description:
+        title: translatable('Authentication code'),
+        description: translatable(
             'Enter the authentication code provided by your authenticator application.',
-        buttonText: 'login using a recovery code',
+        ),
+        buttonText: translatable('login using a recovery code'),
     };
 });
 
@@ -54,7 +57,7 @@ function toggleRecoveryMode(): void {
 </script>
 
 <template>
-    <Head title="Two-factor authentication" />
+    <Head :title="__('Two-factor authentication')" />
 
     <q-form class="q-gutter-y-md" @submit="submit">
         <q-input
@@ -62,7 +65,7 @@ function toggleRecoveryMode(): void {
             key="code"
             v-model="form.code"
             outlined
-            label="Authentication code"
+            :label="__('Authentication code')"
             mask="######"
             inputmode="numeric"
             autocomplete="one-time-code"
@@ -77,8 +80,8 @@ function toggleRecoveryMode(): void {
             key="recovery_code"
             v-model="form.recovery_code"
             outlined
-            label="Recovery code"
-            placeholder="Enter recovery code"
+            :label="__('Recovery code')"
+            :placeholder="__('Enter recovery code')"
             autofocus
             :error="!!form.errors.recovery_code"
             :error-message="form.errors.recovery_code"
@@ -90,14 +93,14 @@ function toggleRecoveryMode(): void {
             no-caps
             color="primary"
             class="full-width"
-            label="Continue"
+            :label="__('Continue')"
             :loading="form.processing"
         />
 
         <div class="text-center text-body2 text-muted">
-            <span>or you can </span>
+            <span>{{ __('or you can') }} </span>
             <button type="button" class="text-link" @click="toggleRecoveryMode">
-                {{ authConfigContent.buttonText }}
+                {{ __(authConfigContent.buttonText) }}
             </button>
         </div>
     </q-form>

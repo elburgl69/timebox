@@ -31,20 +31,20 @@ function cancel(): void {
     <div>
         <Heading
             variant="small"
-            title="Delete account"
-            description="Delete your account and all of its resources"
+            :title="__('Delete account')"
+            :description="__('Delete your account and all of its resources')"
         />
 
         <q-banner rounded class="bg-red-1 text-negative">
-            <div class="text-weight-medium">Warning</div>
+            <div class="text-weight-medium">{{ __('Warning') }}</div>
             <div class="text-body2">
-                Please proceed with caution, this cannot be undone.
+                {{ __('Please proceed with caution, this cannot be undone.') }}
             </div>
             <template #action>
                 <q-btn
                     unelevated
                     color="negative"
-                    label="Delete account"
+                    :label="__('Delete account')"
                     no-caps
                     data-test="delete-user-button"
                     @click="isOpen = true"
@@ -57,13 +57,18 @@ function cancel(): void {
                 <q-form @submit="submit">
                     <q-card-section>
                         <div class="text-h6">
-                            Are you sure you want to delete your account?
+                            {{
+                                __(
+                                    'Are you sure you want to delete your account?',
+                                )
+                            }}
                         </div>
                         <p class="text-body2 text-muted q-mt-sm q-mb-none">
-                            Once your account is deleted, all of its resources
-                            and data will also be permanently deleted. Please
-                            enter your password to confirm you would like to
-                            permanently delete your account.
+                            {{
+                                __(
+                                    'Once your account is deleted, all of its resources and data will also be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.',
+                                )
+                            }}
                         </p>
                     </q-card-section>
 
@@ -71,7 +76,7 @@ function cancel(): void {
                         <PasswordInput
                             ref="passwordInput"
                             v-model="form.password"
-                            label="Password"
+                            :label="__('Password')"
                             autocomplete="current-password"
                             :error="!!form.errors.password"
                             :error-message="form.errors.password"
@@ -79,13 +84,18 @@ function cancel(): void {
                     </q-card-section>
 
                     <q-card-actions align="right">
-                        <q-btn flat no-caps label="Cancel" @click="cancel" />
+                        <q-btn
+                            flat
+                            no-caps
+                            :label="__('Cancel')"
+                            @click="cancel"
+                        />
                         <q-btn
                             type="submit"
                             unelevated
                             no-caps
                             color="negative"
-                            label="Delete account"
+                            :label="__('Delete account')"
                             :loading="form.processing"
                             data-test="confirm-delete-user-button"
                         />

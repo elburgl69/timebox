@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import DeleteUser from '@/components/DeleteUser.vue';
 import Heading from '@/components/Heading.vue';
+import { translatable } from '@/lib/i18n';
 import { edit } from '@/routes/profile';
 import { send } from '@/routes/verification';
 
@@ -11,7 +12,7 @@ defineOptions({
     layout: {
         breadcrumbs: [
             {
-                title: 'Profile settings',
+                title: translatable('Profile settings'),
                 href: edit(),
             },
         ],
@@ -33,8 +34,8 @@ type PersonalDetail =
     | 'telefoon';
 
 /**
- * The personal details from requirement 5.2, in form order. The Dutch field
- * name is the hint; the maximum lengths match ProfileValidationRules.
+ * The personal details from requirement 5.2, in form order. The labels are
+ * English keys; the maximum lengths match ProfileValidationRules.
  */
 const personalDetails: {
     field: PersonalDetail;
@@ -46,56 +47,56 @@ const personalDetails: {
 }[] = [
     {
         field: 'roepnaam',
-        label: 'First name',
+        label: translatable('First name'),
         maxlength: 40,
         columns: 'col-sm-4',
         autocomplete: 'given-name',
     },
     {
         field: 'tussenvoegsel',
-        label: 'Infix',
+        label: translatable('Infix'),
         maxlength: 25,
         columns: 'col-sm-3',
         autocomplete: 'additional-name',
     },
     {
         field: 'naam',
-        label: 'Surname',
+        label: translatable('Surname'),
         maxlength: 225,
         columns: 'col-sm-5',
         autocomplete: 'family-name',
     },
     {
         field: 'adres',
-        label: 'Address',
+        label: translatable('Address'),
         maxlength: 255,
         columns: 'col-sm-12',
         autocomplete: 'street-address',
     },
     {
         field: 'postcode',
-        label: 'Postcode',
+        label: translatable('Postcode'),
         maxlength: 7,
         columns: 'col-sm-4',
         autocomplete: 'postal-code',
     },
     {
         field: 'woonplaats',
-        label: 'City',
+        label: translatable('City'),
         maxlength: 255,
         columns: 'col-sm-8',
         autocomplete: 'address-level2',
     },
     {
         field: 'land',
-        label: 'Country',
+        label: translatable('Country'),
         maxlength: 255,
         columns: 'col-sm-12',
         autocomplete: 'country-name',
     },
     {
         field: 'mobiel',
-        label: 'Mobile',
+        label: translatable('Mobile'),
         maxlength: 15,
         columns: 'col-sm-6',
         autocomplete: 'tel',
@@ -103,7 +104,7 @@ const personalDetails: {
     },
     {
         field: 'telefoon',
-        label: 'Phone',
+        label: translatable('Phone'),
         maxlength: 15,
         columns: 'col-sm-6',
         autocomplete: 'tel',
@@ -127,23 +128,25 @@ function submit(): void {
 </script>
 
 <template>
-    <Head title="Profile settings" />
+    <Head :title="__('Profile settings')" />
 
-    <h1 class="sr-only">Profile settings</h1>
+    <h1 class="sr-only">{{ __('Profile settings') }}</h1>
 
     <div>
         <Heading
             variant="small"
-            title="Profile"
-            description="Update your name, email address and personal details"
+            :title="__('Profile')"
+            :description="
+                __('Update your name, email address and personal details')
+            "
         />
 
         <q-form class="q-gutter-y-md" @submit="submit">
             <q-input
                 v-model="form.name"
                 outlined
-                label="Name"
-                placeholder="Full name"
+                :label="__('Name')"
+                :placeholder="__('Full name')"
                 autocomplete="name"
                 :error="!!form.errors.name"
                 :error-message="form.errors.name"
@@ -153,8 +156,8 @@ function submit(): void {
                 v-model="form.email"
                 outlined
                 type="email"
-                label="Email address"
-                placeholder="Email address"
+                :label="__('Email address')"
+                :placeholder="__('Email address')"
                 autocomplete="username"
                 :error="!!form.errors.email"
                 :error-message="form.errors.email"
@@ -162,9 +165,11 @@ function submit(): void {
 
             <div v-if="page.props.mustVerifyEmail && !user.email_verified_at">
                 <p class="text-body2 text-muted q-mb-none">
-                    Your email address is unverified.
+                    {{ __('Your email address is unverified.') }}
                     <Link :href="send()" as="button" class="text-link">
-                        Click here to re-send the verification email.
+                        {{
+                            __('Click here to re-send the verification email.')
+                        }}
                     </Link>
                 </p>
 
@@ -172,14 +177,18 @@ function submit(): void {
                     v-if="page.props.status === 'verification-link-sent'"
                     class="text-body2 text-positive q-mt-sm"
                 >
-                    A new verification link has been sent to your email address.
+                    {{
+                        __(
+                            'A new verification link has been sent to your email address.',
+                        )
+                    }}
                 </div>
             </div>
 
             <div>
-                <div class="text-subtitle1">Personal details</div>
+                <div class="text-subtitle1">{{ __('Personal details') }}</div>
                 <div class="text-body2 text-muted">
-                    Optional, used for your membership and invoices
+                    {{ __('Optional, used for your membership and invoices') }}
                 </div>
             </div>
 
@@ -194,8 +203,7 @@ function submit(): void {
                         outlined
                         clearable
                         :type="detail.type ?? 'text'"
-                        :label="detail.label"
-                        :hint="detail.field"
+                        :label="__(detail.label)"
                         :maxlength="detail.maxlength"
                         :autocomplete="detail.autocomplete"
                         :error="!!form.errors[detail.field]"
@@ -210,7 +218,7 @@ function submit(): void {
                 unelevated
                 no-caps
                 color="primary"
-                label="Save"
+                :label="__('Save')"
                 :loading="form.processing"
                 data-test="update-profile-button"
             />

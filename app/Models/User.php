@@ -31,6 +31,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string|null $telefoon
  * @property string|null $land
  * @property bool $beheerder
+ * @property string|null $locale The chosen language (App\Enums\Locale), null for the default
  * @property string $email
  * @property Carbon|null $email_verified_at
  * @property string $password
@@ -43,7 +44,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  */
 #[Fillable([
     'name', 'email', 'password',
-    'roepnaam', 'tussenvoegsel', 'naam', 'adres', 'postcode', 'woonplaats', 'mobiel', 'telefoon', 'land',
+    'roepnaam', 'tussenvoegsel', 'naam', 'adres', 'postcode', 'woonplaats', 'mobiel', 'telefoon', 'land', 'locale',
 ])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements PasskeyUser

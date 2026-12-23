@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import { translatable } from '@/lib/i18n';
 import { membershipModel } from '@/lib/membership';
 import type { MembershipType } from '@/lib/membership';
 import { toUrl, visitLink } from '@/lib/utils';
@@ -19,7 +20,7 @@ defineOptions({
     layout: {
         breadcrumbs: [
             {
-                title: 'Payment',
+                title: translatable('Payment'),
                 href: payment(),
             },
         ],
@@ -30,15 +31,20 @@ const model = computed(() => membershipModel(props.subscription.type));
 </script>
 
 <template>
-    <Head title="Payment" />
+    <Head :title="__('Payment')" />
 
     <div class="row justify-center">
         <q-card flat bordered class="col-12 col-md-8 col-lg-6">
             <q-card-section>
-                <div class="text-h6">Complete your subscription</div>
+                <div class="text-h6">
+                    {{ __('Complete your subscription') }}
+                </div>
                 <div class="text-body2 text-muted">
-                    Your account has been created. Pay for your subscription to
-                    start using Timebox.
+                    {{
+                        __(
+                            'Your account has been created. Pay for your subscription to start using Timebox.',
+                        )
+                    }}
                 </div>
             </q-card-section>
 
@@ -50,11 +56,9 @@ const model = computed(() => membershipModel(props.subscription.type));
                         <q-icon :name="model.icon" color="primary" />
                     </q-item-section>
                     <q-item-section>
-                        <q-item-label
-                            >{{ model.label }} membership</q-item-label
-                        >
+                        <q-item-label>{{ __(model.title) }}</q-item-label>
                         <q-item-label caption>
-                            {{ model.description }}
+                            {{ __(model.description) }}
                         </q-item-label>
                     </q-item-section>
                 </q-item>
@@ -63,7 +67,7 @@ const model = computed(() => membershipModel(props.subscription.type));
                         <q-icon name="badge" />
                     </q-item-section>
                     <q-item-section>
-                        <q-item-label caption>Name</q-item-label>
+                        <q-item-label caption>{{ __('Name') }}</q-item-label>
                         <q-item-label>{{ membershipName }}</q-item-label>
                     </q-item-section>
                 </q-item>
@@ -74,8 +78,11 @@ const model = computed(() => membershipModel(props.subscription.type));
                     <template #avatar>
                         <q-icon name="info" />
                     </template>
-                    Online payment is not available yet; your subscription is
-                    awaiting payment.
+                    {{
+                        __(
+                            'Online payment is not available yet; your subscription is awaiting payment.',
+                        )
+                    }}
                 </q-banner>
             </q-card-section>
 
@@ -84,7 +91,7 @@ const model = computed(() => membershipModel(props.subscription.type));
                     unelevated
                     no-caps
                     color="primary"
-                    label="Continue to dashboard"
+                    :label="__('Continue to dashboard')"
                     :href="toUrl(dashboard())"
                     @click="(e: Event) => visitLink(e, dashboard())"
                     data-test="continue-to-dashboard"

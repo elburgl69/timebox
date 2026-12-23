@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { Head, useForm } from '@inertiajs/vue3';
 import PasswordInput from '@/components/PasswordInput.vue';
+import { translatable } from '@/lib/i18n';
 import { update } from '@/routes/password';
 
 defineOptions({
     layout: {
-        title: 'Reset password',
-        description: 'Please enter your new password below',
+        title: translatable('Reset password'),
+        description: translatable('Please enter your new password below'),
     },
 });
 
@@ -31,7 +32,7 @@ function submit(): void {
 </script>
 
 <template>
-    <Head title="Reset password" />
+    <Head :title="__('Reset password')" />
 
     <q-form class="q-gutter-y-md" @submit="submit">
         <q-input
@@ -39,7 +40,7 @@ function submit(): void {
             outlined
             readonly
             type="email"
-            label="Email"
+            :label="__('Email')"
             autocomplete="email"
             :error="!!form.errors.email"
             :error-message="form.errors.email"
@@ -47,7 +48,7 @@ function submit(): void {
 
         <PasswordInput
             v-model="form.password"
-            label="Password"
+            :label="__('Password')"
             autocomplete="new-password"
             autofocus
             :passwordrules="passwordRules"
@@ -57,7 +58,7 @@ function submit(): void {
 
         <PasswordInput
             v-model="form.password_confirmation"
-            label="Confirm password"
+            :label="__('Confirm password')"
             autocomplete="new-password"
             :passwordrules="passwordRules"
             :error="!!form.errors.password_confirmation"
@@ -70,7 +71,7 @@ function submit(): void {
             no-caps
             color="primary"
             class="full-width"
-            label="Reset password"
+            :label="__('Reset password')"
             :loading="form.processing"
             data-test="reset-password-button"
         />

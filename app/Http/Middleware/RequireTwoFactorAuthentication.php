@@ -28,6 +28,7 @@ class RequireTwoFactorAuthentication
         'passkey.*',
         'verification.*',
         'logout',
+        'locale.update',
     ];
 
     /**

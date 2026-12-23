@@ -10,6 +10,7 @@ import type {
 } from '@fullcalendar/vue3';
 import FullCalendar from '@fullcalendar/vue3';
 import interactionPlugin from '@fullcalendar/vue3/interaction';
+import dutchLocale from '@fullcalendar/vue3/locales/nl';
 import formaThemePlugin from '@fullcalendar/vue3/themes/forma';
 import timeGridPlugin from '@fullcalendar/vue3/timegrid';
 import '@fullcalendar/vue3/skeleton.css';
@@ -20,6 +21,7 @@ import { Notify, useQuasar } from 'quasar';
 import { computed, ref } from 'vue';
 import TimeboxItemDialog from '@/components/TimeboxItemDialog.vue';
 import { visitCalendarDate } from '@/lib/calendar';
+import { __, locale } from '@/lib/i18n';
 import { store, update } from '@/routes/timebox-items';
 import type { CalendarConfig, TimeboxItem } from '@/types';
 
@@ -76,7 +78,7 @@ function saveMovedEvent(info: EventDropInfo | EventResizeDoneInfo): void {
             info.revert();
             Notify.create({
                 type: 'negative',
-                message: 'The time box could not be moved.',
+                message: __('The time box could not be moved.'),
             });
         },
     });
@@ -99,7 +101,7 @@ function planDroppedTodo(info: EventReceiveInfo): void {
             info.event.remove();
             Notify.create({
                 type: 'negative',
-                message: 'The to-do could not be planned.',
+                message: __('The to-do could not be planned.'),
             });
         },
     });
@@ -121,6 +123,8 @@ const options = computed<CalendarOptions>(() => ({
     initialDate: props.calendar.start,
     hiddenDays: props.calendar.hiddenDays,
     timeZone: 'UTC',
+    locales: [dutchLocale],
+    locale: locale.value,
     colorScheme: $q.dark.isActive ? 'dark' : 'light',
     scopeClass: 'timebox-calendar',
     headerToolbar: false,
@@ -164,7 +168,7 @@ const options = computed<CalendarOptions>(() => ({
                 round
                 dense
                 icon="chevron_left"
-                aria-label="Previous days"
+                :aria-label="__('Previous days')"
                 data-test="calendar-previous"
                 @click="showPage(calendar.previousStart)"
             />
@@ -173,7 +177,7 @@ const options = computed<CalendarOptions>(() => ({
                 dense
                 no-caps
                 color="primary"
-                label="Today"
+                :label="__('Today')"
                 class="q-px-sm"
                 data-test="calendar-today"
                 @click="showPage()"
@@ -183,7 +187,7 @@ const options = computed<CalendarOptions>(() => ({
                 round
                 dense
                 icon="chevron_right"
-                aria-label="Next days"
+                :aria-label="__('Next days')"
                 data-test="calendar-next"
                 @click="showPage(calendar.nextStart)"
             />
@@ -194,7 +198,10 @@ const options = computed<CalendarOptions>(() => ({
 
         <div class="col timebox-calendar__body">
             <!-- Re-created when paging, so it opens at the new start date. -->
-            <FullCalendar :key="calendar.start" :options="options" />
+            <FullCalendar
+                :key="`${calendar.start}-${locale}`"
+                :options="options"
+            />
         </div>
 
         <TimeboxItemDialog v-model="isDialogOpen" :item="selectedItem" />
