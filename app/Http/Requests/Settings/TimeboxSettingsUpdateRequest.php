@@ -21,6 +21,16 @@ class TimeboxSettingsUpdateRequest extends FormRequest
     }
 
     /**
+     * Get the custom messages for validator errors.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return $this->timeboxSettingsMessages();
+    }
+
+    /**
      * The validated settings, ready to save.
      *
      * @return array<string, mixed>
