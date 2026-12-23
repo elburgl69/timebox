@@ -8,7 +8,7 @@ General Laravel, Sail, Pest, Pint, Inertia and Wayfinder conventions live in the
 
 ## What this project is
 
-Timebox: a personal/group/organisation to-do and timeboxing app, built on the Laravel Vue starter kit (Fortify auth with 2FA and passkeys, profile/security/appearance settings) with a Quasar frontend. The database tables for the spec exist; there are no Timebox screens yet.
+Timebox: a personal/group/organisation to-do and timeboxing app, built on the Laravel Vue starter kit (Fortify auth with 2FA and passkeys, profile/security/appearance settings) with a Quasar frontend. The database tables for the spec exist. The dashboard shows the user's timebox calendar (`DashboardController`, window logic in `app/Support/CalendarWindow.php`) with their open to-dos in the drawer panel; dragging a to-do into the calendar plans a time box (`TimeboxItemController`), and time boxes can be moved and resized. There are no other Timebox screens yet.
 
 The functional spec is in `documentation/requirements/` (mostly Dutch, with typos in the source):
 - `Main_Requirements.md`: membership models (personal, group, organisation with admins), ToDo items with status enum and assignment/refusal, progress log entries, per-user TimeboxCalendar and TimeBox items, subscriptions, and per-user configuration keys (default item minutes, calendar interval, days shown (max 7), work-day start/end, workdays, show weekends).
@@ -32,6 +32,8 @@ All frontend UI is built with [Quasar](https://quasar.dev) 2 components on Vue 3
 - There is no Tailwind in this project, and its Boost skill was removed on purpose (don't re-add `tailwindcss-development` to `boost.json`). Don't write Tailwind classes; lay out and style with Quasar's CSS classes (`row`, `column`, `col-*`, `q-pa-md`, `q-gutter-md`, `text-h6`, `text-negative`, ...). Add custom CSS only for what Quasar's classes can't express: app-wide classes in `resources/css/app.scss` (`text-muted`, `text-link`, `sr-only`), otherwise a `<style scoped lang="scss">` block in the component.
 - Before using a Quasar component, plugin or utility you haven't used here yet, look up its props and events with the Quasar MCP server (in `.mcp.json`) instead of relying on memory.
 - Brand colours are Sass variables in `resources/css/quasar-variables.sass`; use them through colour props (`color="primary"`) rather than hex values. Icons are Material Icons names (`icon="dashboard"`).
+- The one agreed exception is [FullCalendar](https://fullcalendar.io) **v7** (`@fullcalendar/vue3`), used only for the timebox calendar (`components/TimeboxCalendar.vue`), because Quasar has no calendar with drag and drop. In v7 plugins and themes are subpaths (`@fullcalendar/vue3/timegrid`, `/interaction`, `/themes/forma`); don't install the v6 `@fullcalendar/core|timegrid|interaction` packages. Some option names changed from v6 (e.g. `slotHeaderFormat`, not `slotLabelFormat`): check the package's `.d.ts` and `node_modules/@fullcalendar/vue3/skills/`. It uses the stock "forma" theme with its palette variables pointed at Quasar's `--q-*` colours, in a non-scoped style block, and follows Quasar's dark mode through `data-color-scheme`. Everything around it (toolbar, panel, dialogs) stays Quasar.
+- The calendar runs with `timeZone: 'UTC'` and exchanges wall-clock times as `Y-m-d\TH:i:s` without an offset (`DashboardController::DATETIME_FORMAT`), so what it shows is what's stored. Per-user time zones don't exist yet, which is also why it has no "now" line.
 
 How Quasar is wired in:
 

@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -93,6 +94,16 @@ class User extends Authenticatable implements PasskeyUser
     public function timeboxCalendar(): HasOne
     {
         return $this->hasOne(TimeboxCalendar::class);
+    }
+
+    /**
+     * The time blocks planned in the user's timebox calendar.
+     *
+     * @return HasManyThrough<TimeboxItem, TimeboxCalendar, $this>
+     */
+    public function timeboxItems(): HasManyThrough
+    {
+        return $this->hasManyThrough(TimeboxItem::class, TimeboxCalendar::class);
     }
 
     /**

@@ -1,12 +1,17 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\SubscriptionPaymentController;
+use App\Http\Controllers\TimeboxItemController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'Dashboard')->name('dashboard');
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
+
+    Route::post('timebox-items', [TimeboxItemController::class, 'store'])->name('timebox-items.store');
+    Route::patch('timebox-items/{timeboxItem}', [TimeboxItemController::class, 'update'])->name('timebox-items.update');
 });
 
 Route::middleware('auth')->group(function () {

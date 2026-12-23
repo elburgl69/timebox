@@ -1,0 +1,213 @@
+<script setup lang="ts">
+import type {
+    CalendarOptions,
+    DatesSetInfo,
+    EventDropInfo,
+    EventInput,
+    EventReceiveInfo,
+    EventResizeDoneInfo,
+} from '@fullcalendar/vue3';
+import FullCalendar from '@fullcalendar/vue3';
+import interactionPlugin from '@fullcalendar/vue3/interaction';
+import formaThemePlugin from '@fullcalendar/vue3/themes/forma';
+import timeGridPlugin from '@fullcalendar/vue3/timegrid';
+import '@fullcalendar/vue3/skeleton.css';
+import '@fullcalendar/vue3/themes/forma/theme.css';
+import '@fullcalendar/vue3/themes/forma/palettes/blue.css';
+import { router } from '@inertiajs/vue3';
+import { Notify, useQuasar } from 'quasar';
+import { computed, ref } from 'vue';
+import { dashboard } from '@/routes';
+import { store, update } from '@/routes/timebox-items';
+import type { CalendarConfig, TimeboxItem } from '@/types';
+
+const props = defineProps<{
+    calendar: CalendarConfig;
+    timeboxItems: TimeboxItem[];
+}>();
+
+const $q = useQuasar();
+const title = ref('');
+
+/** Props reloaded after a time box is planned or moved. */
+const reloadedProps = ['timeboxItems', 'todoItems'];
+
+/**
+ * The calendar runs in UTC, and the server stores wall-clock times without an offset,
+ * so a Date's UTC fields are exactly the stored time.
+ */
+function toWallClock(date: Date | null): string {
+    return date ? date.toISOString().slice(0, 19) : '';
+}
+
+const events = computed<EventInput[]>(() =>
+    props.timeboxItems.map((item) => ({
+        id: String(item.id),
+        title: item.title,
+        start: item.start,
+        end: item.end,
+        extendedProps: { todoItemId: item.todoItemId },
+    })),
+);
+
+function saveMovedEvent(info: EventDropInfo | EventResizeDoneInfo): void {
+    router.visit(update(Number(info.event.id)), {
+        data: {
+            starts_at: toWallClock(info.event.start),
+            ends_at: toWallClock(info.event.end),
+        },
+        only: reloadedProps,
+        preserveScroll: true,
+        preserveState: true,
+        onError: () => {
+            info.revert();
+            Notify.create({
+                type: 'negative',
+                message: 'The time box could not be moved.',
+            });
+        },
+    });
+}
+
+/** A to-do was dropped from the drawer panel: plan a time box for it. */
+function planDroppedTodo(info: EventReceiveInfo): void {
+    router.visit(store(), {
+        data: {
+            todo_item_id: info.event.extendedProps.todoItemId,
+            starts_at: toWallClock(info.event.start),
+            ends_at: toWallClock(info.event.end),
+        },
+        only: reloadedProps,
+        preserveScroll: true,
+        preserveState: true,
+        // The reloaded timeboxItems contain the saved time box, so drop the temporary one.
+        onSuccess: () => info.event.remove(),
+        onError: () => {
+            info.event.remove();
+            Notify.create({
+                type: 'negative',
+                message: 'The to-do could not be planned.',
+            });
+        },
+    });
+}
+
+function showPage(date?: string): void {
+    router.visit(date ? dashboard({ query: { date } }) : dashboard(), {
+        only: ['calendar', 'timeboxItems'],
+        preserveScroll: true,
+        preserveState: true,
+    });
+}
+
+const options = computed<CalendarOptions>(() => ({
+    plugins: [formaThemePlugin, timeGridPlugin, interactionPlugin],
+    initialView: 'timeboxWindow',
+    views: {
+        timeboxWindow: {
+            type: 'timeGrid',
+            dayCount: props.calendar.dayCount,
+        },
+    },
+    initialDate: props.calendar.start,
+    hiddenDays: props.calendar.hiddenDays,
+    timeZone: 'UTC',
+    colorScheme: $q.dark.isActive ? 'dark' : 'light',
+    scopeClass: 'timebox-calendar',
+    headerToolbar: false,
+    height: '100%',
+    allDaySlot: false,
+    slotMinTime: '00:00',
+    slotMaxTime: '24:00',
+    scrollTime: props.calendar.workDayStartsAt,
+    slotDuration: { minutes: props.calendar.intervalMinutes },
+    snapDuration: { minutes: props.calendar.intervalMinutes },
+    defaultTimedEventDuration: { minutes: props.calendar.newItemMinutes },
+    businessHours: {
+        daysOfWeek: props.calendar.workdays,
+        startTime: props.calendar.workDayStartsAt,
+        endTime: props.calendar.workDayEndsAt,
+    },
+    dayHeaderFormat: { weekday: 'short', day: 'numeric', month: 'short' },
+    slotHeaderFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
+    eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
+    editable: true,
+    droppable: true,
+    events: events.value,
+    eventDrop: saveMovedEvent,
+    eventResize: saveMovedEvent,
+    eventReceive: planDroppedTodo,
+    datesSet: (info: DatesSetInfo) => {
+        title.value = info.view.title;
+    },
+}));
+</script>
+
+<template>
+    <div
+        class="timebox-calendar column no-wrap full-height"
+        :data-color-scheme="$q.dark.isActive ? 'dark' : 'light'"
+    >
+        <div class="row items-center q-gutter-x-sm q-pa-sm">
+            <q-btn
+                flat
+                round
+                dense
+                icon="chevron_left"
+                aria-label="Previous days"
+                data-test="calendar-previous"
+                @click="showPage(calendar.previousStart)"
+            />
+            <q-btn
+                outline
+                dense
+                no-caps
+                color="primary"
+                label="Today"
+                class="q-px-sm"
+                data-test="calendar-today"
+                @click="showPage()"
+            />
+            <q-btn
+                flat
+                round
+                dense
+                icon="chevron_right"
+                aria-label="Next days"
+                data-test="calendar-next"
+                @click="showPage(calendar.nextStart)"
+            />
+            <div class="text-subtitle1 q-ml-md" data-test="calendar-title">
+                {{ title }}
+            </div>
+        </div>
+
+        <div class="col timebox-calendar__body">
+            <!-- Re-created when paging, so it opens at the new start date. -->
+            <FullCalendar :key="calendar.start" :options="options" />
+        </div>
+    </div>
+</template>
+
+<style lang="scss">
+/*
+ * Not scoped: FullCalendar renders its own elements, which scoped styles can't reach.
+ * The stock "forma" theme, with its palette pointed at the Quasar brand colours.
+ */
+.timebox-calendar {
+    --fc-forma-primary: var(--q-primary);
+    --fc-forma-primary-over: var(--q-primary);
+    --fc-forma-primary-down: var(--q-primary);
+    --fc-forma-event: var(--q-primary);
+    --fc-forma-background-event: var(--q-primary);
+    --fc-forma-highlight: color-mix(in srgb, var(--q-primary) 30%, transparent);
+}
+
+.timebox-calendar[data-color-scheme='dark'] {
+    --fc-forma-background: var(--q-dark);
+}
+
+.timebox-calendar__body {
+    min-height: 0;
+}
+</style>
