@@ -14,8 +14,7 @@ test('new settings start with the default values', function () {
         ->and($settings->calendar_days)->toBe(5)
         ->and($settings->work_day_starts_at)->toBe('08:00')
         ->and($settings->work_day_ends_at)->toBe('17:00')
-        ->and($settings->workdays)->toBe([1, 2, 3, 4, 5])
-        ->and($settings->show_weekends)->toBeFalse();
+        ->and($settings->workdays)->toBe([1, 2, 3, 4, 5]);
 });
 
 test('settings belong to a user and store changed values', function () {
@@ -28,7 +27,6 @@ test('settings belong to a user and store changed values', function () {
         'work_day_starts_at' => '07:30',
         'work_day_ends_at' => '16:00',
         'workdays' => [1, 2, 3, 4],
-        'show_weekends' => true,
     ]);
 
     $settings = $user->settings()->firstOrFail();
@@ -39,8 +37,7 @@ test('settings belong to a user and store changed values', function () {
         ->and($settings->calendar_days)->toBe(7)
         ->and($settings->work_day_starts_at)->toBe('07:30')
         ->and($settings->work_day_ends_at)->toBe('16:00')
-        ->and($settings->workdays)->toBe([1, 2, 3, 4])
-        ->and($settings->show_weekends)->toBeTrue();
+        ->and($settings->workdays)->toBe([1, 2, 3, 4]);
 });
 
 test('a user cannot have a second settings row', function () {

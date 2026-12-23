@@ -42,7 +42,6 @@ class DashboardController extends Controller
                 'previousStart' => $window->previousStart()->toDateString(),
                 'nextStart' => $window->nextStart()->toDateString(),
                 'dayCount' => $window->dayCount(),
-                'hiddenDays' => $window->hiddenDays(),
                 'days' => array_map(fn (CarbonImmutable $day): string => $day->toDateString(), $window->visibleDays()),
                 'intervalMinutes' => $settings->calendar_interval_minutes,
                 'newItemMinutes' => $settings->new_item_minutes,

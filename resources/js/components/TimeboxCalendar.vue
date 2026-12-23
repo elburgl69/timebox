@@ -121,7 +121,6 @@ const options = computed<CalendarOptions>(() => ({
         },
     },
     initialDate: props.calendar.start,
-    hiddenDays: props.calendar.hiddenDays,
     timeZone: 'UTC',
     locales: [dutchLocale],
     locale: locale.value,
@@ -134,13 +133,21 @@ const options = computed<CalendarOptions>(() => ({
     slotMaxTime: '24:00',
     scrollTime: props.calendar.workDayStartsAt,
     slotDuration: { minutes: props.calendar.intervalMinutes },
+    // Label every row, so the calendar interval setting is visible.
+    slotHeaderInterval: { minutes: props.calendar.intervalMinutes },
     snapDuration: { minutes: props.calendar.intervalMinutes },
     defaultTimedEventDuration: { minutes: props.calendar.newItemMinutes },
+    // Days that aren't work days, and the hours outside the work day, are greyed out.
     businessHours: {
         daysOfWeek: props.calendar.workdays,
         startTime: props.calendar.workDayStartsAt,
         endTime: props.calendar.workDayEndsAt,
     },
+    nonBusinessHoursClass: 'timebox-calendar__non-working',
+    dayHeaderClass: ({ dow }: { dow: number }) =>
+        props.calendar.workdays.includes(dow)
+            ? ''
+            : 'timebox-calendar__day-off',
     dayHeaderFormat: { weekday: 'short', day: 'numeric', month: 'short' },
     slotHeaderFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
     eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
@@ -228,5 +235,20 @@ const options = computed<CalendarOptions>(() => ({
 
 .timebox-calendar__body {
     min-height: 0;
+}
+
+/* Translucent, so the slot lines stay visible underneath. */
+.timebox-calendar__non-working {
+    background: rgba(128, 128, 128, 0.16);
+}
+
+.timebox-calendar__day-off {
+    background: rgba(128, 128, 128, 0.16);
+    color: var(--q-grey-7, #757575);
+}
+
+.timebox-calendar[data-color-scheme='dark'] .timebox-calendar__non-working,
+.timebox-calendar[data-color-scheme='dark'] .timebox-calendar__day-off {
+    background: rgba(255, 255, 255, 0.07);
 }
 </style>

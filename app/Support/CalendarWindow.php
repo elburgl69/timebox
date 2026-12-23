@@ -7,43 +7,39 @@ use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 
 /**
- * The days a timebox calendar shows from a given date: a number of visible days, skipping hidden
- * weekdays. from() derives these from the user's settings ("Calaner Component" 1.1–1.4).
- *
- * Weekdays are ISO numbers internally (1 = Monday, 7 = Sunday). The methods meant for the
- * frontend return FullCalendar's numbering (0 = Sunday, 6 = Saturday).
+ * The days a timebox calendar shows from a given date: the user's number of days, consecutively and
+ * weekends included ("Calaner Component" 1.1–1.4). Days that aren't work days are shown greyed out
+ * by the calendar, not left out.
  */
 final class CalendarWindow
 {
     /** The most days the calendar shows (requirement 5.7). */
     public const int MAX_DAYS = 7;
 
-    /** @var list<int> */
-    private readonly array $hiddenIsoWeekdays;
-
     private readonly int $dayCount;
 
     /** @var non-empty-list<CarbonImmutable> */
     private readonly array $visibleDays;
 
-    /**
-     * @param  list<int>  $hiddenIsoWeekdays
-     */
-    private function __construct(CarbonImmutable $date, int $dayCount, array $hiddenIsoWeekdays)
+    private function __construct(CarbonImmutable $start, int $dayCount)
     {
-        // Hiding every weekday would leave nothing to show, so hide none instead.
-        $this->hiddenIsoWeekdays = count(array_unique($hiddenIsoWeekdays)) >= 7 ? [] : $hiddenIsoWeekdays;
         $this->dayCount = max(1, min(self::MAX_DAYS, $dayCount));
-        $this->visibleDays = $this->collectVisibleDays($date->startOfDay(), $this->dayCount, 1);
+
+        $days = [$start->startOfDay()];
+
+        for ($offset = 1; $offset < $this->dayCount; $offset++) {
+            $days[] = $days[0]->addDays($offset);
+        }
+
+        $this->visibleDays = $days;
     }
 
     /**
-     * The window from the user's settings: calendar_days visible days, starting at the given date
-     * or at the first visible day after it.
+     * The window from the user's settings: calendar_days consecutive days from the given date.
      */
     public static function from(CarbonInterface $date, UserSetting $settings): self
     {
-        return new self(CarbonImmutable::instance($date), $settings->calendar_days, self::hiddenIsoWeekdaysFor($settings));
+        return new self(CarbonImmutable::instance($date), $settings->calendar_days);
     }
 
     /**
@@ -61,7 +57,7 @@ final class CalendarWindow
     }
 
     /**
-     * The visible days, in order.
+     * The days shown, in order.
      *
      * @return non-empty-list<CarbonImmutable>
      */
@@ -71,7 +67,7 @@ final class CalendarWindow
     }
 
     /**
-     * The number of visible days.
+     * The number of days shown.
      */
     public function dayCount(): int
     {
@@ -79,7 +75,7 @@ final class CalendarWindow
     }
 
     /**
-     * The first visible day.
+     * The first day shown.
      */
     public function start(): CarbonImmutable
     {
@@ -87,11 +83,11 @@ final class CalendarWindow
     }
 
     /**
-     * The start of the day after the last visible day (exclusive end of the window).
+     * The start of the day after the last day shown (exclusive end of the window).
      */
     public function end(): CarbonImmutable
     {
-        return $this->visibleDays[array_key_last($this->visibleDays)]->addDay();
+        return $this->start()->addDays($this->dayCount);
     }
 
     /**
@@ -99,9 +95,7 @@ final class CalendarWindow
      */
     public function previousStart(): CarbonImmutable
     {
-        $days = $this->collectVisibleDays($this->start()->subDay(), $this->dayCount, -1);
-
-        return $days[array_key_last($days)];
+        return $this->start()->subDays($this->dayCount);
     }
 
     /**
@@ -109,60 +103,6 @@ final class CalendarWindow
      */
     public function nextStart(): CarbonImmutable
     {
-        return $this->collectVisibleDays($this->end(), 1, 1)[0];
-    }
-
-    /**
-     * The weekdays the calendar hides, in FullCalendar numbering.
-     *
-     * @return list<int>
-     */
-    public function hiddenDays(): array
-    {
-        return self::toFullCalendarWeekdays($this->hiddenIsoWeekdays);
-    }
-
-    /**
-     * Weekends are hidden unless shown: then every day that is not a workday is hidden.
-     *
-     * @return list<int>
-     */
-    private static function hiddenIsoWeekdaysFor(UserSetting $settings): array
-    {
-        if ($settings->show_weekends) {
-            return [];
-        }
-
-        return array_values(array_diff(range(1, 7), $settings->workdays));
-    }
-
-    /**
-     * Walk from the given day in the given direction and collect the first visible days (at least one).
-     *
-     * @return non-empty-list<CarbonImmutable>
-     */
-    private function collectVisibleDays(CarbonImmutable $from, int $count, int $direction): array
-    {
-        $day = $this->firstVisibleDay($from, $direction);
-        $days = [$day];
-
-        while (count($days) < $count) {
-            $day = $this->firstVisibleDay($day->addDays($direction), $direction);
-            $days[] = $day;
-        }
-
-        return $days;
-    }
-
-    /**
-     * The given day if it is visible, otherwise the nearest visible day in the given direction.
-     */
-    private function firstVisibleDay(CarbonImmutable $day, int $direction): CarbonImmutable
-    {
-        while (in_array($day->isoWeekday(), $this->hiddenIsoWeekdays, true)) {
-            $day = $day->addDays($direction);
-        }
-
-        return $day;
+        return $this->end();
     }
 }

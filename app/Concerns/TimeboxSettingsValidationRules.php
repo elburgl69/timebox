@@ -32,7 +32,6 @@ trait TimeboxSettingsValidationRules
             $prefix.'work_day_ends_at' => ['required', 'date_format:H:i', 'after:'.$prefix.'work_day_starts_at'],
             $prefix.'workdays' => ['required', 'array', 'min:1'],
             $prefix.'workdays.*' => ['integer', 'distinct', 'between:1,7'],
-            $prefix.'show_weekends' => ['required', 'boolean'],
         ];
     }
 

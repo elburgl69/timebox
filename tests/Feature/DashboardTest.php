@@ -26,7 +26,7 @@ test('authenticated users can visit the dashboard', function () {
     $response->assertOk();
 });
 
-test('the calendar follows the user\'s settings: days shown, weekends, interval and work hours', function () {
+test('the calendar follows the user\'s settings: days shown, interval and work hours', function () {
     $user = User::factory()->create();
     UserSetting::factory()->for($user)->create([
         'calendar_days' => 5,
@@ -35,7 +35,6 @@ test('the calendar follows the user\'s settings: days shown, weekends, interval 
         'work_day_starts_at' => '07:30',
         'work_day_ends_at' => '16:00',
         'workdays' => [1, 2, 3, 4, 5],
-        'show_weekends' => false,
     ]);
 
     $this->actingAs($user)
@@ -44,11 +43,10 @@ test('the calendar follows the user\'s settings: days shown, weekends, interval 
             ->component('Dashboard')
             ->where('calendar', [
                 'start' => '2027-01-06',
-                'previousStart' => '2026-12-30',
-                'nextStart' => '2027-01-13',
+                'previousStart' => '2027-01-01',
+                'nextStart' => '2027-01-11',
                 'dayCount' => 5,
-                'hiddenDays' => [0, 6],
-                'days' => ['2027-01-06', '2027-01-07', '2027-01-08', '2027-01-11', '2027-01-12'],
+                'days' => ['2027-01-06', '2027-01-07', '2027-01-08', '2027-01-09', '2027-01-10'],
                 'intervalMinutes' => 30,
                 'newItemMinutes' => 45,
                 'workDayStartsAt' => '07:30',
@@ -65,7 +63,6 @@ test('users without settings get the default calendar', function () {
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('calendar.dayCount', 5)
-            ->where('calendar.hiddenDays', [0, 6])
             ->where('calendar.intervalMinutes', 15)
             ->where('calendar.workDayStartsAt', '08:00'),
         );
@@ -80,29 +77,20 @@ test('the calendar can start at another date', function () {
         ->get(route('dashboard', ['date' => '2027-01-14']))
         ->assertInertia(fn (Assert $page) => $page
             ->where('calendar.start', '2027-01-14')
-            ->where('calendar.nextStart', '2027-01-21'),
+            ->where('calendar.nextStart', '2027-01-19'),
         );
 });
 
-test('a start on a hidden day moves to the next visible day', function () {
+test('the calendar shows weekends too, and can start on one', function () {
     $user = User::factory()->create();
+    UserSetting::factory()->for($user)->create(['calendar_days' => 3]);
 
     $this->actingAs($user)
-        ->get(route('dashboard', ['date' => '2027-01-16']))
-        ->assertInertia(fn (Assert $page) => $page->where('calendar.start', '2027-01-18'));
-});
-
-test('with weekends shown the calendar includes them', function () {
-    $user = User::factory()->create();
-    UserSetting::factory()->for($user)->create(['calendar_days' => 3, 'show_weekends' => true]);
-
-    $this->actingAs($user)
-        ->get(route('dashboard', ['date' => '2027-01-08']))
+        ->get(route('dashboard', ['date' => '2027-01-09']))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('calendar.dayCount', 3)
-            ->where('calendar.hiddenDays', [])
-            ->where('calendar.days', ['2027-01-08', '2027-01-09', '2027-01-10'])
-            ->where('calendar.nextStart', '2027-01-11'),
+            ->where('calendar.start', '2027-01-09')
+            ->where('calendar.days', ['2027-01-09', '2027-01-10', '2027-01-11'])
+            ->where('calendar.nextStart', '2027-01-12'),
         );
 });
 
@@ -123,8 +111,8 @@ test('the calendar shows only the user\'s own time boxes inside the window', fun
         'title' => 'Write report',
         'description' => 'Quarterly numbers',
         'focus_item_id' => $focusItem->id,
-        'starts_at' => '2027-01-12 09:00:00',
-        'ends_at' => '2027-01-12 09:30:00',
+        'starts_at' => '2027-01-10 09:00:00',
+        'ends_at' => '2027-01-10 09:30:00',
     ]);
     $saturday = TimeboxItem::factory()->for($calendar)->create([
         'title' => 'Weekend task',
@@ -133,7 +121,7 @@ test('the calendar shows only the user\'s own time boxes inside the window', fun
         'ends_at' => '2027-01-09 11:00:00',
     ]);
     TimeboxItem::factory()->for($calendar)->create(['starts_at' => '2027-01-05 09:00:00', 'ends_at' => '2027-01-05 10:00:00']);
-    TimeboxItem::factory()->for($calendar)->create(['starts_at' => '2027-01-13 09:00:00', 'ends_at' => '2027-01-13 10:00:00']);
+    TimeboxItem::factory()->for($calendar)->create(['starts_at' => '2027-01-11 09:00:00', 'ends_at' => '2027-01-11 10:00:00']);
     TimeboxItem::factory()->create(['starts_at' => '2027-01-07 09:00:00', 'ends_at' => '2027-01-07 10:00:00']);
 
     $this->actingAs($user)
@@ -152,8 +140,8 @@ test('the calendar shows only the user\'s own time boxes inside the window', fun
                     'id' => $inside->id,
                     'title' => 'Write report',
                     'description' => 'Quarterly numbers',
-                    'start' => '2027-01-12T09:00:00',
-                    'end' => '2027-01-12T09:30:00',
+                    'start' => '2027-01-10T09:00:00',
+                    'end' => '2027-01-10T09:30:00',
                     'focusItemId' => $focusItem->id,
                 ],
             ]),
