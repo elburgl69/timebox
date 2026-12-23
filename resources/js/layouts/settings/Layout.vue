@@ -3,6 +3,7 @@ import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import Heading from '@/components/Heading.vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
+import { translatable } from '@/lib/i18n';
 import { toUrl, visitLink } from '@/lib/utils';
 import { edit as editAppearance } from '@/routes/appearance';
 import { edit as editApplication } from '@/routes/application-settings';
@@ -15,29 +16,29 @@ const page = usePage();
 
 const sidebarNavItems = computed<NavItem[]>(() => [
     {
-        title: 'Profile',
+        title: translatable('Profile'),
         href: editProfile(),
         icon: 'person',
     },
     {
-        title: 'Timebox',
+        title: translatable('Timebox'),
         href: editTimebox(),
         icon: 'schedule',
     },
     {
-        title: 'Security',
+        title: translatable('Security'),
         href: editSecurity(),
         icon: 'lock',
     },
     {
-        title: 'Appearance',
+        title: translatable('Appearance'),
         href: editAppearance(),
         icon: 'palette',
     },
     ...(page.props.auth.canManageApplication
         ? [
               {
-                  title: 'Application',
+                  title: translatable('Application'),
                   href: editApplication(),
                   icon: 'admin_panel_settings',
               },
@@ -51,12 +52,14 @@ const { isCurrentOrParentUrl } = useCurrentUrl();
 <template>
     <div>
         <Heading
-            title="Settings"
-            description="Manage your profile, calendar and account settings"
+            :title="__('Settings')"
+            :description="
+                __('Manage your profile, calendar and account settings')
+            "
         />
 
         <div class="row q-col-gutter-xl">
-            <nav class="col-12 col-md-auto" aria-label="Settings">
+            <nav class="col-12 col-md-auto" :aria-label="__('Settings')">
                 <q-list dense style="min-width: 192px">
                     <q-item
                         v-for="item in sidebarNavItems"
@@ -72,7 +75,7 @@ const { isCurrentOrParentUrl } = useCurrentUrl();
                         <q-item-section avatar style="min-width: 36px">
                             <q-icon :name="item.icon" size="xs" />
                         </q-item-section>
-                        <q-item-section>{{ item.title }}</q-item-section>
+                        <q-item-section>{{ __(item.title) }}</q-item-section>
                     </q-item>
                 </q-list>
             </nav>

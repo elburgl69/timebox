@@ -5,6 +5,7 @@ import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import AlertError from '@/components/AlertError.vue';
 import { useAppearance } from '@/composables/useAppearance';
 import { useTwoFactorAuth } from '@/composables/useTwoFactorAuth';
+import { __ } from '@/lib/i18n';
 import { confirm } from '@/routes/two-factor';
 import type { TwoFactorConfigContent } from '@/types';
 
@@ -32,26 +33,30 @@ const form = useForm({
 const modalConfig = computed<TwoFactorConfigContent>(() => {
     if (props.twoFactorEnabled) {
         return {
-            title: 'Two-factor authentication enabled',
-            description:
+            title: __('Two-factor authentication enabled'),
+            description: __(
                 'Two-factor authentication is now enabled. Scan the QR code or enter the setup key in your authenticator app.',
-            buttonText: 'Close',
+            ),
+            buttonText: __('Close'),
         };
     }
 
     if (showVerificationStep.value) {
         return {
-            title: 'Verify authentication code',
-            description: 'Enter the 6-digit code from your authenticator app',
-            buttonText: 'Continue',
+            title: __('Verify authentication code'),
+            description: __(
+                'Enter the 6-digit code from your authenticator app',
+            ),
+            buttonText: __('Continue'),
         };
     }
 
     return {
-        title: 'Enable two-factor authentication',
-        description:
+        title: __('Enable two-factor authentication'),
+        description: __(
             'To finish enabling two-factor authentication, scan the QR code or enter the setup key in your authenticator app',
-        buttonText: 'Continue',
+        ),
+        buttonText: __('Continue'),
     };
 });
 
@@ -168,7 +173,7 @@ watch(
                     <div class="row items-center">
                         <q-separator class="col" />
                         <span class="q-px-sm text-caption text-muted">
-                            or, enter the code manually
+                            {{ __('or, enter the code manually') }}
                         </span>
                         <q-separator class="col" />
                     </div>
@@ -193,7 +198,7 @@ watch(
                                 dense
                                 :icon="copied ? 'check' : 'content_copy'"
                                 :color="copied ? 'positive' : undefined"
-                                aria-label="Copy setup key"
+                                :aria-label="__('Copy setup key')"
                                 @click="copySetupKey"
                             />
                         </template>
@@ -207,7 +212,7 @@ watch(
                         ref="codeInput"
                         v-model="form.code"
                         outlined
-                        label="Authentication code"
+                        :label="__('Authentication code')"
                         mask="######"
                         inputmode="numeric"
                         autocomplete="one-time-code"
@@ -222,7 +227,7 @@ watch(
                             outline
                             no-caps
                             class="col"
-                            label="Back"
+                            :label="__('Back')"
                             :disable="form.processing"
                             @click="showVerificationStep = false"
                         />
@@ -232,7 +237,7 @@ watch(
                             no-caps
                             color="primary"
                             class="col"
-                            label="Confirm"
+                            :label="__('Confirm')"
                             :loading="form.processing"
                             :disable="form.code.length < 6"
                         />

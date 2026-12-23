@@ -4,6 +4,7 @@ import { Head } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import TimeboxCalendar from '@/components/TimeboxCalendar.vue';
 import { visitCalendarDate } from '@/lib/calendar';
+import { __, dateLocale, translatable } from '@/lib/i18n';
 import { dashboard } from '@/routes';
 import type { CalendarConfig, TimeboxItem, TodoItemSummary } from '@/types';
 
@@ -17,12 +18,12 @@ defineOptions({
     layout: {
         breadcrumbs: [
             {
-                title: 'Dashboard',
+                title: translatable('Dashboard'),
                 href: dashboard(),
             },
         ],
         drawerPanel: {
-            title: 'Calendar',
+            title: translatable('Calendar'),
             icon: 'calendar_month',
         },
     },
@@ -74,8 +75,14 @@ function pickDate(date: string | null): void {
     }
 }
 
+function plannedLabel(count: number): string {
+    return count === 1
+        ? __('Planned once')
+        : __('Planned :count times', { count });
+}
+
 function formatDueDate(date: string): string {
-    return new Date(`${date}T00:00:00`).toLocaleDateString(undefined, {
+    return new Date(`${date}T00:00:00`).toLocaleDateString(dateLocale(), {
         day: 'numeric',
         month: 'short',
     });
@@ -85,7 +92,7 @@ function formatDueDate(date: string): string {
 <template>
     <!-- One root element, so Inertia's shared props can be passed on without a Vue warning. -->
     <div>
-        <Head title="Dashboard" />
+        <Head :title="__('Dashboard')" />
 
         <Teleport defer to="#app-drawer-panel">
             <div class="q-pb-md">
@@ -105,13 +112,13 @@ function formatDueDate(date: string): string {
 
                 <q-separator class="q-my-sm" />
 
-                <q-item-label header>To-do items</q-item-label>
+                <q-item-label header>{{ __('To-do items') }}</q-item-label>
 
                 <div
                     v-if="todoItems.length"
                     class="text-caption text-muted q-px-md q-mb-xs"
                 >
-                    Drag a to-do into the calendar.
+                    {{ __('Drag a to-do into the calendar.') }}
                 </div>
 
                 <div ref="todoList">
@@ -135,22 +142,23 @@ function formatDueDate(date: string): string {
                                     todo.title
                                 }}</q-item-label>
                                 <q-item-label v-if="todo.dueAt" caption>
-                                    Due {{ formatDueDate(todo.dueAt) }}
+                                    {{
+                                        __('Due :date', {
+                                            date: formatDueDate(todo.dueAt),
+                                        })
+                                    }}
                                 </q-item-label>
                             </q-item-section>
                             <q-item-section v-if="todo.plannedCount > 0" side>
                                 <q-badge
                                     color="primary"
                                     :label="todo.plannedCount"
-                                    :aria-label="`Planned ${todo.plannedCount} times`"
+                                    :aria-label="
+                                        plannedLabel(todo.plannedCount)
+                                    "
                                 >
                                     <q-tooltip>
-                                        Planned {{ todo.plannedCount }}
-                                        {{
-                                            todo.plannedCount === 1
-                                                ? 'time'
-                                                : 'times'
-                                        }}
+                                        {{ plannedLabel(todo.plannedCount) }}
                                     </q-tooltip>
                                 </q-badge>
                             </q-item-section>
@@ -162,7 +170,7 @@ function formatDueDate(date: string): string {
                     v-if="!todoItems.length"
                     class="text-caption text-muted q-px-md"
                 >
-                    No open to-do items.
+                    {{ __('No open to-do items.') }}
                 </div>
             </div>
         </Teleport>

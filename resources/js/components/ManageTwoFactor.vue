@@ -44,15 +44,17 @@ onUnmounted(() => clearTwoFactorAuthData());
     <div v-if="canManageTwoFactor">
         <Heading
             variant="small"
-            title="Two-factor authentication"
-            description="Manage your two-factor authentication settings"
+            :title="__('Two-factor authentication')"
+            :description="__('Manage your two-factor authentication settings')"
         />
 
         <div v-if="!twoFactorEnabled" class="column items-start q-gutter-y-md">
             <p class="text-body2 text-muted q-mb-none">
-                When you enable two-factor authentication, you will be prompted
-                for a secure pin during login. This pin can be retrieved from a
-                TOTP-supported application on your phone.
+                {{
+                    __(
+                        'When you enable two-factor authentication, you will be prompted for a secure pin during login. This pin can be retrieved from a TOTP-supported application on your phone.',
+                    )
+                }}
             </p>
 
             <q-btn
@@ -61,7 +63,7 @@ onUnmounted(() => clearTwoFactorAuthData());
                 no-caps
                 color="primary"
                 icon="verified_user"
-                label="Continue setup"
+                :label="__('Continue setup')"
                 @click="showSetupModal = true"
             />
             <q-btn
@@ -69,7 +71,7 @@ onUnmounted(() => clearTwoFactorAuthData());
                 unelevated
                 no-caps
                 color="primary"
-                label="Enable 2FA"
+                :label="__('Enable 2FA')"
                 :loading="enableForm.processing"
                 @click="enableTwoFactor"
             />
@@ -77,16 +79,18 @@ onUnmounted(() => clearTwoFactorAuthData());
 
         <div v-else class="column items-start q-gutter-y-md">
             <p class="text-body2 text-muted q-mb-none">
-                You will be prompted for a secure, random pin during login,
-                which you can retrieve from the TOTP-supported application on
-                your phone.
+                {{
+                    __(
+                        'You will be prompted for a secure, random pin during login, which you can retrieve from the TOTP-supported application on your phone.',
+                    )
+                }}
             </p>
 
             <q-btn
                 unelevated
                 no-caps
                 color="negative"
-                label="Disable 2FA"
+                :label="__('Disable 2FA')"
                 :loading="disableForm.processing"
                 @click="disableTwoFactor"
             />

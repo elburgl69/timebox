@@ -3,6 +3,7 @@ import { Head, useForm } from '@inertiajs/vue3';
 import ApplicationSettingsController from '@/actions/App/Http/Controllers/Settings/ApplicationSettingsController';
 import Heading from '@/components/Heading.vue';
 import TimeboxSettingsFields from '@/components/TimeboxSettingsFields.vue';
+import { translatable } from '@/lib/i18n';
 import { useTimeboxSettings } from '@/lib/timeboxSettings';
 import { edit } from '@/routes/application-settings';
 import type { ApplicationSettings } from '@/types';
@@ -11,7 +12,7 @@ defineOptions({
     layout: {
         breadcrumbs: [
             {
-                title: 'Application settings',
+                title: translatable('Application settings'),
                 href: edit(),
             },
         ],
@@ -36,27 +37,32 @@ function submit(): void {
 </script>
 
 <template>
-    <Head title="Application settings" />
+    <Head :title="__('Application settings')" />
 
-    <h1 class="sr-only">Application settings</h1>
+    <h1 class="sr-only">{{ __('Application settings') }}</h1>
 
     <q-form class="q-gutter-y-lg" @submit="submit">
         <div>
             <Heading
                 variant="small"
-                title="Security and access"
-                description="Settings that apply to every user of the application"
+                :title="__('Security and access')"
+                :description="
+                    __('Settings that apply to every user of the application')
+                "
             />
 
             <q-list>
                 <q-item tag="label" class="q-px-none">
                     <q-item-section>
                         <q-item-label>
-                            Require two-factor authentication
+                            {{ __('Require two-factor authentication') }}
                         </q-item-label>
                         <q-item-label caption>
-                            Users without it are sent to the security settings
-                            to set it up
+                            {{
+                                __(
+                                    'Users without it are sent to the security settings to set it up',
+                                )
+                            }}
                         </q-item-label>
                     </q-item-section>
                     <q-item-section side>
@@ -69,9 +75,13 @@ function submit(): void {
                 </q-item>
                 <q-item tag="label" class="q-px-none">
                     <q-item-section>
-                        <q-item-label>Allow new registrations</q-item-label>
+                        <q-item-label>{{
+                            __('Allow new registrations')
+                        }}</q-item-label>
                         <q-item-label caption>
-                            When off, the sign-up page is unavailable
+                            {{
+                                __('When off, the sign-up page is unavailable')
+                            }}
                         </q-item-label>
                     </q-item-section>
                     <q-item-section side>
@@ -100,8 +110,12 @@ function submit(): void {
         <div>
             <Heading
                 variant="small"
-                title="Defaults for new users"
-                description="The timebox settings new users start with; they can change them later"
+                :title="__('Defaults for new users')"
+                :description="
+                    __(
+                        'The timebox settings new users start with; they can change them later',
+                    )
+                "
             />
 
             <TimeboxSettingsFields
@@ -117,7 +131,7 @@ function submit(): void {
                 unelevated
                 no-caps
                 color="primary"
-                label="Save"
+                :label="__('Save')"
                 :loading="form.processing"
                 data-test="update-application-settings-button"
             />

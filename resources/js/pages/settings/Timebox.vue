@@ -3,6 +3,7 @@ import { Head, useForm } from '@inertiajs/vue3';
 import TimeboxSettingsController from '@/actions/App/Http/Controllers/Settings/TimeboxSettingsController';
 import Heading from '@/components/Heading.vue';
 import TimeboxSettingsFields from '@/components/TimeboxSettingsFields.vue';
+import { translatable } from '@/lib/i18n';
 import { useTimeboxSettings } from '@/lib/timeboxSettings';
 import { edit } from '@/routes/timebox-settings';
 import type { TimeboxSettings } from '@/types';
@@ -11,7 +12,7 @@ defineOptions({
     layout: {
         breadcrumbs: [
             {
-                title: 'Timebox settings',
+                title: translatable('Timebox settings'),
                 href: edit(),
             },
         ],
@@ -33,15 +34,17 @@ function submit(): void {
 </script>
 
 <template>
-    <Head title="Timebox settings" />
+    <Head :title="__('Timebox settings')" />
 
-    <h1 class="sr-only">Timebox settings</h1>
+    <h1 class="sr-only">{{ __('Timebox settings') }}</h1>
 
     <div>
         <Heading
             variant="small"
-            title="Timebox"
-            description="Choose how your timebox calendar looks and behaves"
+            :title="__('Timebox')"
+            :description="
+                __('Choose how your timebox calendar looks and behaves')
+            "
         />
 
         <q-form class="q-gutter-y-md" @submit="submit">
@@ -52,7 +55,7 @@ function submit(): void {
                 unelevated
                 no-caps
                 color="primary"
-                label="Save"
+                :label="__('Save')"
                 :loading="form.processing"
                 data-test="update-timebox-settings-button"
             />

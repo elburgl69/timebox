@@ -1,3 +1,4 @@
+import type { __, LocaleCode } from '@/lib/i18n';
 import type { Auth } from '@/types/auth';
 
 // Extend ImportMeta interface for Vite...
@@ -21,6 +22,9 @@ declare module '@inertiajs/core' {
             sidebarOpen: boolean;
             /** Whether new users can register (Fortify feature on and registration open). */
             canRegister: boolean;
+            /** The current language (App\\Enums\\Locale). */
+            locale: LocaleCode;
+            locales: { code: LocaleCode; label: string }[];
             [key: string]: unknown;
         };
     }
@@ -31,5 +35,6 @@ declare module 'vue' {
         $inertia: typeof Router;
         $page: Page;
         $headManager: ReturnType<typeof createHeadManager>;
+        __: typeof __;
     }
 }

@@ -30,7 +30,9 @@ defineExpose({
                 :name="showPassword ? 'visibility_off' : 'visibility'"
                 class="cursor-pointer"
                 role="button"
-                :aria-label="showPassword ? 'Hide password' : 'Show password'"
+                :aria-label="
+                    showPassword ? __('Hide password') : __('Show password')
+                "
                 @click="showPassword = !showPassword"
             />
         </template>

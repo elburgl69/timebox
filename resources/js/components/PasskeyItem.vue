@@ -39,9 +39,14 @@ const handleDelete = () => {
                 />
             </q-item-label>
             <q-item-label caption>
-                Added {{ passkey.created_at_diff }}
+                {{ __('Added :time', { time: passkey.created_at_diff }) }}
                 <template v-if="passkey.last_used_at_diff">
-                    / Last used {{ passkey.last_used_at_diff }}
+                    /
+                    {{
+                        __('Last used :time', {
+                            time: passkey.last_used_at_diff,
+                        })
+                    }}
                 </template>
             </q-item-label>
         </q-item-section>
@@ -53,7 +58,7 @@ const handleDelete = () => {
                 dense
                 color="negative"
                 icon="delete"
-                aria-label="Remove"
+                :aria-label="__('Remove')"
                 @click="isConfirmOpen = true"
             />
         </q-item-section>
@@ -61,20 +66,27 @@ const handleDelete = () => {
         <q-dialog v-model="isConfirmOpen">
             <q-card style="width: 420px; max-width: 90vw">
                 <q-card-section>
-                    <div class="text-h6">Remove passkey</div>
+                    <div class="text-h6">{{ __('Remove passkey') }}</div>
                     <p class="text-body2 text-muted q-mt-sm q-mb-none">
-                        Are you sure you want to remove the "{{ passkey.name }}"
-                        passkey? You will no longer be able to use it to sign
-                        in.
+                        {{
+                            __(
+                                'Are you sure you want to remove the ":name" passkey? You will no longer be able to use it to sign in.',
+                                { name: passkey.name },
+                            )
+                        }}
                     </p>
                 </q-card-section>
                 <q-card-actions align="right">
-                    <q-btn v-close-popup flat no-caps label="Cancel" />
+                    <q-btn v-close-popup flat no-caps :label="__('Cancel')" />
                     <q-btn
                         unelevated
                         no-caps
                         color="negative"
-                        :label="isDeleting ? 'Removing...' : 'Remove passkey'"
+                        :label="
+                            isDeleting
+                                ? __('Removing...')
+                                : __('Remove passkey')
+                        "
                         :loading="isDeleting"
                         @click="handleDelete"
                     />

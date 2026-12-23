@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { __ } from '@/lib/i18n';
 import type { TimeboxSettingsErrors } from '@/lib/timeboxSettings';
 import type { TimeboxSettings } from '@/types';
 
@@ -11,27 +12,31 @@ const props = defineProps<{
     testPrefix?: string;
 }>();
 
-const intervalOptions = [5, 10, 15, 20, 30, 60].map((minutes) => ({
-    label: `${minutes} minutes`,
-    value: minutes,
-}));
+const intervalOptions = computed(() =>
+    [5, 10, 15, 20, 30, 60].map((minutes) => ({
+        label: formatDuration(minutes),
+        value: minutes,
+    })),
+);
 
-const itemLengthOptions = [
-    5,
-    10,
-    ...Array.from({ length: 16 }, (_, index) => (index + 1) * 15),
-].map((minutes) => ({ label: formatDuration(minutes), value: minutes }));
+const itemLengthOptions = computed(() =>
+    [5, 10, ...Array.from({ length: 16 }, (_, index) => (index + 1) * 15)].map(
+        (minutes) => ({ label: formatDuration(minutes), value: minutes }),
+    ),
+);
 
 /** ISO weekdays, Monday first. */
-const weekdayOptions = [
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-    'Sunday',
-].map((label, index) => ({ label, value: index + 1 }));
+const weekdayOptions = computed(() =>
+    [
+        __('Monday'),
+        __('Tuesday'),
+        __('Wednesday'),
+        __('Thursday'),
+        __('Friday'),
+        __('Saturday'),
+        __('Sunday'),
+    ].map((label, index) => ({ label, value: index + 1 })),
+);
 
 const workdaysError = computed(
     () =>
@@ -42,15 +47,18 @@ const workdaysError = computed(
 );
 
 function formatDuration(minutes: number): string {
-    if (minutes < 60) {
-        return `${minutes} minutes`;
-    }
-
     const hours = Math.floor(minutes / 60);
     const rest = minutes % 60;
-    const hoursLabel = `${hours} ${hours === 1 ? 'hour' : 'hours'}`;
+    const minutesLabel = __(':count minutes', { count: rest });
 
-    return rest === 0 ? hoursLabel : `${hoursLabel} ${rest} minutes`;
+    if (hours === 0) {
+        return minutesLabel;
+    }
+
+    const hoursLabel =
+        hours === 1 ? __('1 hour') : __(':count hours', { count: hours });
+
+    return rest === 0 ? hoursLabel : `${hoursLabel} ${minutesLabel}`;
 }
 
 function update<Key extends keyof TimeboxSettings>(
@@ -74,8 +82,8 @@ function testId(name: string): string {
                     outlined
                     emit-value
                     map-options
-                    label="Calendar interval"
-                    hint="The height of one row in the calendar"
+                    :label="__('Calendar interval')"
+                    :hint="__('The height of one row in the calendar')"
                     :options="intervalOptions"
                     :error="!!errors.calendar_interval_minutes"
                     :error-message="errors.calendar_interval_minutes"
@@ -92,8 +100,8 @@ function testId(name: string): string {
                     outlined
                     emit-value
                     map-options
-                    label="New time box length"
-                    hint="When you drag a to-do into the calendar"
+                    :label="__('New time box length')"
+                    :hint="__('When you drag a to-do into the calendar')"
                     :options="itemLengthOptions"
                     :error="!!errors.new_item_minutes"
                     :error-message="errors.new_item_minutes"
@@ -107,7 +115,9 @@ function testId(name: string): string {
 
         <div>
             <div class="text-body2">
-                Days shown: {{ settings.calendar_days }}
+                {{
+                    __('Days shown: :count', { count: settings.calendar_days })
+                }}
             </div>
             <q-slider
                 :model-value="settings.calendar_days"
@@ -134,7 +144,7 @@ function testId(name: string): string {
                     :model-value="settings.work_day_starts_at"
                     outlined
                     type="time"
-                    label="Work day starts at"
+                    :label="__('Work day starts at')"
                     :error="!!errors.work_day_starts_at"
                     :error-message="errors.work_day_starts_at"
                     :data-test="testId('starts-at')"
@@ -149,7 +159,7 @@ function testId(name: string): string {
                     :model-value="settings.work_day_ends_at"
                     outlined
                     type="time"
-                    label="Work day ends at"
+                    :label="__('Work day ends at')"
                     :error="!!errors.work_day_ends_at"
                     :error-message="errors.work_day_ends_at"
                     :data-test="testId('ends-at')"
@@ -162,7 +172,7 @@ function testId(name: string): string {
         </div>
 
         <div>
-            <div class="text-body2">Work days</div>
+            <div class="text-body2">{{ __('Work days') }}</div>
             <q-option-group
                 :model-value="settings.workdays"
                 type="checkbox"
@@ -186,14 +196,18 @@ function testId(name: string): string {
         <q-toggle
             :model-value="settings.show_weekends"
             color="primary"
-            label="Show weekends in the calendar"
+            :label="__('Show weekends in the calendar')"
             :data-test="testId('show-weekends')"
             @update:model-value="
                 (value: boolean) => update('show_weekends', value)
             "
         />
         <div class="text-caption text-muted q-mt-none">
-            When off, the calendar hides the days that are not work days.
+            {{
+                __(
+                    'When off, the calendar hides the days that are not work days.',
+                )
+            }}
         </div>
     </div>
 </template>

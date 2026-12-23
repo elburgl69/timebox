@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { router, useForm } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
+import { dateLocale } from '@/lib/i18n';
 import { destroy, update } from '@/routes/timebox-items';
 import type { TimeboxItem } from '@/types';
 
@@ -52,14 +53,14 @@ const when = computed(() => {
         hour12: false,
         timeZone: 'UTC',
     };
-    const day = start.toLocaleDateString(undefined, {
+    const day = start.toLocaleDateString(dateLocale(), {
         weekday: 'long',
         day: 'numeric',
         month: 'long',
         timeZone: 'UTC',
     });
 
-    return `${day}, ${start.toLocaleTimeString(undefined, time)} – ${end.toLocaleTimeString(undefined, time)}`;
+    return `${day}, ${start.toLocaleTimeString(dateLocale(), time)} – ${end.toLocaleTimeString(dateLocale(), time)}`;
 });
 
 function save(): void {
@@ -106,7 +107,7 @@ function deleteItem(): void {
         <q-card v-if="item" style="width: 480px; max-width: 90vw">
             <q-form @submit="save">
                 <q-card-section>
-                    <div class="text-h6">Time box</div>
+                    <div class="text-h6">{{ __('Time box') }}</div>
                     <div class="text-body2 text-muted">{{ when }}</div>
                 </q-card-section>
 
@@ -115,7 +116,7 @@ function deleteItem(): void {
                         v-model="form.title"
                         outlined
                         autofocus
-                        label="Title"
+                        :label="__('Title')"
                         maxlength="255"
                         data-test="timebox-item-title"
                         :error="!!form.errors.title"
@@ -126,13 +127,17 @@ function deleteItem(): void {
                         outlined
                         autogrow
                         type="textarea"
-                        label="Description"
+                        :label="__('Description')"
                         data-test="timebox-item-description"
                         :error="!!form.errors.description"
                         :error-message="form.errors.description"
                     />
                     <div class="text-caption text-muted">
-                        Drag the time box in the calendar to change its time.
+                        {{
+                            __(
+                                'Drag the time box in the calendar to change its time.',
+                            )
+                        }}
                     </div>
                 </q-card-section>
 
@@ -142,18 +147,18 @@ function deleteItem(): void {
                         no-caps
                         color="negative"
                         icon="delete"
-                        label="Delete"
+                        :label="__('Delete')"
                         data-test="timebox-item-delete"
                         @click="isConfirmOpen = true"
                     />
                     <q-space />
-                    <q-btn v-close-popup flat no-caps label="Cancel" />
+                    <q-btn v-close-popup flat no-caps :label="__('Cancel')" />
                     <q-btn
                         type="submit"
                         unelevated
                         no-caps
                         color="primary"
-                        label="Save"
+                        :label="__('Save')"
                         data-test="timebox-item-save"
                         :loading="form.processing"
                     />
@@ -164,19 +169,23 @@ function deleteItem(): void {
         <q-dialog v-model="isConfirmOpen">
             <q-card style="width: 420px; max-width: 90vw">
                 <q-card-section>
-                    <div class="text-h6">Delete time box</div>
+                    <div class="text-h6">{{ __('Delete time box') }}</div>
                     <p class="text-body2 text-muted q-mt-sm q-mb-none">
-                        Are you sure you want to delete "{{ item?.title }}"? The
-                        to-do it was planned for stays in your list.
+                        {{
+                            __(
+                                'Are you sure you want to delete ":title"? The to-do it was planned for stays in your list.',
+                                { title: item?.title ?? '' },
+                            )
+                        }}
                     </p>
                 </q-card-section>
                 <q-card-actions align="right">
-                    <q-btn v-close-popup flat no-caps label="Cancel" />
+                    <q-btn v-close-popup flat no-caps :label="__('Cancel')" />
                     <q-btn
                         unelevated
                         no-caps
                         color="negative"
-                        label="Delete time box"
+                        :label="__('Delete time box')"
                         data-test="timebox-item-confirm-delete"
                         :loading="isDeleting"
                         @click="deleteItem"

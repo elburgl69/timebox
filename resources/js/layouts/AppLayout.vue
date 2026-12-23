@@ -3,8 +3,10 @@ import { router, usePage } from '@inertiajs/vue3';
 import { useQuasar } from 'quasar';
 import { computed, ref, watch } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
+import LocaleSwitcher from '@/components/LocaleSwitcher.vue';
 import UserInfo from '@/components/UserInfo.vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
+import { translatable } from '@/lib/i18n';
 import { toUrl, visitLink } from '@/lib/utils';
 import { dashboard, logout } from '@/routes';
 import { edit as editProfile } from '@/routes/profile';
@@ -23,7 +25,7 @@ const { isCurrentUrl } = useCurrentUrl();
 
 const mainNavItems: NavItem[] = [
     {
-        title: 'Dashboard',
+        title: translatable('Dashboard'),
         href: dashboard(),
         icon: 'dashboard',
     },
@@ -69,7 +71,7 @@ function handleLogout(): void {
                     round
                     dense
                     icon="menu"
-                    aria-label="Toggle navigation"
+                    :aria-label="__('Toggle navigation')"
                     @click="toggleDrawer"
                 />
 
@@ -77,7 +79,7 @@ function handleLogout(): void {
                     <q-breadcrumbs-el
                         v-for="(item, index) in breadcrumbs"
                         :key="index"
-                        :label="item.title"
+                        :label="__(item.title)"
                         :href="
                             index < breadcrumbs.length - 1
                                 ? toUrl(item.href)
@@ -92,6 +94,8 @@ function handleLogout(): void {
                 </q-breadcrumbs>
 
                 <q-space />
+
+                <LocaleSwitcher class="q-mr-xs" />
 
                 <q-btn
                     flat
@@ -121,7 +125,9 @@ function handleLogout(): void {
                                 <q-item-section avatar>
                                     <q-icon name="settings" />
                                 </q-item-section>
-                                <q-item-section>Settings</q-item-section>
+                                <q-item-section>{{
+                                    __('Settings')
+                                }}</q-item-section>
                             </q-item>
                             <q-separator />
                             <q-item
@@ -133,7 +139,9 @@ function handleLogout(): void {
                                 <q-item-section avatar>
                                     <q-icon name="logout" />
                                 </q-item-section>
-                                <q-item-section>Log out</q-item-section>
+                                <q-item-section>{{
+                                    __('Log out')
+                                }}</q-item-section>
                             </q-item>
                         </q-list>
                     </q-menu>
@@ -160,7 +168,7 @@ function handleLogout(): void {
                 </q-item>
 
                 <q-item-label v-if="showDrawerLabels" header>
-                    Platform
+                    {{ __('Platform') }}
                 </q-item-label>
 
                 <q-item
@@ -176,13 +184,13 @@ function handleLogout(): void {
                     <q-item-section avatar>
                         <q-icon :name="item.icon" />
                     </q-item-section>
-                    <q-item-section>{{ item.title }}</q-item-section>
+                    <q-item-section>{{ __(item.title) }}</q-item-section>
                     <q-tooltip
                         v-if="!showDrawerLabels"
                         anchor="center right"
                         self="center left"
                     >
-                        {{ item.title }}
+                        {{ __(item.title) }}
                     </q-tooltip>
                 </q-item>
             </q-list>
@@ -193,7 +201,9 @@ function handleLogout(): void {
                 <q-list v-if="!showDrawerLabels" padding>
                     <q-item
                         clickable
-                        :aria-label="`Show ${drawerPanel.title}`"
+                        :aria-label="
+                            __('Show :panel', { panel: __(drawerPanel.title) })
+                        "
                         data-test="drawer-panel-expand"
                         @click="drawerExpanded = true"
                     >
@@ -201,13 +211,13 @@ function handleLogout(): void {
                             <q-icon :name="drawerPanel.icon" />
                         </q-item-section>
                         <q-tooltip anchor="center right" self="center left">
-                            {{ drawerPanel.title }}
+                            {{ __(drawerPanel.title) }}
                         </q-tooltip>
                     </q-item>
                 </q-list>
 
                 <q-item-label v-else header>
-                    {{ drawerPanel.title }}
+                    {{ __(drawerPanel.title) }}
                 </q-item-label>
             </template>
 

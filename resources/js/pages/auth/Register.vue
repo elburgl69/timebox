@@ -2,6 +2,7 @@
 import { Head, useForm } from '@inertiajs/vue3';
 import PasswordInput from '@/components/PasswordInput.vue';
 import TextLink from '@/components/TextLink.vue';
+import { translatable } from '@/lib/i18n';
 import { membershipModels } from '@/lib/membership';
 import type { MembershipType } from '@/lib/membership';
 import { login } from '@/routes';
@@ -13,8 +14,10 @@ defineProps<{
 
 defineOptions({
     layout: {
-        title: 'Create an account',
-        description: 'Choose a membership and enter your details below',
+        title: translatable('Create an account'),
+        description: translatable(
+            'Choose a membership and enter your details below',
+        ),
     },
 });
 
@@ -36,12 +39,12 @@ function submit(): void {
 </script>
 
 <template>
-    <Head title="Register" />
+    <Head :title="__('Register')" />
 
     <q-form class="q-gutter-y-md" @submit="submit">
         <div>
             <div id="membership-label" class="text-subtitle2 q-mb-sm">
-                Membership
+                {{ __('Membership') }}
             </div>
             <q-list
                 role="radiogroup"
@@ -69,9 +72,9 @@ function submit(): void {
                         />
                     </q-item-section>
                     <q-item-section>
-                        <q-item-label>{{ model.label }}</q-item-label>
+                        <q-item-label>{{ __(model.label) }}</q-item-label>
                         <q-item-label caption>
-                            {{ model.description }}
+                            {{ __(model.description) }}
                         </q-item-label>
                     </q-item-section>
                     <q-item-section side>
@@ -91,7 +94,7 @@ function submit(): void {
             v-if="form.membership_type === 'group'"
             v-model="form.group_name"
             outlined
-            label="Group name"
+            :label="__('Group name')"
             maxlength="80"
             :tabindex="2"
             :error="!!form.errors.group_name"
@@ -102,7 +105,7 @@ function submit(): void {
             v-if="form.membership_type === 'organisation'"
             v-model="form.organisation_name"
             outlined
-            label="Organisation name"
+            :label="__('Organisation name')"
             autocomplete="organization"
             :tabindex="2"
             :error="!!form.errors.organisation_name"
@@ -112,8 +115,8 @@ function submit(): void {
         <q-input
             v-model="form.name"
             outlined
-            label="Name"
-            placeholder="Full name"
+            :label="__('Name')"
+            :placeholder="__('Full name')"
             autocomplete="name"
             autofocus
             :tabindex="3"
@@ -125,7 +128,7 @@ function submit(): void {
             v-model="form.email"
             outlined
             type="email"
-            label="Email address"
+            :label="__('Email address')"
             placeholder="email@example.com"
             autocomplete="email"
             :tabindex="4"
@@ -135,7 +138,7 @@ function submit(): void {
 
         <PasswordInput
             v-model="form.password"
-            label="Password"
+            :label="__('Password')"
             autocomplete="new-password"
             :passwordrules="passwordRules"
             :tabindex="5"
@@ -145,7 +148,7 @@ function submit(): void {
 
         <PasswordInput
             v-model="form.password_confirmation"
-            label="Confirm password"
+            :label="__('Confirm password')"
             autocomplete="new-password"
             :passwordrules="passwordRules"
             :tabindex="6"
@@ -159,15 +162,17 @@ function submit(): void {
             no-caps
             color="primary"
             class="full-width"
-            label="Create account"
+            :label="__('Create account')"
             :tabindex="7"
             :loading="form.processing"
             data-test="register-user-button"
         />
 
         <div class="text-center text-body2 text-muted">
-            Already have an account?
-            <TextLink :href="login()" :tabindex="8">Log in</TextLink>
+            {{ __('Already have an account?') }}
+            <TextLink :href="login()" :tabindex="8">{{
+                __('Log in')
+            }}</TextLink>
         </div>
     </q-form>
 </template>

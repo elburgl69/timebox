@@ -32,8 +32,8 @@ const handleRegisterSuccess = () => {
     <div v-if="canManagePasskeys">
         <Heading
             variant="small"
-            title="Passkeys"
-            description="Manage your passkeys for passwordless sign-in"
+            :title="__('Passkeys')"
+            :description="__('Manage your passkeys for passwordless sign-in')"
         />
 
         <q-card flat bordered class="q-mb-md">
@@ -48,9 +48,11 @@ const handleRegisterSuccess = () => {
 
             <q-card-section v-else class="column items-center q-py-xl">
                 <q-icon name="key" size="md" class="text-muted q-mb-sm" />
-                <div class="text-weight-medium">No passkeys yet</div>
+                <div class="text-weight-medium">
+                    {{ __('No passkeys yet') }}
+                </div>
                 <div class="text-body2 text-muted">
-                    Add a passkey to sign in without a password
+                    {{ __('Add a passkey to sign in without a password') }}
                 </div>
             </q-card-section>
         </q-card>

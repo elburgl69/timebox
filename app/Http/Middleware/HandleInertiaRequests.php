@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\Locale;
 use App\Models\ApplicationSetting;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -44,6 +45,8 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
                 'canManageApplication' => $request->user()?->can('manage-application') ?? false,
             ],
+            'locale' => app()->getLocale(),
+            'locales' => Locale::options(),
             'canRegister' => Features::enabled(Features::registration())
                 && ApplicationSetting::current()->registration_open,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
