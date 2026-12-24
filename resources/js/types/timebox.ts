@@ -84,8 +84,8 @@ export type FocusItemDetails = {
 
 /** An open focus item in the calendar page's drawer panel. */
 export type FocusItemSummary = FocusItemDetails & {
-    /** How many time boxes are planned for it. */
-    plannedCount: number;
+    /** Only the user who created a focus item may delete it. */
+    canDelete: boolean;
 };
 
 /** A user a focus item can be assigned to. */

@@ -111,7 +111,6 @@
     "New password": "Nieuw wachtwoord",
     "New time box length": "Lengte nieuw tijdblok",
     "Next days": "Volgende dagen",
-    "No open focus items.": "Geen openstaande focusitems.",
     "No passkeys yet": "Nog geen passkeys",
     "Once your account is deleted, all of its resources and data will also be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.": "Als je account is verwijderd, worden ook alle bijbehorende gegevens definitief verwijderd. Vul je wachtwoord in om te bevestigen dat je je account definitief wilt verwijderen.",
     "Online payment is not available yet; your subscription is awaiting payment.": "Online betalen is nog niet mogelijk; je abonnement wacht op betaling.",
@@ -137,8 +136,6 @@
     "Personal membership": "Persoonlijk lidmaatschap",
     "Phone": "Telefoon",
     "Plan your work in timeboxes, keep track of your focus items, and share them with your group or organisation.": "Plan je werk in tijdblokken, houd je focusitems bij en deel ze met je groep of organisatie.",
-    "Planned :count times": ":count keer gepland",
-    "Planned once": "1 keer gepland",
     "Platform": "Platform",
     "Please click the button below to verify your email address.": "Klik op de knop hieronder om je e-mailadres te bevestigen.",
     "Please confirm access to your account by entering one of your emergency recovery codes.": "Bevestig de toegang tot je account met een van je herstelcodes.",
@@ -305,5 +302,12 @@
     "This appointment no longer exists in Outlook.": "Deze afspraak bestaat niet meer in Outlook.",
     "A recurring appointment cannot be moved past another occurrence of the same series.": "Een terugkerende afspraak kan niet voorbij een andere afspraak uit dezelfde reeks worden verplaatst.",
     "Your Outlook calendar has to be connected again.": "Je Outlook-agenda moet opnieuw worden gekoppeld.",
-    "This time is already taken. Drop the focus item on free time.": "Deze tijd is al bezet. Sleep het focusitem naar vrije tijd."
+    "This time is already taken. Drop the focus item on free time.": "Deze tijd is al bezet. Sleep het focusitem naar vrije tijd.",
+    "No focus items yet.": "Nog geen focusitems.",
+    "Finished": "Afgerond",
+    "Delete focus item": "Focusitem verwijderen",
+    "Delete \":title\"? Its sub items and the time boxes planned for it are deleted too.": "\":title\" verwijderen? De subitems en de tijdblokken die ervoor gepland zijn, worden ook verwijderd.",
+    "The focus item could not be changed.": "Het focusitem kon niet worden gewijzigd.",
+    "The focus item could not be deleted.": "Het focusitem kon niet worden verwijderd.",
+    "Focus item deleted.": "Focusitem verwijderd."
 }

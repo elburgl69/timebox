@@ -175,16 +175,14 @@ test('the calendar shows only the user\'s own time boxes inside the window', fun
         );
 });
 
-test('the focus item panel lists the user\'s open focus items in their display order, with how often each is planned', function () {
+test('the focus item panel lists the user\'s focus items in their display order, closed ones included, with whether the user may delete each', function () {
     $user = User::factory()->create();
-    $calendar = TimeboxCalendar::factory()->for($user)->create();
 
     $later = FocusItem::factory()->create(['creating_user_id' => $user->id, 'title' => 'Later', 'description' => 'Some day', 'due_at' => '2027-02-01 12:00:00', 'display_order' => 2]);
     $soon = FocusItem::factory()->for($later, 'parent')->create(['creating_user_id' => $user->id, 'title' => 'Soon', 'description' => null, 'is_group' => true, 'due_at' => '2027-01-08 12:30:00', 'status' => FocusStatus::OnHold, 'display_order' => 1]);
-    $undated = FocusItem::factory()->create(['creating_user_id' => $user->id, 'title' => 'Any time', 'description' => null, 'display_order' => 3]);
-    FocusItem::factory()->create(['creating_user_id' => $user->id, 'status' => FocusStatus::Closed]);
+    $finished = FocusItem::factory()->create(['creating_user_id' => $user->id, 'title' => 'Finished', 'description' => null, 'status' => FocusStatus::Closed, 'display_order' => 3]);
+    $assigned = FocusItem::factory()->create(['user_id' => $user->id, 'title' => 'Assigned to me', 'description' => null, 'display_order' => 4]);
     FocusItem::factory()->create();
-    TimeboxItem::factory()->for($calendar)->count(2)->create(['focus_item_id' => $soon->id]);
 
     $details = fn (FocusItem $item, array $fields): array => [
         'id' => $item->id,
@@ -196,7 +194,7 @@ test('the focus item panel lists the user\'s open focus items in their display o
         'parentTitle' => null,
         'userId' => $user->id,
         'dueAt' => null,
-        'plannedCount' => 0,
+        'canDelete' => true,
         ...$fields,
     ];
 
@@ -204,9 +202,10 @@ test('the focus item panel lists the user\'s open focus items in their display o
         ->get(route('calendar'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('focusItems', [
-                $details($soon->refresh(), ['parentId' => $later->id, 'parentTitle' => 'Later', 'dueAt' => '2027-01-08 12:30', 'plannedCount' => 2]),
+                $details($soon->refresh(), ['parentId' => $later->id, 'parentTitle' => 'Later', 'dueAt' => '2027-01-08 12:30']),
                 $details($later->refresh(), ['dueAt' => '2027-02-01 12:00']),
-                $details($undated->refresh(), []),
+                $details($finished->refresh(), []),
+                $details($assigned->refresh(), ['canDelete' => false]),
             ]),
         );
 });

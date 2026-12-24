@@ -24,6 +24,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('focus-items', [FocusItemController::class, 'store'])->name('focus-items.store');
     Route::put('focus-items/order', [FocusItemController::class, 'reorder'])->name('focus-items.reorder');
     Route::patch('focus-items/{focusItem}', [FocusItemController::class, 'update'])->name('focus-items.update');
+    Route::patch('focus-items/{focusItem}/status', [FocusItemController::class, 'updateStatus'])->name('focus-items.status');
+    Route::delete('focus-items/{focusItem}', [FocusItemController::class, 'destroy'])->name('focus-items.destroy');
 
     Route::post('timebox-items', [TimeboxItemController::class, 'store'])->name('timebox-items.store');
     Route::patch('timebox-items/{timeboxItem}', [TimeboxItemController::class, 'update'])->name('timebox-items.update');

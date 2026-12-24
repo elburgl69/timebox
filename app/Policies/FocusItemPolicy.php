@@ -14,4 +14,12 @@ class FocusItemPolicy
     {
         return $focusItem->creating_user_id === $user->id || $focusItem->user_id === $user->id;
     }
+
+    /**
+     * Only the user who created a focus item may delete it; the user it is assigned to may not.
+     */
+    public function delete(User $user, FocusItem $focusItem): bool
+    {
+        return $focusItem->creating_user_id === $user->id;
+    }
 }
