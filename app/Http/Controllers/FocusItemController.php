@@ -2,17 +2,22 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\FocusStatus;
 use App\Http\Requests\ReorderFocusItemsRequest;
 use App\Http\Requests\StoreFocusItemRequest;
 use App\Http\Requests\UpdateFocusItemRequest;
+use App\Http\Requests\UpdateFocusItemStatusRequest;
 use App\Models\FocusItem;
+use App\Models\TimeboxItem;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 
 /**
- * Creates and edits focus items from the calendar page's focus item dialog, and reorders the focus item list.
+ * Creates and edits focus items from the calendar page's focus item dialog, and ticks off, deletes and
+ * reorders them in the focus item list.
  */
 class FocusItemController extends Controller
 {
@@ -63,6 +68,41 @@ class FocusItemController extends Controller
         });
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Focus item saved.')]);
+
+        return back();
+    }
+
+    /**
+     * Tick a focus item as finished (closed), or untick it, which opens it again.
+     */
+    public function updateStatus(UpdateFocusItemStatusRequest $request, FocusItem $focusItem): RedirectResponse
+    {
+        $focusItem->update(['status' => $request->boolean('closed') ? FocusStatus::Closed : FocusStatus::Open]);
+
+        return back();
+    }
+
+    /**
+     * Delete a focus item with its sub items (the database cascades to them and their log entries),
+     * and the time boxes planned for any of them, which would otherwise stay behind without one.
+     */
+    public function destroy(FocusItem $focusItem): RedirectResponse
+    {
+        Gate::authorize('delete', $focusItem);
+
+        DB::transaction(function () use ($focusItem): void {
+            $ids = $parentIds = [$focusItem->id];
+
+            while ($parentIds !== []) {
+                $parentIds = FocusItem::whereIn('parent_id', $parentIds)->pluck('id')->all();
+                $ids = [...$ids, ...$parentIds];
+            }
+
+            TimeboxItem::whereIn('focus_item_id', $ids)->delete();
+            $focusItem->delete();
+        });
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Focus item deleted.')]);
 
         return back();
     }

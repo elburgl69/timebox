@@ -253,3 +253,88 @@ test('a focus item cannot become its own parent or a sub item of its sub items',
         return FocusItem::factory()->for($child, 'parent')->create(['creating_user_id' => $focusItem->creating_user_id]);
     }],
 ]);
+
+test('ticking a focus item closes it, and unticking opens it again', function () {
+    $user = User::factory()->create();
+    $focusItem = FocusItem::factory()->create(['creating_user_id' => $user->id, 'status' => FocusStatus::OnHold]);
+
+    $this->actingAs($user)
+        ->from(route('calendar'))
+        ->patch(route('focus-items.status', $focusItem), ['closed' => true])
+        ->assertRedirect(route('calendar'));
+
+    expect($focusItem->refresh()->status)->toBe(FocusStatus::Closed);
+
+    $this->actingAs($user)->patch(route('focus-items.status', $focusItem), ['closed' => false]);
+
+    expect($focusItem->refresh()->status)->toBe(FocusStatus::Open);
+});
+
+test('the user a focus item is assigned to may tick it too, other users may not', function () {
+    $assignee = User::factory()->create();
+    $focusItem = FocusItem::factory()->create(['user_id' => $assignee->id]);
+
+    $this->actingAs(User::factory()->create())
+        ->patch(route('focus-items.status', $focusItem), ['closed' => true])
+        ->assertForbidden();
+
+    $this->actingAs($assignee)->patch(route('focus-items.status', $focusItem), ['closed' => true]);
+
+    expect($focusItem->refresh()->status)->toBe(FocusStatus::Closed);
+});
+
+test('ticking needs to say whether the focus item is closed', function () {
+    $user = User::factory()->create();
+    $focusItem = FocusItem::factory()->create(['creating_user_id' => $user->id]);
+
+    $this->actingAs($user)
+        ->patch(route('focus-items.status', $focusItem), ['closed' => 'maybe'])
+        ->assertSessionHasErrors('closed');
+});
+
+test('deleting a focus item deletes its sub items and the time boxes planned for them', function () {
+    $user = User::factory()->create();
+    $calendar = TimeboxCalendar::factory()->for($user)->create();
+    $focusItem = FocusItem::factory()->create(['creating_user_id' => $user->id]);
+    $subItem = FocusItem::factory()->for($focusItem, 'parent')->create(['creating_user_id' => $user->id]);
+    $subSubItem = FocusItem::factory()->for($subItem, 'parent')->create(['creating_user_id' => $user->id]);
+    $other = FocusItem::factory()->create(['creating_user_id' => $user->id]);
+    TimeboxItem::factory()->for($calendar)->create(['focus_item_id' => $focusItem->id]);
+    TimeboxItem::factory()->for($calendar)->create(['focus_item_id' => $subSubItem->id]);
+    $otherTimebox = TimeboxItem::factory()->for($calendar)->create(['focus_item_id' => $other->id]);
+    $looseTimebox = TimeboxItem::factory()->for($calendar)->create(['focus_item_id' => null]);
+
+    $this->actingAs($user)
+        ->from(route('calendar'))
+        ->delete(route('focus-items.destroy', $focusItem))
+        ->assertRedirect(route('calendar'))
+        ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Focus item deleted.']);
+
+    expect(FocusItem::pluck('id')->all())->toBe([$other->id])
+        ->and(TimeboxItem::pluck('id')->sort()->values()->all())->toBe([$otherTimebox->id, $looseTimebox->id]);
+});
+
+test('only the user who created a focus item may delete it', function () {
+    $assignee = User::factory()->create();
+    $focusItem = FocusItem::factory()->create(['user_id' => $assignee->id]);
+
+    $this->actingAs($assignee)
+        ->delete(route('focus-items.destroy', $focusItem))
+        ->assertForbidden();
+
+    $this->actingAs(User::factory()->create())
+        ->delete(route('focus-items.destroy', $focusItem))
+        ->assertForbidden();
+
+    expect($focusItem->exists())->toBeTrue()
+        ->and(FocusItem::whereKey($focusItem->id)->exists())->toBeTrue();
+});
+
+test('guests cannot tick or delete focus items', function () {
+    $focusItem = FocusItem::factory()->create();
+
+    $this->patch(route('focus-items.status', $focusItem), ['closed' => true])->assertRedirect(route('login'));
+    $this->delete(route('focus-items.destroy', $focusItem))->assertRedirect(route('login'));
+
+    expect($focusItem->refresh()->status)->toBe(FocusStatus::Open);
+});

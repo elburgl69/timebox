@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Draggable } from '@fullcalendar/vue3/interaction';
 import { Head, router, usePoll } from '@inertiajs/vue3';
+import { Notify, useQuasar } from 'quasar';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import AppointmentDialog from '@/components/AppointmentDialog.vue';
 import FocusItemDialog from '@/components/FocusItemDialog.vue';
@@ -8,7 +9,11 @@ import TimeboxCalendar from '@/components/TimeboxCalendar.vue';
 import { visitCalendarDate } from '@/lib/calendar';
 import { __, dateLocale, translatable } from '@/lib/i18n';
 import { calendar as calendarPage } from '@/routes';
-import { reorder } from '@/routes/focus-items';
+import {
+    destroy as destroyFocusItem,
+    reorder,
+    status as updateFocusItemStatus,
+} from '@/routes/focus-items';
 import type {
     Appointment,
     AppointmentsStatus,
@@ -176,7 +181,9 @@ watch(
         draggable?.destroy();
         draggable = element
             ? new Draggable(element, {
-                  itemSelector: '.focus-draggable',
+                  // Finished (closed) focus items can't be planned or dragged any more.
+                  itemSelector:
+                      '.focus-draggable:not(.focus-draggable--closed)',
                   eventData: (item: HTMLElement) => ({
                       title: item.dataset.focusTitle ?? '',
                       duration: { minutes: props.calendar.newItemMinutes },
@@ -238,10 +245,54 @@ function pickDate(date: string | null): void {
     }
 }
 
-function plannedLabel(count: number): string {
-    return count === 1
-        ? __('Planned once')
-        : __('Planned :count times', { count });
+const $q = useQuasar();
+
+function isClosed(focusItem: FocusItemSummary): boolean {
+    return focusItem.status === 'closed';
+}
+
+/** The checkbox ticks a focus item as finished (closed), or unticks it, which opens it again. */
+function setClosed(focusItem: FocusItemSummary, closed: boolean): void {
+    router.visit(updateFocusItemStatus(focusItem.id), {
+        data: { closed },
+        only: ['focusItems'],
+        preserveScroll: true,
+        preserveState: true,
+        onError: () =>
+            Notify.create({
+                type: 'negative',
+                message: __('The focus item could not be changed.'),
+            }),
+    });
+}
+
+/** The trash can deletes a focus item, after the user confirms. */
+function confirmDelete(focusItem: FocusItemSummary): void {
+    $q.dialog({
+        title: __('Delete focus item'),
+        message: __(
+            'Delete ":title"? Its sub items and the time boxes planned for it are deleted too.',
+            { title: focusItem.title },
+        ),
+        cancel: { flat: true, noCaps: true, label: __('Cancel') },
+        ok: {
+            unelevated: true,
+            noCaps: true,
+            color: 'negative',
+            label: __('Delete'),
+        },
+    }).onOk(() => {
+        router.visit(destroyFocusItem(focusItem.id), {
+            only: ['focusItems', 'timeboxItems'],
+            preserveScroll: true,
+            preserveState: true,
+            onError: () =>
+                Notify.create({
+                    type: 'negative',
+                    message: __('The focus item could not be deleted.'),
+                }),
+        });
+    });
 }
 
 /** The day of a due date ("YYYY-MM-DD HH:mm"). */
@@ -299,6 +350,7 @@ function formatDueDate(dueAt: string): string {
                             :key="focusItem.id"
                             class="focus-draggable"
                             :class="{
+                                'focus-draggable--closed': isClosed(focusItem),
                                 'focus-draggable--drop-before':
                                     dropIndex === index,
                                 'focus-draggable--drop-after':
@@ -317,9 +369,14 @@ function formatDueDate(dueAt: string): string {
                                 <q-icon name="drag_indicator" size="xs" />
                             </q-item-section>
                             <q-item-section>
-                                <q-item-label lines="2">{{
-                                    focusItem.title
-                                }}</q-item-label>
+                                <q-item-label
+                                    lines="2"
+                                    :class="{
+                                        'text-strike text-muted':
+                                            isClosed(focusItem),
+                                    }"
+                                    >{{ focusItem.title }}</q-item-label
+                                >
                                 <q-item-label v-if="focusItem.dueAt" caption>
                                     {{
                                         __('Due :date', {
@@ -330,23 +387,41 @@ function formatDueDate(dueAt: string): string {
                                     }}
                                 </q-item-label>
                             </q-item-section>
-                            <q-item-section
-                                v-if="focusItem.plannedCount > 0"
-                                side
-                            >
-                                <q-badge
-                                    color="primary"
-                                    :label="focusItem.plannedCount"
-                                    :aria-label="
-                                        plannedLabel(focusItem.plannedCount)
-                                    "
-                                >
-                                    <q-tooltip>
-                                        {{
-                                            plannedLabel(focusItem.plannedCount)
-                                        }}
-                                    </q-tooltip>
-                                </q-badge>
+                            <!-- .stop: a quick second click on these shouldn't open the focus item dialog. -->
+                            <q-item-section side @dblclick.stop>
+                                <div class="row no-wrap items-center">
+                                    <q-checkbox
+                                        dense
+                                        size="sm"
+                                        :model-value="isClosed(focusItem)"
+                                        :aria-label="__('Finished')"
+                                        data-test="focus-item-finished"
+                                        @update:model-value="
+                                            (closed: boolean) =>
+                                                setClosed(focusItem, closed)
+                                        "
+                                    >
+                                        <q-tooltip>{{
+                                            __('Finished')
+                                        }}</q-tooltip>
+                                    </q-checkbox>
+                                    <q-btn
+                                        v-if="focusItem.canDelete"
+                                        flat
+                                        round
+                                        dense
+                                        size="sm"
+                                        icon="delete_outline"
+                                        class="text-muted q-ml-xs"
+                                        :aria-label="__('Delete focus item')"
+                                        data-test="focus-item-delete"
+                                        @click="confirmDelete(focusItem)"
+                                    >
+                                        <q-tooltip>{{
+                                            __('Delete focus item')
+                                        }}</q-tooltip>
+                                    </q-btn>
+                                </div>
                             </q-item-section>
                         </q-item>
                     </q-list>
@@ -356,7 +431,7 @@ function formatDueDate(dueAt: string): string {
                     v-if="!focusItems.length"
                     class="text-caption text-muted q-px-md"
                 >
-                    {{ __('No open focus items.') }}
+                    {{ __('No focus items yet.') }}
                 </div>
             </div>
         </Teleport>

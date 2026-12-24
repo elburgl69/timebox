@@ -71,16 +71,15 @@ class CalendarController extends Controller
                     'focusItem' => $item->focusItem ? self::focusItemDetails($item->focusItem) : null,
                 ])
                 ->all(),
+            // Closed focus items stay in the list, ticked, so they can be unticked or deleted.
             'focusItems' => fn (): array => $user->focusItems()
-                ->where('status', '!=', FocusStatus::Closed)
                 ->with('parent')
-                ->withCount('timeboxItems')
                 ->orderBy('display_order')
                 ->orderBy('id')
                 ->get()
                 ->map(fn (FocusItem $focusItem): array => [
                     ...self::focusItemDetails($focusItem),
-                    'plannedCount' => (int) $focusItem->getAttribute('timebox_items_count'),
+                    'canDelete' => $user->can('delete', $focusItem),
                 ])
                 ->all(),
             'assignees' => fn (): array => $user->assignableUsers()
