@@ -228,6 +228,11 @@ function openFocusItem(focusItem: FocusItemSummary): void {
     openDialog({ focusItem });
 }
 
+/** The list's add button: a new focus item without a time box, which goes to the end of the list. */
+function createFocusItem(): void {
+    openDialog({});
+}
+
 /** The days the main calendar shows, as YYYY/MM/DD (QDate's event format). */
 const visibleDays = computed(
     () => new Set(props.calendar.days.map((day) => day.replaceAll('-', '/'))),
@@ -330,7 +335,24 @@ function formatDueDate(dueAt: string): string {
 
                 <q-separator class="q-my-sm" />
 
-                <q-item-label header>{{ __('Focus items') }}</q-item-label>
+                <div class="row items-center no-wrap q-pr-sm">
+                    <q-item-label header class="col">{{
+                        __('Focus items')
+                    }}</q-item-label>
+                    <q-btn
+                        flat
+                        round
+                        dense
+                        size="sm"
+                        color="primary"
+                        icon="add"
+                        :aria-label="__('New focus item')"
+                        data-test="focus-item-new"
+                        @click="createFocusItem"
+                    >
+                        <q-tooltip>{{ __('New focus item') }}</q-tooltip>
+                    </q-btn>
+                </div>
 
                 <div
                     v-if="focusItems.length"
