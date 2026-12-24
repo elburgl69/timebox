@@ -20,7 +20,7 @@ import '@fullcalendar/vue3/themes/forma/palettes/blue.css';
 import { router } from '@inertiajs/vue3';
 import { Notify, useQuasar } from 'quasar';
 import { computed, ref } from 'vue';
-import { reloadAppointments, visitCalendarDate } from '@/lib/calendar';
+import { freeEnd, reloadAppointments, visitCalendarDate } from '@/lib/calendar';
 import { __, locale } from '@/lib/i18n';
 import { toUrl, visitLink } from '@/lib/utils';
 import { update as updateAppointment } from '@/routes/appointments';
@@ -206,13 +206,39 @@ function moveAppointment(info: EventDropInfo | EventResizeDoneInfo): void {
     });
 }
 
-/** A focus item was dropped from the drawer panel: plan a time box for it. */
+/** The time already taken: planned time boxes and Outlook appointments (all-day ones aside). */
+const busyPeriods = computed(() => [
+    ...props.timeboxItems,
+    ...appointmentItems.value.filter((appointment) => !appointment.allDay),
+]);
+
+/**
+ * A focus item was dropped from the drawer panel: plan a time box for it. It gets the new
+ * time box length from the settings, or less when that would overlap a time box or an
+ * appointment: then it lasts until that starts. Dropped on taken time, nothing is planned.
+ */
 function planDroppedFocusItem(info: EventReceiveInfo): void {
+    const start = toWallClock(info.event.start);
+    const end = freeEnd(start, toWallClock(info.event.end), busyPeriods.value);
+
+    if (!end) {
+        info.event.remove();
+        Notify.create({
+            type: 'warning',
+            message: __(
+                'This time is already taken. Drop the focus item on free time.',
+            ),
+        });
+
+        return;
+    }
+
+    info.event.setEnd(`${end}Z`);
     router.visit(store(), {
         data: {
             focus_item_id: info.event.extendedProps.focusItemId,
-            starts_at: toWallClock(info.event.start),
-            ends_at: toWallClock(info.event.end),
+            starts_at: start,
+            ends_at: end,
         },
         only: reloadedProps,
         preserveScroll: true,

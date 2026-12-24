@@ -304,5 +304,6 @@
     "Outlook could not be reached. Try again later.": "Outlook is niet bereikbaar. Probeer het later opnieuw.",
     "This appointment no longer exists in Outlook.": "Deze afspraak bestaat niet meer in Outlook.",
     "A recurring appointment cannot be moved past another occurrence of the same series.": "Een terugkerende afspraak kan niet voorbij een andere afspraak uit dezelfde reeks worden verplaatst.",
-    "Your Outlook calendar has to be connected again.": "Je Outlook-agenda moet opnieuw worden gekoppeld."
+    "Your Outlook calendar has to be connected again.": "Je Outlook-agenda moet opnieuw worden gekoppeld.",
+    "This time is already taken. Drop the focus item on free time.": "Deze tijd is al bezet. Sleep het focusitem naar vrije tijd."
 }
