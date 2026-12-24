@@ -20,6 +20,31 @@ export function reloadAppointments(): void {
 }
 
 /**
+ * Where a time box that starts at `start` can end: at `requestedEnd`, or earlier, where the
+ * first busy period after `start` begins. Null when `start` itself falls in a busy period.
+ * All times are wall-clock values ("YYYY-MM-DDTHH:MM:SS"), which compare as strings.
+ */
+export function freeEnd(
+    start: string,
+    requestedEnd: string,
+    busy: { start: string; end: string }[],
+): string | null {
+    let end = requestedEnd;
+
+    for (const period of busy) {
+        if (period.start <= start && start < period.end) {
+            return null;
+        }
+
+        if (start < period.start && period.start < end) {
+            end = period.start;
+        }
+    }
+
+    return end;
+}
+
+/**
  * A time box's day and times, e.g. "Wednesday 6 January, 09:00 – 10:30". Times are
  * wall-clock values ("YYYY-MM-DDTHH:MM:SS") stored as UTC, so they are formatted in UTC.
  */
