@@ -14,6 +14,14 @@ export function visitCalendarDate(date?: string): void {
     });
 }
 
+/** The day (YYYY-MM-DD) `days` days after `date`, or before it for a negative number. */
+export function addDays(date: string, days: number): string {
+    const moved = new Date(`${date}T00:00:00Z`);
+    moved.setUTCDate(moved.getUTCDate() + days);
+
+    return moved.toISOString().slice(0, 10);
+}
+
 /** Fetch the Outlook appointments again, e.g. after a change or when asked to refresh. */
 export function reloadAppointments(): void {
     router.reload({ only: ['appointments'] });

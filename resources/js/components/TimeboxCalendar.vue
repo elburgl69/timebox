@@ -19,8 +19,14 @@ import '@fullcalendar/vue3/themes/forma/theme.css';
 import '@fullcalendar/vue3/themes/forma/palettes/blue.css';
 import { router } from '@inertiajs/vue3';
 import { Notify, useQuasar } from 'quasar';
-import { computed, ref } from 'vue';
-import { freeEnd, reloadAppointments, visitCalendarDate } from '@/lib/calendar';
+import { computed, ref, watch } from 'vue';
+import { useDayScroll } from '@/composables/useDayScroll';
+import {
+    addDays,
+    freeEnd,
+    reloadAppointments,
+    visitCalendarDate,
+} from '@/lib/calendar';
 import { __, locale } from '@/lib/i18n';
 import { toUrl, visitLink } from '@/lib/utils';
 import { update as updateAppointment } from '@/routes/appointments';
@@ -256,8 +262,43 @@ function planDroppedFocusItem(info: EventReceiveInfo): void {
 }
 
 function showPage(date?: string): void {
+    dayScroll.cancel();
+    pendingStart = null;
     visitCalendarDate(date);
 }
+
+/**
+ * Scrolling sideways or swiping moves the calendar by days: it follows each step at once,
+ * and the time boxes and Outlook appointments of the days it ends on load when the scrolling
+ * stops. `pendingStart` is that day until it has loaded; not reactive, because the calendar
+ * moves itself and only has to open there when it is re-created for the new days.
+ */
+let pendingStart: string | null = null;
+const bodyRef = ref<HTMLElement | null>(null);
+
+const dayScroll = useDayScroll({
+    dayWidth: () =>
+        (bodyRef.value?.clientWidth ?? 700) / props.calendar.dayCount,
+    step: (days) => {
+        pendingStart = addDays(pendingStart ?? props.calendar.start, days);
+        calendarRef.value?.getApi().gotoDate(pendingStart);
+    },
+    settle: () => {
+        if (pendingStart && pendingStart !== props.calendar.start) {
+            visitCalendarDate(pendingStart);
+        }
+    },
+});
+
+/** The new days have loaded (or another date was picked): stop overriding the start day. */
+watch(
+    () => props.calendar.start,
+    () => {
+        if (!dayScroll.isPending()) {
+            pendingStart = null;
+        }
+    },
+);
 
 const options = computed<CalendarOptions>(() => ({
     plugins: [formaThemePlugin, timeGridPlugin, interactionPlugin],
@@ -268,7 +309,7 @@ const options = computed<CalendarOptions>(() => ({
             dayCount: props.calendar.dayCount,
         },
     },
-    initialDate: props.calendar.start,
+    initialDate: pendingStart ?? props.calendar.start,
     timeZone: 'UTC',
     locales: [dutchLocale],
     locale: locale.value,
@@ -439,9 +480,13 @@ const options = computed<CalendarOptions>(() => ({
         </div>
 
         <div
+            ref="bodyRef"
             class="col timebox-calendar__body"
             data-test="calendar-body"
             @dblclick="openDoubleClickedItem"
+            @wheel="dayScroll.onWheel"
+            @touchstart.passive="dayScroll.onTouchStart"
+            @touchend.passive="dayScroll.onTouchEnd"
         >
             <!-- Re-created when paging, so it opens at the new start date. -->
             <FullCalendar
