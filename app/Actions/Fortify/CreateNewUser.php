@@ -57,12 +57,12 @@ class CreateNewUser implements CreatesNewUsers
     }
 
     /**
-     * Create the group the user registered for, with the user as its owner and first member.
+     * Create the group the user registered for, with the user as its owner and first administrator.
      */
     private function createGroup(User $user, string $name): void
     {
         $group = $user->ownedGroups()->create(['name' => $name]);
-        $group->members()->attach($user);
+        $group->members()->attach($user, ['is_admin' => true]);
     }
 
     /**

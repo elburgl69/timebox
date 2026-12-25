@@ -41,7 +41,9 @@ function isAnswering(invitation: ReceivedInvitation): boolean {
     <div class="invitations-page">
         <Heading
             :title="__('Invitations')"
-            :description="__('Organisations that invited you to join them')"
+            :description="
+                __('Organisations and groups that invited you to join them')
+            "
         />
 
         <div
@@ -63,11 +65,20 @@ function isAnswering(invitation: ReceivedInvitation): boolean {
                 data-test="received-invitation"
             >
                 <q-item-section avatar>
-                    <q-icon name="corporate_fare" color="primary" />
+                    <q-icon
+                        :name="
+                            invitation.kind === 'group'
+                                ? 'groups'
+                                : 'corporate_fare'
+                        "
+                        color="primary"
+                    />
                 </q-item-section>
                 <q-item-section>
                     <q-item-label class="text-weight-medium">{{
-                        invitation.organisation
+                        invitation.kind === 'group'
+                            ? __('Group :name', { name: invitation.name })
+                            : invitation.name
                     }}</q-item-label>
                     <q-item-label caption>
                         {{

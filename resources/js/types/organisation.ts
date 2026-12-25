@@ -21,7 +21,7 @@ export type OrganisationMember = {
     joinedAt: string | null;
 };
 
-/** An invitation as user admin lists it: not answered yet, possibly expired. */
+/** An invitation as user admin or a group's page lists it: not answered yet, possibly expired. */
 export type OrganisationInvitation = {
     id: number;
     email: string;
@@ -32,11 +32,13 @@ export type OrganisationInvitation = {
     isExpired: boolean;
 };
 
-/** An invitation as the invited person sees it. */
+/** An invitation to an organisation or a group, as the invited person sees it. */
 export type ReceivedInvitation = {
     id: number;
     email: string;
-    organisation: string;
+    kind: 'organisation' | 'group';
+    /** The organisation's or group's name. */
+    name: string;
     invitedBy: string | null;
     isAdmin: boolean;
     /** YYYY-MM-DD. */

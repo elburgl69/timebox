@@ -29,7 +29,7 @@ class DatabaseSeeder extends Seeder
 
         UserSetting::factory()->for($user)->create();
         Subscription::factory()->for($user)->create(['type' => SubscriptionType::Personal, 'trial' => true]);
-        Group::factory()->for($user, 'owner')->create(['name' => 'Family'])->members()->attach($user);
+        Group::factory()->for($user, 'owner')->create(['name' => 'Family'])->members()->attach($user, ['is_admin' => true]);
         Organisation::factory()->create(['name' => 'Fietsgoed'])->members()->attach($user, ['is_admin' => true]);
 
         TimeboxCalendar::factory()->for($user)->create();

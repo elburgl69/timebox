@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Actions\ProvisionNewUser;
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
+use App\Models\Group;
 use App\Models\Invitation;
+use App\Models\Organisation;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,9 +22,10 @@ use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 /**
- * The invited person's side of an invitation. The email's link (with the token) leads to a page
- * where someone without an account chooses a name and password, and someone with an account
- * signs in and accepts or declines. Signed-in users also find their open invitations in the app.
+ * The invited person's side of an invitation to an organisation or a group. The email's link
+ * (with the token) leads to a page where someone without an account chooses a name and password,
+ * and someone with an account signs in and accepts or declines. Signed-in users also find their
+ * open invitations in the app.
  */
 class InvitationController extends Controller
 {
@@ -85,7 +88,7 @@ class InvitationController extends Controller
 
     /**
      * Someone without an account accepts: they get an account with the invited email address
-     * (verified by following the link), are signed in, and join the organisation.
+     * (verified by following the link), are signed in, and join the organisation or group.
      */
     public function register(Request $request, string $token): RedirectResponse
     {
@@ -110,14 +113,12 @@ class InvitationController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Welcome to :organisation.', ['organisation' => $invitation->organisation()->name])]);
-
-        return to_route('calendar');
+        return $this->welcome($invitation);
     }
 
     /**
-     * The invited person, signed in, accepts and joins the organisation. They can't while they
-     * are in another one: a user belongs to at most one organisation.
+     * The invited person, signed in, accepts and joins the organisation or group. They can't join
+     * an organisation while they are in another one: a user belongs to at most one organisation.
      */
     public function accept(Request $request, Invitation $invitation): RedirectResponse
     {
@@ -126,15 +127,13 @@ class InvitationController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        if ($user->organisation() !== null) {
+        if ($invitation->target() instanceof Organisation && $user->organisation() !== null) {
             throw ValidationException::withMessages(['invitation' => __('Leave your current organisation before joining another one.')]);
         }
 
         DB::transaction(fn () => $this->join($user, $invitation));
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Welcome to :organisation.', ['organisation' => $invitation->organisation()->name])]);
-
-        return to_route('calendar');
+        return $this->welcome($invitation);
     }
 
     /**
@@ -146,39 +145,57 @@ class InvitationController extends Controller
 
         $invitation->update(['declined_at' => now()]);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('You declined the invitation to :organisation.', ['organisation' => $invitation->organisation()->name])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('You declined the invitation to :name.', ['name' => $invitation->target()->name])]);
 
         return to_route('invitations.index');
     }
 
     /**
-     * Make the user a member with the invited role, and the organisation's default right to create groups.
+     * Make the user a member with the invited role. In an organisation they also get its default
+     * right to create groups.
      */
     private function join(User $user, Invitation $invitation): void
     {
-        $organisation = $invitation->organisation();
+        $target = $invitation->target();
 
-        $organisation->members()->attach($user->id, [
-            'is_admin' => $invitation->is_admin,
-            'can_create_groups' => $organisation->members_can_create_groups,
-        ]);
+        if ($target instanceof Organisation) {
+            $target->members()->attach($user->id, [
+                'is_admin' => $invitation->is_admin,
+                'can_create_groups' => $target->members_can_create_groups,
+            ]);
+        } else {
+            $target->members()->syncWithoutDetaching([$user->id => ['is_admin' => $invitation->is_admin]]);
+        }
 
         $invitation->update(['accepted_at' => now()]);
     }
 
     /**
+     * After joining: an organisation's members go to their calendar, a group's to the group.
+     */
+    private function welcome(Invitation $invitation): RedirectResponse
+    {
+        $target = $invitation->target();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Welcome to :name.', ['name' => $target->name])]);
+
+        return $target instanceof Group ? to_route('groups.show', $target) : to_route('calendar');
+    }
+
+    /**
      * An invitation as the invitation pages show it.
      *
-     * @return array{id: int, email: string, organisation: string, invitedBy: string|null, isAdmin: bool, expiresAt: string}
+     * @return array{id: int, email: string, kind: 'organisation'|'group', name: string, invitedBy: string|null, isAdmin: bool, expiresAt: string}
      */
     private static function details(Invitation $invitation): array
     {
-        $organisation = $invitation->organisation();
+        $target = $invitation->target();
 
         return [
             'id' => $invitation->id,
             'email' => $invitation->email,
-            'organisation' => $organisation->name,
+            'kind' => $target instanceof Group ? 'group' : 'organisation',
+            'name' => $target->name,
             'invitedBy' => $invitation->inviter?->name,
             'isAdmin' => $invitation->is_admin,
             'expiresAt' => $invitation->expires_at->toDateString(),

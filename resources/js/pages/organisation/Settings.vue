@@ -54,7 +54,7 @@ function submit(): void {
                 :title="__('Groups')"
                 :description="
                     __(
-                        'Groups are coming soon: these settings apply once members can create them',
+                        'What members may do with groups; administrators may always create them',
                     )
                 "
             />
