@@ -18,6 +18,11 @@ export function initializeFlashToast(): void {
             return;
         }
 
-        Notify.create({ type: notifyTypes[data.type], message: data.message });
+        Notify.create({
+            type: notifyTypes[data.type],
+            message: data.message,
+            // Long enough to read: Quasar's 5 seconds, or more for a longer message.
+            timeout: Math.max(5000, data.message.length * 60),
+        });
     });
 }

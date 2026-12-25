@@ -126,9 +126,30 @@ test('declining at Microsoft connects nothing', function () {
     $this->actingAs($user)
         ->get(route('calendar-connections.callback', ['error' => 'access_denied']))
         ->assertRedirect(route('calendar-connections.edit'))
-        ->assertInertiaFlash('toast.type', 'warning');
+        ->assertInertiaFlash('toast.type', 'warning')
+        ->assertInertiaFlash('toast.message', 'Connecting your Outlook calendar was cancelled.');
 
     expect($user->calendarConnection()->exists())->toBeFalse();
+});
+
+test('a user whose organisation has to allow Timebox first is told to ask its administrator', function (array $response) {
+    $this->actingAs(User::factory()->create())
+        ->get(route('calendar-connections.callback', $response))
+        ->assertRedirect(route('calendar-connections.edit'))
+        ->assertInertiaFlash('toast.type', 'warning')
+        ->assertInertiaFlash('toast.message', 'Your organisation has to allow Timebox before you can connect your Outlook calendar. Ask your IT administrator to allow it, then connect again.');
+})->with([
+    'admin approval needed' => [['error' => 'access_denied', 'error_description' => 'AADSTS90094: The grant requires admin permission.']],
+    'admin approval can be requested' => [['error' => 'access_denied', 'error_description' => 'AADSTS90095: Admin consent is required for the permissions requested by this application.']],
+    'consent required' => [['error' => 'consent_required', 'error_description' => 'AADSTS65001: The user or administrator has not consented to use the application.']],
+]);
+
+test('a user who declined, or asked the administrator for approval, is told to connect again later', function () {
+    $this->actingAs(User::factory()->create())
+        ->get(route('calendar-connections.callback', ['error' => 'access_denied', 'error_description' => 'AADSTS65004: User declined to consent to access the app.']))
+        ->assertRedirect(route('calendar-connections.edit'))
+        ->assertInertiaFlash('toast.type', 'warning')
+        ->assertInertiaFlash('toast.message', 'Your Outlook calendar was not connected. If you asked your administrator for approval, connect again once it has been given.');
 });
 
 test('an administrator who allowed Timebox for their organisation is told so', function () {
