@@ -74,7 +74,7 @@ class CalendarConnectionController extends Controller
         }
 
         if ($request->filled('error')) {
-            return $this->backWithToast('warning', __('Connecting your Outlook calendar was cancelled.'));
+            return $this->backWithToast('warning', $this->refusalMessage($request));
         }
 
         try {
@@ -134,6 +134,27 @@ class CalendarConnectionController extends Controller
             : ['type' => 'warning', 'message' => __('Timebox was not allowed in your organisation.')]);
 
         return to_route($request->user() === null ? 'home' : 'calendar-connections.edit');
+    }
+
+    /**
+     * Why Microsoft sent the user back without a connection, from the AADSTS code in its error
+     * description: the organisation has to allow Timebox first (90094, 90095 with an approval
+     * request form, 65001), the user declined or asked the administrator for approval (65004),
+     * or the user cancelled.
+     */
+    private function refusalMessage(Request $request): string
+    {
+        $description = (string) $request->query('error_description');
+
+        if ($request->query('error') === 'consent_required' || preg_match('/AADSTS(90094|90095|65001)\b/', $description) === 1) {
+            return __('Your organisation has to allow Timebox before you can connect your Outlook calendar. Ask your IT administrator to allow it, then connect again.');
+        }
+
+        if (str_contains($description, 'AADSTS65004')) {
+            return __('Your Outlook calendar was not connected. If you asked your administrator for approval, connect again once it has been given.');
+        }
+
+        return __('Connecting your Outlook calendar was cancelled.');
     }
 
     private function backWithToast(string $type, string $message): RedirectResponse

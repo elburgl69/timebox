@@ -324,5 +324,7 @@
     "Use available time": "Beschikbare tijd gebruiken",
     "A focus item dragged into the calendar fills the free time until the next time box or appointment, or the end of the work day": "Een focusitem dat je naar de agenda sleept, vult de vrije tijd tot het volgende tijdblok of de volgende afspraak, of tot het einde van de werkdag",
     "Timebox is now allowed in your organisation: its users can connect their Outlook calendar.": "Timebox is nu toegestaan in je organisatie: de gebruikers kunnen hun Outlook-agenda koppelen.",
-    "Timebox was not allowed in your organisation.": "Timebox is niet toegestaan in je organisatie."
+    "Timebox was not allowed in your organisation.": "Timebox is niet toegestaan in je organisatie.",
+    "Your organisation has to allow Timebox before you can connect your Outlook calendar. Ask your IT administrator to allow it, then connect again.": "Je organisatie moet Timebox eerst toestaan voordat je je Outlook-agenda kunt koppelen. Vraag je IT-beheerder om Timebox toe te staan en koppel daarna opnieuw.",
+    "Your Outlook calendar was not connected. If you asked your administrator for approval, connect again once it has been given.": "Je Outlook-agenda is niet gekoppeld. Heb je je beheerder om toestemming gevraagd? Koppel dan opnieuw zodra die is gegeven."
 }

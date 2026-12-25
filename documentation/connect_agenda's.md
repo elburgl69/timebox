@@ -152,12 +152,13 @@ Check it works by dragging an appointment you created yourself to another time, 
 | Settings page says connecting is not set up | `MICROSOFT_CLIENT_ID` or `MICROSOFT_CLIENT_SECRET` is empty, or the container still has the old `.env`: see 1.5. |
 | Microsoft: *AADSTS50011: The redirect URI … does not match* | The redirect URI in the app registration differs from `MICROSOFT_REDIRECT_URI` (check `http`/`https`, port and trailing slash). |
 | Microsoft: *unauthorized_client: The client does not exist or is not enabled for consumers* | A personal account, but the app doesn't accept personal accounts, or `MICROSOFT_TENANT` is `organizations` or a tenant ID. Set the supported account types as in part 0 (**Authentication → Supported account types**). If this was changed after registering, also check that the manifest has `"requestedAccessTokenVersion": 2`. |
-| Microsoft: *Need admin approval*, or *AADSTS65001* / *AADSTS90094* | The organisation doesn't let users consent to Timebox: its administrator follows part 2. |
+| Microsoft: *Need admin approval*, or *AADSTS65001* / *AADSTS90094* / *AADSTS90095*; Timebox: *Your organisation has to allow Timebox before you can connect your Outlook calendar.* | The organisation doesn't let users consent to Timebox: its administrator follows part 2. |
 | Microsoft: *AADSTS50020: User account … from identity provider … does not exist in tenant* | A single-tenant app, and the account belongs to another organisation (or is a personal account). Only accounts of the app's own organisation can connect. |
 | Microsoft: *AADSTS50105: … is not assigned to a role for the application* | The organisation set *Assignment required* (2.1) and this user isn't assigned: ask the administrator. |
 | Microsoft: *AADSTS53003: Access has been blocked by Conditional Access policies* | An organisation policy blocks the sign-in (e.g. from an unmanaged device or outside the office): ask the administrator. |
 | Microsoft: *AADSTS7000215: Invalid client secret* | The secret's *Secret ID* was used instead of its *Value*, or the secret expired: create a new one (1.4). |
-| Timebox: *Connecting your Outlook calendar was cancelled.* | The user clicked Cancel, or Microsoft refused before asking (see the admin approval rows above). |
+| Timebox: *Your Outlook calendar was not connected. If you asked your administrator for approval, …* | The user declined at Microsoft, or sent the administrator a request for approval: connect again once it has been given. |
+| Timebox: *Connecting your Outlook calendar was cancelled.* | The user cancelled at Microsoft. |
 | *Timebox needs access to your calendar* after connecting | The calendar permission was not granted. Connect again and accept all permissions. |
 | Calendar says *Connect Outlook again* | The refresh token was withdrawn or expired, e.g. password changed, access removed, a Conditional Access policy requires a new sign-in, or not used for 90 days. Click it and sign in again. |
 | Timebox shows an error instead of the appointments for a work account | The mailbox isn't in Exchange Online (see Limitations), or the account has no Exchange licence. |
