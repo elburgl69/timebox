@@ -115,7 +115,7 @@ test('an account that did not grant calendar access is not connected', function 
     $this->actingAs($user)
         ->get(route('calendar-connections.callback'))
         ->assertRedirect(route('calendar-connections.edit'))
-        ->assertInertiaFlash('toast.type', 'negative');
+        ->assertInertiaFlash('toast.type', 'error');
 
     expect($user->calendarConnection()->exists())->toBeFalse();
 });
