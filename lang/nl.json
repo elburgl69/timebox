@@ -322,5 +322,7 @@
     "Sub item of :title": "Subitem van :title",
     "Save and add another": "Opslaan en nog een",
     "Use available time": "Beschikbare tijd gebruiken",
-    "A focus item dragged into the calendar fills the free time until the next time box or appointment, or the end of the work day": "Een focusitem dat je naar de agenda sleept, vult de vrije tijd tot het volgende tijdblok of de volgende afspraak, of tot het einde van de werkdag"
+    "A focus item dragged into the calendar fills the free time until the next time box or appointment, or the end of the work day": "Een focusitem dat je naar de agenda sleept, vult de vrije tijd tot het volgende tijdblok of de volgende afspraak, of tot het einde van de werkdag",
+    "Timebox is now allowed in your organisation: its users can connect their Outlook calendar.": "Timebox is nu toegestaan in je organisatie: de gebruikers kunnen hun Outlook-agenda koppelen.",
+    "Timebox was not allowed in your organisation.": "Timebox is niet toegestaan in je organisatie."
 }

@@ -109,7 +109,7 @@ This needs the *Cloud Application Administrator*, *Application Administrator* or
 1. **While connecting:** the administrator connects their own calendar in Timebox (part 3). On Microsoft's consent screen they tick **Consent on behalf of your organization** and click **Accept**. This is the simplest way.
 2. **With the admin consent link:** open
    `https://login.microsoftonline.com/<tenant ID or domain, e.g. contoso.com>/adminconsent?client_id=<Timebox's Application (client) ID>`
-   and sign in as the administrator. Microsoft shows the permissions for the whole organisation; click **Accept**. Afterwards Microsoft sends the browser to Timebox, which shows its login page or a message that the calendar couldn't be connected. Ignore that: nobody was connecting a calendar, and the consent has been granted.
+   and sign in as the administrator. Microsoft shows the permissions for the whole organisation; click **Accept**. Afterwards Microsoft sends the browser back to Timebox, which says *Timebox is now allowed in your organisation*. This works without a Timebox account too.
 3. **In the Entra admin center:** once anyone in the organisation has tried to connect (or after the link above), Timebox is listed under **Entra ID → Enterprise apps**. Open it, go to **Security → Permissions** and click **Grant admin consent for ‹organisation›**.
 
 Ask the Timebox administrator for the client ID; it is not a secret.
