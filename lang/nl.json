@@ -325,7 +325,6 @@
     "A focus item dragged into the calendar fills the free time until the next time box or appointment, or the end of the work day": "Een focusitem dat je naar de agenda sleept, vult de vrije tijd tot het volgende tijdblok of de volgende afspraak, of tot het einde van de werkdag",
     "Timebox is now allowed in your organisation: its users can connect their Outlook calendar.": "Timebox is nu toegestaan in je organisatie: de gebruikers kunnen hun Outlook-agenda koppelen.",
     "Timebox was not allowed in your organisation.": "Timebox is niet toegestaan in je organisatie.",
-    "Your organisation has to allow Timebox before you can connect your Outlook calendar. Ask your IT administrator to allow it, then connect again.": "Je organisatie moet Timebox eerst toestaan voordat je je Outlook-agenda kunt koppelen. Vraag je IT-beheerder om Timebox toe te staan en koppel daarna opnieuw.",
     "Your Outlook calendar was not connected. If you asked your administrator for approval, connect again once it has been given.": "Je Outlook-agenda is niet gekoppeld. Heb je je beheerder om toestemming gevraagd? Koppel dan opnieuw zodra die is gegeven.",
     "Leave organisation": "Organisatie verlaten",
     "Leave :organisation? You keep your account and your own focus items. To join again you need a new invitation.": ":organisation verlaten? Je houdt je account en je eigen focusitems. Om weer lid te worden heb je een nieuwe uitnodiging nodig.",
@@ -454,5 +453,12 @@
     "Your organisation only lets you invite its own members to groups.": "Je organisatie staat alleen toe dat je haar eigen leden uitnodigt voor groepen.",
     "A group administrator": "Een groepsbeheerder",
     "Join the group :group on :app": "Word lid van de groep :group in :app",
-    ":inviter invites you to join the group :group on :app, to plan focus items and time boxes together.": ":inviter nodigt je uit om lid te worden van de groep :group in :app, om samen focusitems en tijdblokken te plannen."
+    ":inviter invites you to join the group :group on :app, to plan focus items and time boxes together.": ":inviter nodigt je uit om lid te worden van de groep :group in :app, om samen focusitems en tijdblokken te plannen.",
+    "Link copied.": "Link gekopieerd.",
+    "The link could not be copied. Select it and copy it yourself.": "De link kon niet worden gekopieerd. Selecteer hem en kopieer hem zelf.",
+    "Your organisation has to allow Timebox first": "Je organisatie moet Timebox eerst toestaan",
+    "Your organisation lets only its IT administrator allow apps like Timebox. Send them the link below: they sign in with their administrator account and allow Timebox once, for everyone in your organisation. Then connect your calendar again.": "Bij je organisatie mag alleen de IT-beheerder apps zoals Timebox toestaan. Stuur de beheerder de link hieronder: die logt in met het beheerdersaccount en staat Timebox één keer toe, voor iedereen in je organisatie. Koppel daarna je agenda opnieuw.",
+    "Link for your IT administrator": "Link voor je IT-beheerder",
+    "Copy link": "Link kopiëren",
+    "Want to use a personal Outlook.com or Hotmail account instead? Connect again and choose that account.": "Wil je liever een persoonlijk Outlook.com- of Hotmail-account gebruiken? Koppel opnieuw en kies dat account."
 }

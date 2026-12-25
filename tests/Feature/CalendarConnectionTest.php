@@ -36,7 +36,7 @@ test('the calendars settings page shows whether an Outlook calendar is connected
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('settings/Calendars')
-            ->where('microsoft', ['configured' => true, 'connection' => null])
+            ->where('microsoft', ['configured' => true, 'connection' => null, 'adminConsentUrl' => null])
         );
 
     CalendarConnection::factory()->for($user)->create([
@@ -132,17 +132,52 @@ test('declining at Microsoft connects nothing', function () {
     expect($user->calendarConnection()->exists())->toBeFalse();
 });
 
-test('a user whose organisation has to allow Timebox first is told to ask its administrator', function (array $response) {
-    $this->actingAs(User::factory()->create())
+test('a user whose organisation has to allow Timebox first gets the link for its administrator', function (array $response) {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
         ->get(route('calendar-connections.callback', $response))
-        ->assertRedirect(route('calendar-connections.edit'))
-        ->assertInertiaFlash('toast.type', 'warning')
-        ->assertInertiaFlash('toast.message', 'Your organisation has to allow Timebox before you can connect your Outlook calendar. Ask your IT administrator to allow it, then connect again.');
+        ->assertRedirect(route('calendar-connections.edit'));
+
+    $this->actingAs($user)
+        ->get(route('calendar-connections.edit'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('microsoft.adminConsentUrl', 'https://login.microsoftonline.com/organizations/v2.0/adminconsent?'.http_build_query([
+                'client_id' => 'client-id',
+                'scope' => 'https://graph.microsoft.com/.default',
+                'redirect_uri' => 'http://localhost/settings/calendars/microsoft/callback',
+            ]))
+        );
 })->with([
     'admin approval needed' => [['error' => 'access_denied', 'error_description' => 'AADSTS90094: The grant requires admin permission.']],
     'admin approval can be requested' => [['error' => 'access_denied', 'error_description' => 'AADSTS90095: Admin consent is required for the permissions requested by this application.']],
     'consent required' => [['error' => 'consent_required', 'error_description' => 'AADSTS65001: The user or administrator has not consented to use the application.']],
 ]);
+
+test('the admin consent link uses the configured tenant of a single-organisation app', function () {
+    config(['services.microsoft.tenant' => 'contoso.onmicrosoft.com']);
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->get(route('calendar-connections.callback', ['error' => 'consent_required']));
+
+    $this->actingAs($user)
+        ->get(route('calendar-connections.edit'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('microsoft.adminConsentUrl', fn (string $url) => str_starts_with($url, 'https://login.microsoftonline.com/contoso.onmicrosoft.com/v2.0/adminconsent?'))
+        );
+});
+
+test('the admin consent link goes away once the calendar is connected', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user)->get(route('calendar-connections.callback', ['error' => 'consent_required']));
+
+    Socialite::fake('microsoft', microsoftAccount());
+    $this->actingAs($user)->get(route('calendar-connections.callback', ['code' => 'code-1']));
+
+    $this->actingAs($user->fresh())
+        ->get(route('calendar-connections.edit'))
+        ->assertInertia(fn (Assert $page) => $page->where('microsoft.adminConsentUrl', null));
+});
 
 test('a user who declined, or asked the administrator for approval, is told to connect again later', function () {
     $this->actingAs(User::factory()->create())

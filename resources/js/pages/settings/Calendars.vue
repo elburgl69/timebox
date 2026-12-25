@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { useQuasar } from 'quasar';
+import { copyToClipboard, Notify, useQuasar } from 'quasar';
 import { ref } from 'vue';
 import Heading from '@/components/Heading.vue';
 import { __, translatable } from '@/lib/i18n';
@@ -18,7 +18,7 @@ defineOptions({
     },
 });
 
-defineProps<{
+const props = defineProps<{
     microsoft: {
         /** Whether the Microsoft app is set up on this server. */
         configured: boolean;
@@ -27,11 +27,27 @@ defineProps<{
             accountName: string | null;
             needsReconnect: boolean;
         } | null;
+        /** Set after Microsoft said the user's organisation has to allow Timebox first. */
+        adminConsentUrl: string | null;
     };
 }>();
 
 const $q = useQuasar();
 const isDisconnecting = ref(false);
+
+async function copyAdminConsentUrl(): Promise<void> {
+    try {
+        await copyToClipboard(props.microsoft.adminConsentUrl ?? '');
+        Notify.create({ type: 'positive', message: __('Link copied.') });
+    } catch {
+        Notify.create({
+            type: 'negative',
+            message: __(
+                'The link could not be copied. Select it and copy it yourself.',
+            ),
+        });
+    }
+}
 
 function disconnect(): void {
     $q.dialog({
@@ -153,6 +169,62 @@ function disconnect(): void {
         </template>
 
         <template v-else>
+            <q-banner
+                v-if="microsoft.adminConsentUrl"
+                rounded
+                :class="[
+                    'text-body2 q-mb-md',
+                    $q.dark.isActive ? 'bg-grey-9' : 'bg-orange-1',
+                ]"
+                data-test="microsoft-admin-consent"
+            >
+                <template #avatar>
+                    <q-icon name="admin_panel_settings" color="warning" />
+                </template>
+                <div class="text-subtitle2 q-mb-xs">
+                    {{ __('Your organisation has to allow Timebox first') }}
+                </div>
+                <p>
+                    {{
+                        __(
+                            'Your organisation lets only its IT administrator allow apps like Timebox. Send them the link below: they sign in with their administrator account and allow Timebox once, for everyone in your organisation. Then connect your calendar again.',
+                        )
+                    }}
+                </p>
+                <q-input
+                    :model-value="microsoft.adminConsentUrl"
+                    type="textarea"
+                    autogrow
+                    readonly
+                    outlined
+                    dense
+                    input-class="admin-consent-url"
+                    :label="__('Link for your IT administrator')"
+                    data-test="microsoft-admin-consent-url"
+                >
+                    <template #append>
+                        <q-btn
+                            flat
+                            round
+                            dense
+                            icon="content_copy"
+                            :aria-label="__('Copy link')"
+                            data-test="microsoft-admin-consent-copy"
+                            @click="copyAdminConsentUrl"
+                        >
+                            <q-tooltip>{{ __('Copy link') }}</q-tooltip>
+                        </q-btn>
+                    </template>
+                </q-input>
+                <p class="text-caption text-muted q-mt-sm q-mb-none">
+                    {{
+                        __(
+                            'Want to use a personal Outlook.com or Hotmail account instead? Connect again and choose that account.',
+                        )
+                    }}
+                </p>
+            </q-banner>
+
             <p class="text-body2">
                 {{
                     __(
@@ -173,3 +245,10 @@ function disconnect(): void {
         </template>
     </div>
 </template>
+
+<style scoped lang="scss">
+/* A long link without spaces: break it anywhere so all of it shows. */
+:deep(.admin-consent-url) {
+    word-break: break-all;
+}
+</style>
