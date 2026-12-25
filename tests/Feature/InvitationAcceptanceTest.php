@@ -1,0 +1,192 @@
+<?php
+
+use App\Models\ApplicationSetting;
+use App\Models\Invitation;
+use App\Models\Organisation;
+use App\Models\User;
+use Inertia\Testing\AssertableInertia as Assert;
+
+/**
+ * An open invitation to a new organisation, with the token from the email.
+ */
+function invitationTo(string $email = 'new@example.com', array $attributes = []): Invitation
+{
+    return Invitation::factory()->withToken('secret-token')->create(['email' => $email, ...$attributes]);
+}
+
+test('someone without an account sees the invitation with a form to choose a password', function () {
+    $invitation = invitationTo();
+
+    $this->get(route('invitations.show', 'secret-token'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('auth/Invitation')
+            ->where('status', 'register')
+            ->where('invitation.email', 'new@example.com')
+            ->where('invitation.organisation', $invitation->invitable->name)
+        );
+});
+
+test('a new user registers through the invitation and joins the organisation', function () {
+    $invitation = invitationTo(attributes: ['is_admin' => true]);
+    $invitation->invitable->update(['members_can_create_groups' => true]);
+    ApplicationSetting::current()->update(['registration_open' => false, 'default_calendar_days' => 3]);
+
+    $this->post(route('invitations.register', 'secret-token'), [
+        'name' => 'New Person',
+        'password' => 'a-good-password',
+        'password_confirmation' => 'a-good-password',
+    ])->assertRedirect(route('calendar'));
+
+    $user = User::where('email', 'new@example.com')->sole();
+    $pivot = $user->organisations()->sole()->pivot;
+
+    $this->assertAuthenticatedAs($user);
+    expect($user->name)->toBe('New Person')
+        ->and($user->email_verified_at)->not->toBeNull()
+        ->and($user->timeboxCalendar()->exists())->toBeTrue()
+        ->and($user->settings->calendar_days)->toBe(3)
+        ->and($pivot->is_admin)->toBeTrue()
+        ->and($pivot->can_create_groups)->toBeTrue()
+        ->and($invitation->fresh()->accepted_at)->not->toBeNull();
+});
+
+test('the email of a new user comes from the invitation, not the form', function () {
+    invitationTo();
+
+    $this->post(route('invitations.register', 'secret-token'), [
+        'name' => 'New Person',
+        'email' => 'other@example.com',
+        'password' => 'a-good-password',
+        'password_confirmation' => 'a-good-password',
+    ]);
+
+    expect(User::where('email', 'other@example.com')->exists())->toBeFalse()
+        ->and(User::where('email', 'new@example.com')->exists())->toBeTrue();
+});
+
+test('registering needs a name and a confirmed password', function () {
+    invitationTo();
+
+    $this->post(route('invitations.register', 'secret-token'), ['name' => '', 'password' => 'x', 'password_confirmation' => 'y'])
+        ->assertSessionHasErrors(['name', 'password']);
+
+    expect(User::where('email', 'new@example.com')->exists())->toBeFalse();
+});
+
+test('an invitation link works only once, and not after it expired or was revoked', function (Closure $spoil) {
+    $invitation = invitationTo();
+    $spoil($invitation);
+
+    $this->get(route('invitations.show', 'secret-token'))
+        ->assertInertia(fn (Assert $page) => $page->component('auth/Invitation')->where('status', 'invalid'));
+
+    $this->post(route('invitations.register', 'secret-token'), [
+        'name' => 'New Person',
+        'password' => 'a-good-password',
+        'password_confirmation' => 'a-good-password',
+    ])->assertNotFound();
+})->with([
+    'used' => [fn (Invitation $invitation) => $invitation->update(['accepted_at' => now()])],
+    'declined' => [fn (Invitation $invitation) => $invitation->update(['declined_at' => now()])],
+    'expired' => [fn (Invitation $invitation) => $invitation->update(['expires_at' => now()->subMinute()])],
+    'revoked' => [fn (Invitation $invitation) => $invitation->delete()],
+]);
+
+test('an existing user has to log in to answer an invitation', function () {
+    User::factory()->create(['email' => 'new@example.com']);
+    invitationTo();
+
+    $this->get(route('invitations.show', 'secret-token'))->assertRedirect(route('login'));
+    $this->post(route('invitations.register', 'secret-token'), [
+        'name' => 'Someone',
+        'password' => 'a-good-password',
+        'password_confirmation' => 'a-good-password',
+    ])->assertNotFound();
+});
+
+test('an existing user who is logged in sees the invitation with accept and decline', function () {
+    $user = User::factory()->create(['email' => 'new@example.com']);
+    $invitation = invitationTo();
+
+    $this->actingAs($user)
+        ->get(route('invitations.show', 'secret-token'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('status', 'answer')
+            ->where('invitation.id', $invitation->id)
+        );
+});
+
+test('someone logged in with another account is told to log out first', function () {
+    invitationTo();
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('invitations.show', 'secret-token'))
+        ->assertInertia(fn (Assert $page) => $page->where('status', 'wrongAccount'));
+});
+
+test('an existing user accepts an invitation and joins the organisation', function () {
+    $user = User::factory()->create(['email' => 'new@example.com']);
+    $invitation = invitationTo();
+
+    $this->actingAs($user)
+        ->post(route('invitations.accept', $invitation))
+        ->assertRedirect(route('calendar'));
+
+    expect($user->organisation()?->is($invitation->invitable))->toBeTrue()
+        ->and($invitation->fresh()->accepted_at)->not->toBeNull();
+});
+
+test('an existing user declines an invitation', function () {
+    $user = User::factory()->create(['email' => 'new@example.com']);
+    $invitation = invitationTo();
+
+    $this->actingAs($user)
+        ->post(route('invitations.decline', $invitation))
+        ->assertRedirect(route('invitations.index'));
+
+    expect($user->organisation())->toBeNull()
+        ->and($invitation->fresh()->declined_at)->not->toBeNull();
+});
+
+test('a member of another organisation has to leave it before accepting', function () {
+    $user = User::factory()->create(['email' => 'new@example.com']);
+    Organisation::factory()->create()->members()->attach($user);
+    $invitation = invitationTo();
+
+    $this->actingAs($user)
+        ->post(route('invitations.accept', $invitation))
+        ->assertSessionHasErrors(['invitation' => 'Leave your current organisation before joining another one.']);
+
+    expect($invitation->fresh()->accepted_at)->toBeNull();
+});
+
+test('only the invited person can answer an invitation', function () {
+    $invitation = invitationTo();
+
+    $this->actingAs(User::factory()->create())->post(route('invitations.accept', $invitation))->assertForbidden();
+    $this->actingAs(User::factory()->create())->post(route('invitations.decline', $invitation))->assertForbidden();
+});
+
+test('users see their open invitations in the app', function () {
+    $user = User::factory()->create(['email' => 'new@example.com']);
+    $open = invitationTo();
+    Invitation::factory()->expired()->create(['email' => 'new@example.com']);
+
+    $this->actingAs($user)
+        ->get(route('invitations.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('invitations/Index')
+            ->has('invitations', 1)
+            ->where('invitations.0.id', $open->id)
+            ->where('invitations.0.organisation', $open->invitable->name)
+        );
+});
+
+test('answering an invitation is possible before setting up required two-factor authentication', function () {
+    ApplicationSetting::current()->update(['require_two_factor' => true]);
+    $user = User::factory()->create(['email' => 'new@example.com']);
+    invitationTo();
+
+    $this->actingAs($user)->get(route('invitations.show', 'secret-token'))->assertOk();
+});

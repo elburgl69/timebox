@@ -53,6 +53,16 @@ export function dateLocale(): string {
     return locale.value === 'nl' ? 'nl-NL' : 'en-GB';
 }
 
+/** A date ("YYYY-MM-DD") written out in the current language, e.g. "25 december 2026". */
+export function formatDate(date: string): string {
+    return new Date(`${date}T00:00:00Z`).toLocaleDateString(dateLocale(), {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC',
+    });
+}
+
 function setLocale(code: unknown): void {
     const next: LocaleCode = code === 'en' ? 'en' : 'nl';
 

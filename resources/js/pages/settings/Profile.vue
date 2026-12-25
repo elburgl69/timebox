@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import DeleteUser from '@/components/DeleteUser.vue';
 import Heading from '@/components/Heading.vue';
+import OrganisationMembership from '@/components/OrganisationMembership.vue';
 import { translatable } from '@/lib/i18n';
 import { edit } from '@/routes/profile';
 import { send } from '@/routes/verification';
@@ -18,6 +19,11 @@ defineOptions({
         ],
     },
 });
+
+defineProps<{
+    /** The user's organisation, if they belong to one. */
+    organisation: { name: string; isAdmin: boolean; canLeave: boolean } | null;
+}>();
 
 const page = usePage();
 const user = computed(() => page.props.auth.user);
@@ -224,6 +230,8 @@ function submit(): void {
             />
         </q-form>
     </div>
+
+    <OrganisationMembership v-if="organisation" :organisation="organisation" />
 
     <DeleteUser />
 </template>

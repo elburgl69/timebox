@@ -2,6 +2,7 @@
 
 namespace App\Actions\Fortify;
 
+use App\Actions\ProvisionNewUser;
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Enums\SubscriptionType;
@@ -36,15 +37,7 @@ class CreateNewUser implements CreatesNewUsers
         $membershipType = SubscriptionType::from($input['membership_type']);
 
         return DB::transaction(function () use ($input, $membershipType): User {
-            $user = User::create([
-                'name' => $input['name'],
-                'email' => $input['email'],
-                'password' => $input['password'],
-                'locale' => app()->getLocale(),
-            ]);
-
-            $user->timeboxCalendar()->create();
-            $user->settings()->create(ApplicationSetting::current()->newUserSettingDefaults());
+            $user = app(ProvisionNewUser::class)->create($input['name'], $input['email'], $input['password']);
 
             $user->subscriptions()->create([
                 'type' => $membershipType,
@@ -77,7 +70,7 @@ class CreateNewUser implements CreatesNewUsers
      */
     private function createOrganisation(User $user, string $name): void
     {
-        Organisation::create(['name' => $name])
+        Organisation::create(['name' => $name, 'seat_limit' => ApplicationSetting::current()->default_organisation_seat_limit])
             ->members()
             ->attach($user, ['is_admin' => true]);
     }

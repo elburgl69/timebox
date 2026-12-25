@@ -111,6 +111,61 @@ function submit(): void {
         <div>
             <Heading
                 variant="small"
+                :title="__('Organisations')"
+                :description="
+                    __(
+                        'How invitations work, and how many members new organisations may have',
+                    )
+                "
+            />
+
+            <div class="row q-col-gutter-md">
+                <div class="col-12 col-sm-6">
+                    <q-input
+                        :model-value="form.invitation_valid_days"
+                        outlined
+                        type="number"
+                        min="1"
+                        max="90"
+                        :label="__('Invitations are valid for (days)')"
+                        :error="!!form.errors.invitation_valid_days"
+                        :error-message="form.errors.invitation_valid_days"
+                        data-test="invitation-valid-days"
+                        @update:model-value="
+                            (value: string | number | null) =>
+                                (form.invitation_valid_days = Number(value))
+                        "
+                    />
+                </div>
+                <div class="col-12 col-sm-6">
+                    <q-input
+                        :model-value="form.default_organisation_seat_limit"
+                        outlined
+                        clearable
+                        type="number"
+                        min="1"
+                        :label="__('Seats for new organisations')"
+                        :hint="__('Leave empty for no limit')"
+                        :error="!!form.errors.default_organisation_seat_limit"
+                        :error-message="
+                            form.errors.default_organisation_seat_limit
+                        "
+                        data-test="default-organisation-seat-limit"
+                        @update:model-value="
+                            (value: string | number | null) =>
+                                (form.default_organisation_seat_limit =
+                                    value === null || value === ''
+                                        ? null
+                                        : Number(value))
+                        "
+                    />
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <Heading
+                variant="small"
                 :title="__('Defaults for new users')"
                 :description="
                     __(

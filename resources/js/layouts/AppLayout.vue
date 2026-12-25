@@ -9,46 +9,80 @@ import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { translatable } from '@/lib/i18n';
 import { toUrl, visitLink } from '@/lib/utils';
 import { calendar, logout } from '@/routes';
+import { index as invitations } from '@/routes/invitations';
+import { index as organisationUsers } from '@/routes/organisation-users';
 import { edit as editProfile } from '@/routes/profile';
 import type { BreadcrumbItem, DrawerPanel, NavItem } from '@/types';
 
-const { breadcrumbs = [], drawerPanel } = defineProps<{
+const props = defineProps<{
+    /** Accepted for the pages that set them; the header's navigation shows where you are instead. */
     breadcrumbs?: BreadcrumbItem[];
-    /** A page-specific panel below the navigation; the page teleports its content to #app-drawer-panel. */
+    /** A page-specific panel in the drawer; the page teleports its content to #app-drawer-panel. */
     drawerPanel?: DrawerPanel;
 }>();
 
 const $q = useQuasar();
 const page = usePage();
 const user = computed(() => page.props.auth.user);
-const { isCurrentUrl } = useCurrentUrl();
+const { isCurrentOrParentUrl } = useCurrentUrl();
 
-const mainNavItems: NavItem[] = [
+/** The main navigation, in the header: user admin only for organisation administrators. */
+const navItems = computed<NavItem[]>(() => [
     {
         title: translatable('Calendar'),
         href: calendar(),
         icon: 'calendar_month',
     },
-];
+    ...(page.props.auth.canManageOrganisation
+        ? [
+              {
+                  title: translatable('User admin'),
+                  href: organisationUsers(),
+                  icon: 'manage_accounts',
+                  section: '/organisation',
+              },
+          ]
+        : []),
+]);
 
-/** On mobile the drawer slides over the page; on desktop it is always there and collapses to icons. */
+function isActive(item: NavItem): boolean {
+    return isCurrentOrParentUrl(item.section ?? item.href);
+}
+
+const pendingInvitationCount = computed(
+    () => page.props.auth.pendingInvitationCount,
+);
+
+/**
+ * The drawer only holds a page's own panel (the calendar's month view and focus items), so it
+ * is only shown on pages that have one. On mobile it slides over the page; on desktop it sits
+ * next to it and can be hidden, which is remembered in a cookie.
+ */
 const isMobile = computed(() => $q.screen.lt.md);
-const drawerVisible = ref(false);
-const drawerExpanded = ref(page.props.sidebarOpen);
-const showDrawerLabels = computed(() => isMobile.value || drawerExpanded.value);
+const drawerVisibleOnMobile = ref(false);
+const drawerVisibleOnDesktop = ref(page.props.sidebarOpen);
 
-watch(drawerExpanded, (expanded) => {
-    document.cookie = `sidebar_state=${expanded};path=/;max-age=${60 * 60 * 24 * 7};SameSite=Lax`;
+const drawerOpen = computed({
+    get: () =>
+        !!props.drawerPanel &&
+        (isMobile.value
+            ? drawerVisibleOnMobile.value
+            : drawerVisibleOnDesktop.value),
+    set: (open: boolean) => {
+        if (isMobile.value) {
+            drawerVisibleOnMobile.value = open;
+        } else {
+            drawerVisibleOnDesktop.value = open;
+        }
+    },
+});
+
+watch(drawerVisibleOnDesktop, (open) => {
+    document.cookie = `sidebar_state=${open};path=/;max-age=${60 * 60 * 24 * 7};SameSite=Lax`;
 });
 
 function toggleDrawer(): void {
-    if (isMobile.value) {
-        drawerVisible.value = !drawerVisible.value;
-
-        return;
-    }
-
-    drawerExpanded.value = !drawerExpanded.value;
+    drawerOpen.value = !drawerOpen.value;
 }
 
 function handleLogout(): void {
@@ -67,45 +101,121 @@ function handleLogout(): void {
         >
             <q-toolbar>
                 <q-btn
+                    v-if="drawerPanel"
                     flat
                     round
                     dense
                     icon="menu"
-                    :aria-label="__('Toggle navigation')"
+                    class="q-mr-sm"
+                    :aria-label="
+                        __('Show or hide :panel', {
+                            panel: __(drawerPanel.title),
+                        })
+                    "
+                    data-test="drawer-toggle"
                     @click="toggleDrawer"
                 />
 
-                <q-breadcrumbs v-if="breadcrumbs.length" class="q-ml-md">
-                    <q-breadcrumbs-el
-                        v-for="(item, index) in breadcrumbs"
-                        :key="index"
+                <a
+                    :href="toUrl(calendar())"
+                    class="app-header__home q-mr-md"
+                    @click="(event: Event) => visitLink(event, calendar())"
+                >
+                    <AppLogo :show-name="!isMobile" />
+                </a>
+
+                <!-- The main navigation: links styled as tabs, or one menu on narrow screens. -->
+                <nav
+                    v-if="!isMobile"
+                    class="row no-wrap self-stretch"
+                    :aria-label="__('Main navigation')"
+                >
+                    <q-btn
+                        v-for="item in navItems"
+                        :key="item.title"
+                        flat
+                        stretch
+                        no-caps
+                        :icon="item.icon"
                         :label="__(item.title)"
-                        :href="
-                            index < breadcrumbs.length - 1
-                                ? toUrl(item.href)
-                                : undefined
-                        "
-                        @click="
-                            (event: Event) =>
-                                index < breadcrumbs.length - 1 &&
-                                visitLink(event, item.href)
-                        "
+                        :href="toUrl(item.href)"
+                        :class="[
+                            'app-header__tab',
+                            { 'app-header__tab--active': isActive(item) },
+                        ]"
+                        :aria-current="isActive(item) ? 'page' : undefined"
+                        :data-test="`nav-${toUrl(item.href)}`"
+                        @click="(event: Event) => visitLink(event, item.href)"
                     />
-                </q-breadcrumbs>
+                </nav>
+                <q-btn
+                    v-else-if="navItems.length > 1"
+                    flat
+                    round
+                    dense
+                    icon="apps"
+                    :aria-label="__('Main navigation')"
+                    data-test="nav-menu"
+                >
+                    <q-menu>
+                        <q-list style="min-width: 200px">
+                            <q-item
+                                v-for="item in navItems"
+                                :key="item.title"
+                                v-close-popup
+                                clickable
+                                tag="a"
+                                :href="toUrl(item.href)"
+                                :active="isActive(item)"
+                                active-class="text-primary"
+                                @click="
+                                    (event: Event) =>
+                                        visitLink(event, item.href)
+                                "
+                            >
+                                <q-item-section avatar>
+                                    <q-icon :name="item.icon" />
+                                </q-item-section>
+                                <q-item-section>{{
+                                    __(item.title)
+                                }}</q-item-section>
+                            </q-item>
+                        </q-list>
+                    </q-menu>
+                </q-btn>
 
                 <q-space />
 
+                <q-btn
+                    v-if="pendingInvitationCount > 0"
+                    flat
+                    round
+                    dense
+                    icon="mail"
+                    class="q-mr-xs"
+                    :href="toUrl(invitations())"
+                    :aria-label="
+                        __('Invitations: :count', {
+                            count: pendingInvitationCount,
+                        })
+                    "
+                    data-test="invitations-badge"
+                    @click="(event: Event) => visitLink(event, invitations())"
+                >
+                    <q-badge color="negative" floating>{{
+                        pendingInvitationCount
+                    }}</q-badge>
+                    <q-tooltip>{{ __('Invitations') }}</q-tooltip>
+                </q-btn>
                 <LocaleSwitcher class="q-mr-xs" />
-
                 <q-btn
                     flat
                     no-caps
                     class="q-px-sm"
                     data-test="sidebar-menu-button"
                 >
-                    <UserInfo :user="user" />
+                    <UserInfo :user="user" :avatar-only="$q.screen.xs" />
                     <q-icon name="expand_more" size="xs" class="q-ml-xs" />
-
                     <q-menu anchor="bottom right" self="top right">
                         <q-list style="min-width: 240px">
                             <q-item>
@@ -149,84 +259,17 @@ function handleLogout(): void {
             </q-toolbar>
         </q-header>
 
+        <!-- Rendered on every page (closed when the page has no panel), so a page's <Teleport defer> always finds its target. -->
         <q-drawer
-            v-model="drawerVisible"
-            show-if-above
+            v-model="drawerOpen"
+            :behavior="isMobile ? 'mobile' : 'desktop'"
             bordered
-            :mini="!isMobile && !drawerExpanded"
-            :width="256"
+            :width="288"
         >
-            <q-list padding>
-                <q-item
-                    clickable
-                    tag="a"
-                    :href="toUrl(calendar())"
-                    class="q-mb-sm"
-                    @click="(event: Event) => visitLink(event, calendar())"
-                >
-                    <AppLogo :show-name="showDrawerLabels" />
-                </q-item>
-
-                <q-item-label v-if="showDrawerLabels" header>
-                    {{ __('Platform') }}
-                </q-item-label>
-
-                <q-item
-                    v-for="item in mainNavItems"
-                    :key="item.title"
-                    clickable
-                    tag="a"
-                    :href="toUrl(item.href)"
-                    :active="isCurrentUrl(item.href)"
-                    active-class="text-primary"
-                    @click="(event: Event) => visitLink(event, item.href)"
-                >
-                    <q-item-section avatar>
-                        <q-icon :name="item.icon" />
-                    </q-item-section>
-                    <q-item-section>{{ __(item.title) }}</q-item-section>
-                    <q-tooltip
-                        v-if="!showDrawerLabels"
-                        anchor="center right"
-                        self="center left"
-                    >
-                        {{ __(item.title) }}
-                    </q-tooltip>
-                </q-item>
-            </q-list>
-
-            <template v-if="drawerPanel">
-                <q-separator />
-
-                <q-list v-if="!showDrawerLabels" padding>
-                    <q-item
-                        clickable
-                        :aria-label="
-                            __('Show :panel', { panel: __(drawerPanel.title) })
-                        "
-                        data-test="drawer-panel-expand"
-                        @click="drawerExpanded = true"
-                    >
-                        <q-item-section avatar>
-                            <q-icon :name="drawerPanel.icon" />
-                        </q-item-section>
-                        <q-tooltip anchor="center right" self="center left">
-                            {{ __(drawerPanel.title) }}
-                        </q-tooltip>
-                    </q-item>
-                </q-list>
-
-                <q-item-label v-else header>
-                    {{ __(drawerPanel.title) }}
-                </q-item-label>
-            </template>
-
-            <!-- Kept in the DOM on every page, so a page's <Teleport defer> always finds its target. -->
-            <div
-                v-show="drawerPanel && showDrawerLabels"
-                id="app-drawer-panel"
-                data-test="drawer-panel"
-            />
+            <q-item-label v-if="drawerPanel" header>
+                {{ __(drawerPanel.title) }}
+            </q-item-label>
+            <div id="app-drawer-panel" data-test="drawer-panel" />
         </q-drawer>
 
         <q-page-container>
@@ -236,3 +279,26 @@ function handleLogout(): void {
         </q-page-container>
     </q-layout>
 </template>
+
+<style scoped lang="scss">
+.app-header__home {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* The navigation links look like tabs: the current one is underlined in the brand colour. */
+.app-header__tab {
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+}
+
+.app-header__tab--active {
+    color: var(--q-primary);
+    border-bottom-color: var(--q-primary);
+}
+
+/* The brand colour is too dark to read on the dark header: keep the text light there. */
+.body--dark .app-header__tab--active {
+    color: inherit;
+}
+</style>

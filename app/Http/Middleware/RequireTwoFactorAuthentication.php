@@ -29,6 +29,7 @@ class RequireTwoFactorAuthentication
         'verification.*',
         'logout',
         'locale.update',
+        'invitations.*',
     ];
 
     /**
