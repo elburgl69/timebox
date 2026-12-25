@@ -83,13 +83,13 @@ class CalendarConnectionController extends Controller
         } catch (Throwable $exception) {
             report($exception);
 
-            return $this->backWithToast('negative', __('Your Outlook calendar could not be connected. Try again.'));
+            return $this->backWithToast('error', __('Your Outlook calendar could not be connected. Try again.'));
         }
 
         $grantedScopes = array_map(Str::lower(...), $account->approvedScopes);
 
         if (! in_array('calendars.readwrite', $grantedScopes, true)) {
-            return $this->backWithToast('negative', __('Timebox needs access to your calendar. Allow it when Microsoft asks.'));
+            return $this->backWithToast('error', __('Timebox needs access to your calendar. Allow it when Microsoft asks.'));
         }
 
         /** @var User $user */
@@ -157,6 +157,12 @@ class CalendarConnectionController extends Controller
         return __('Connecting your Outlook calendar was cancelled.');
     }
 
+    /**
+     * Back to the connected calendars page with a toast; the types are the ones the frontend
+     * shows (`FlashToast` in `types/ui.ts`).
+     *
+     * @param  'success'|'info'|'warning'|'error'  $type
+     */
     private function backWithToast(string $type, string $message): RedirectResponse
     {
         Inertia::flash('toast', ['type' => $type, 'message' => $message]);
