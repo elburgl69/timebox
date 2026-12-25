@@ -107,9 +107,9 @@ Each organisation decides whether its users may give apps access to their data (
 This needs the *Cloud Application Administrator*, *Application Administrator* or *Privileged Role Administrator* role (or *Global Administrator*). Any one of these ways works:
 
 1. **While connecting:** the administrator connects their own calendar in Timebox (part 3). On Microsoft's consent screen they tick **Consent on behalf of your organization** and click **Accept**. This is the simplest way.
-2. **With the admin consent link:** open
+2. **With the admin consent link:** a user who is told their organisation has to allow Timebox first finds this link on Timebox's **Connected calendars** page, with a copy button, to send to their administrator. It can also be put together by hand:
    `https://login.microsoftonline.com/<tenant ID or domain, e.g. contoso.com>/adminconsent?client_id=<Timebox's Application (client) ID>`
-   and sign in as the administrator. Microsoft shows the permissions for the whole organisation; click **Accept**. Afterwards Microsoft sends the browser back to Timebox, which says *Timebox is now allowed in your organisation*. This works without a Timebox account too.
+   Open it and sign in as the administrator. Microsoft shows the permissions for the whole organisation; click **Accept**. Afterwards Microsoft sends the browser back to Timebox, which says *Timebox is now allowed in your organisation*. This works without a Timebox account too.
 3. **In the Entra admin center:** once anyone in the organisation has tried to connect (or after the link above), Timebox is listed under **Entra ID → Enterprise apps**. Open it, go to **Security → Permissions** and click **Grant admin consent for ‹organisation›**.
 
 Ask the Timebox administrator for the client ID; it is not a secret.
@@ -152,7 +152,7 @@ Check it works by dragging an appointment you created yourself to another time, 
 | Settings page says connecting is not set up | `MICROSOFT_CLIENT_ID` or `MICROSOFT_CLIENT_SECRET` is empty, or the container still has the old `.env`: see 1.5. |
 | Microsoft: *AADSTS50011: The redirect URI … does not match* | The redirect URI in the app registration differs from `MICROSOFT_REDIRECT_URI` (check `http`/`https`, port and trailing slash). |
 | Microsoft: *unauthorized_client: The client does not exist or is not enabled for consumers* | A personal account, but the app doesn't accept personal accounts, or `MICROSOFT_TENANT` is `organizations` or a tenant ID. Set the supported account types as in part 0 (**Authentication → Supported account types**). If this was changed after registering, also check that the manifest has `"requestedAccessTokenVersion": 2`. |
-| Microsoft: *Need admin approval*, or *AADSTS65001* / *AADSTS90094* / *AADSTS90095*; Timebox: *Your organisation has to allow Timebox before you can connect your Outlook calendar.* | The organisation doesn't let users consent to Timebox: its administrator follows part 2. |
+| Microsoft: *Need admin approval*, or *AADSTS65001* / *AADSTS90094* / *AADSTS90095*; Timebox: *Your organisation has to allow Timebox first*, with a link for the IT administrator | The organisation doesn't let users consent to Timebox: the user sends that link to its administrator, who follows part 2. |
 | Microsoft: *AADSTS50020: User account … from identity provider … does not exist in tenant* | A single-tenant app, and the account belongs to another organisation (or is a personal account). Only accounts of the app's own organisation can connect. |
 | Microsoft: *AADSTS50105: … is not assigned to a role for the application* | The organisation set *Assignment required* (2.1) and this user isn't assigned: ask the administrator. |
 | Microsoft: *AADSTS53003: Access has been blocked by Conditional Access policies* | An organisation policy blocks the sign-in (e.g. from an unmanaged device or outside the office): ask the administrator. |

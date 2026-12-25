@@ -182,6 +182,27 @@ class OutlookCalendar
         return $this->connection->access_token;
     }
 
+    /**
+     * The link a Microsoft 365 administrator opens to allow Timebox for their whole organisation.
+     * With the multitenant `common` app it names no tenant (`organizations`: the administrator's
+     * own); `.default` asks for the permissions registered on the app. Microsoft then returns to
+     * the callback with `admin_consent`.
+     */
+    public static function adminConsentUrl(): string
+    {
+        $tenant = (string) config('services.microsoft.tenant', 'common');
+
+        if (in_array($tenant, ['common', 'organizations', 'consumers'], true)) {
+            $tenant = 'organizations';
+        }
+
+        return 'https://login.microsoftonline.com/'.$tenant.'/v2.0/adminconsent?'.http_build_query([
+            'client_id' => config('services.microsoft.client_id'),
+            'scope' => 'https://graph.microsoft.com/.default',
+            'redirect_uri' => config('services.microsoft.redirect'),
+        ]);
+    }
+
     private function tokenUrl(): string
     {
         return 'https://login.microsoftonline.com/'.config('services.microsoft.tenant', 'common').'/oauth2/v2.0/token';

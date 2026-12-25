@@ -23,6 +23,11 @@ use Throwable;
 class CalendarConnectionController extends Controller
 {
     /**
+     * Session key: Microsoft said the user's organisation has to allow Timebox first.
+     */
+    private const string ADMIN_CONSENT_REQUIRED = 'microsoft_admin_consent_required';
+
+    /**
      * Show the connected calendars settings page.
      */
     public function edit(Request $request): Response
@@ -39,6 +44,7 @@ class CalendarConnectionController extends Controller
                     'accountName' => $connection->account_name,
                     'needsReconnect' => $connection->needs_reconnect,
                 ] : null,
+                'adminConsentUrl' => $request->session()->get(self::ADMIN_CONSENT_REQUIRED) === true ? OutlookCalendar::adminConsentUrl() : null,
             ],
         ]);
     }
@@ -74,6 +80,12 @@ class CalendarConnectionController extends Controller
         }
 
         if ($request->filled('error')) {
+            if ($this->needsAdminConsent($request)) {
+                $request->session()->put(self::ADMIN_CONSENT_REQUIRED, true);
+
+                return to_route('calendar-connections.edit');
+            }
+
             return $this->backWithToast('warning', $this->refusalMessage($request));
         }
 
@@ -106,6 +118,8 @@ class CalendarConnectionController extends Controller
             'needs_reconnect' => false,
         ]);
 
+        $request->session()->forget(self::ADMIN_CONSENT_REQUIRED);
+
         return $this->backWithToast('success', __('Your Outlook calendar is connected.'));
     }
 
@@ -137,20 +151,23 @@ class CalendarConnectionController extends Controller
     }
 
     /**
-     * Why Microsoft sent the user back without a connection, from the AADSTS code in its error
-     * description: the organisation has to allow Timebox first (90094, 90095 with an approval
-     * request form, 65001), the user declined or asked the administrator for approval (65004),
-     * or the user cancelled.
+     * Whether the user's organisation has to allow Timebox first, from the AADSTS code in
+     * Microsoft's error description: 90094, 90095 (with an approval request form) or 65001.
+     * The connected calendars page then shows the admin consent link until the user connects.
+     */
+    private function needsAdminConsent(Request $request): bool
+    {
+        return $request->query('error') === 'consent_required'
+            || preg_match('/AADSTS(90094|90095|65001)\b/', (string) $request->query('error_description')) === 1;
+    }
+
+    /**
+     * Why Microsoft sent the user back without a connection otherwise: the user declined or
+     * asked the administrator for approval (65004), or cancelled.
      */
     private function refusalMessage(Request $request): string
     {
-        $description = (string) $request->query('error_description');
-
-        if ($request->query('error') === 'consent_required' || preg_match('/AADSTS(90094|90095|65001)\b/', $description) === 1) {
-            return __('Your organisation has to allow Timebox before you can connect your Outlook calendar. Ask your IT administrator to allow it, then connect again.');
-        }
-
-        if (str_contains($description, 'AADSTS65004')) {
+        if (str_contains((string) $request->query('error_description'), 'AADSTS65004')) {
             return __('Your Outlook calendar was not connected. If you asked your administrator for approval, connect again once it has been given.');
         }
 
