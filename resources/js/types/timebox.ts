@@ -9,6 +9,8 @@ export type CalendarConfig = {
     days: string[];
     intervalMinutes: number;
     newItemMinutes: number;
+    /** A dropped focus item fills the free time after it, up to the end of the work day. */
+    useAvailableTime: boolean;
     /** "HH:MM". */
     workDayStartsAt: string;
     workDayEndsAt: string;
@@ -141,6 +143,8 @@ export type TimeboxSettings = {
     workdays: number[];
     /** IANA time zone Outlook appointments are shown in, e.g. "Europe/Amsterdam". */
     timezone: string;
+    /** A dropped focus item fills the free time after it instead of getting new_item_minutes. */
+    use_available_time: boolean;
 };
 
 /** The application-wide settings, with the new users' timebox settings prefixed "default_". */

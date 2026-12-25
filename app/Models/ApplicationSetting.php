@@ -22,6 +22,7 @@ use Illuminate\Support\Carbon;
  * @property string $default_work_day_ends_at
  * @property list<int> $default_workdays ISO weekday numbers, 1 (Monday) to 7 (Sunday)
  * @property string $default_timezone
+ * @property bool $default_use_available_time
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -35,6 +36,7 @@ use Illuminate\Support\Carbon;
     'default_work_day_ends_at',
     'default_workdays',
     'default_timezone',
+    'default_use_available_time',
 ])]
 class ApplicationSetting extends Model
 {
@@ -53,7 +55,7 @@ class ApplicationSetting extends Model
     /**
      * The timebox settings a new user starts with, as `user_settings` attributes.
      *
-     * @return array{new_item_minutes: int, calendar_interval_minutes: int, calendar_days: int, work_day_starts_at: string, work_day_ends_at: string, workdays: list<int>, timezone: string}
+     * @return array{new_item_minutes: int, calendar_interval_minutes: int, calendar_days: int, work_day_starts_at: string, work_day_ends_at: string, workdays: list<int>, timezone: string, use_available_time: bool}
      */
     public function newUserSettingDefaults(): array
     {
@@ -65,6 +67,7 @@ class ApplicationSetting extends Model
             'work_day_ends_at' => $this->default_work_day_ends_at,
             'workdays' => $this->default_workdays,
             'timezone' => $this->default_timezone,
+            'use_available_time' => $this->default_use_available_time,
         ];
     }
 
@@ -98,6 +101,7 @@ class ApplicationSetting extends Model
             'default_calendar_interval_minutes' => 'integer',
             'default_calendar_days' => 'integer',
             'default_workdays' => 'array',
+            'default_use_available_time' => 'boolean',
         ];
     }
 

@@ -124,13 +124,14 @@ test('new users start with the application\'s default timebox settings', functio
         'default_work_day_ends_at' => '15:30',
         'default_workdays' => [1, 2, 3, 4],
         'default_timezone' => 'Europe/London',
+        'default_use_available_time' => true,
     ]);
 
     $this->post(route('register.store'), registration());
 
     $settings = User::where('email', 'test@example.com')->firstOrFail()->settings->refresh();
 
-    expect($settings->only(['new_item_minutes', 'calendar_interval_minutes', 'calendar_days', 'work_day_starts_at', 'work_day_ends_at', 'workdays', 'timezone']))
+    expect($settings->only(['new_item_minutes', 'calendar_interval_minutes', 'calendar_days', 'work_day_starts_at', 'work_day_ends_at', 'workdays', 'timezone', 'use_available_time']))
         ->toBe([
             'new_item_minutes' => 45,
             'calendar_interval_minutes' => 30,
@@ -139,6 +140,7 @@ test('new users start with the application\'s default timebox settings', functio
             'work_day_ends_at' => '15:30',
             'workdays' => [1, 2, 3, 4],
             'timezone' => 'Europe/London',
+            'use_available_time' => true,
         ]);
 });
 

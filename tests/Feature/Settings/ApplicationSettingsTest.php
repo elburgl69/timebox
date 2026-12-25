@@ -21,6 +21,7 @@ function applicationSettings(): array
         'default_work_day_ends_at' => '15:30',
         'default_workdays' => [1, 2, 3, 4],
         'default_timezone' => 'Europe/London',
+        'default_use_available_time' => true,
     ];
 }
 
@@ -41,6 +42,7 @@ test('administrators see the application settings', function () {
                 'default_work_day_ends_at' => '17:00',
                 'default_workdays' => [1, 2, 3, 4, 5],
                 'default_timezone' => 'Europe/Amsterdam',
+                'default_use_available_time' => false,
             ])
         );
 });
@@ -63,6 +65,7 @@ test('administrators can update the application settings', function () {
             'work_day_ends_at' => '15:30',
             'workdays' => [1, 2, 3, 4],
             'timezone' => 'Europe/London',
+            'use_available_time' => true,
         ]);
 });
 

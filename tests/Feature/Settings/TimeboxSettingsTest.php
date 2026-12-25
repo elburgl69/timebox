@@ -20,6 +20,7 @@ function timeboxSettings(): array
         'work_day_ends_at' => '15:00',
         'workdays' => [1, 2, 3, 4, 6],
         'timezone' => 'Europe/London',
+        'use_available_time' => true,
     ];
 }
 
@@ -72,6 +73,7 @@ test('invalid timebox settings are rejected', function (string $field, mixed $va
     'end before start' => ['work_day_ends_at', '06:30'],
     'no workdays' => ['workdays', []],
     'unknown time zone' => ['timezone', 'Europe/Atlantis'],
+    'use available time not a boolean' => ['use_available_time', 'maybe'],
 ]);
 
 test('workdays must be weekday numbers', function () {
