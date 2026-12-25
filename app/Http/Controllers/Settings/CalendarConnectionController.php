@@ -57,11 +57,21 @@ class CalendarConnectionController extends Controller
     }
 
     /**
-     * Store the account Microsoft sent the user back with, and its tokens.
+     * Store the account Microsoft sent the user back with, and its tokens. Microsoft also comes
+     * here after a Microsoft 365 administrator used the admin consent link, which is why this
+     * route doesn't require a login: that administrator may have no Timebox account.
      */
     public function callback(Request $request): RedirectResponse
     {
         abort_unless(CalendarConnection::microsoftIsConfigured(), 404);
+
+        if ($request->has('admin_consent')) {
+            return $this->afterAdminConsent($request);
+        }
+
+        if ($request->user() === null) {
+            return redirect()->guest(route('login'));
+        }
 
         if ($request->filled('error')) {
             return $this->backWithToast('warning', __('Connecting your Outlook calendar was cancelled.'));
@@ -109,6 +119,21 @@ class CalendarConnectionController extends Controller
         $user->calendarConnection()->delete();
 
         return $this->backWithToast('success', __('Your Outlook calendar is disconnected.'));
+    }
+
+    /**
+     * A Microsoft 365 administrator allowed (or refused) Timebox for their whole organisation
+     * with the admin consent link: no calendar was connected, so say what did happen.
+     */
+    private function afterAdminConsent(Request $request): RedirectResponse
+    {
+        $allowed = ! $request->filled('error') && strcasecmp((string) $request->query('admin_consent'), 'true') === 0;
+
+        Inertia::flash('toast', $allowed
+            ? ['type' => 'success', 'message' => __('Timebox is now allowed in your organisation: its users can connect their Outlook calendar.')]
+            : ['type' => 'warning', 'message' => __('Timebox was not allowed in your organisation.')]);
+
+        return to_route($request->user() === null ? 'home' : 'calendar-connections.edit');
     }
 
     private function backWithToast(string $type, string $message): RedirectResponse

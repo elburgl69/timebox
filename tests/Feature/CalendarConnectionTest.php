@@ -131,6 +131,32 @@ test('declining at Microsoft connects nothing', function () {
     expect($user->calendarConnection()->exists())->toBeFalse();
 });
 
+test('an administrator who allowed Timebox for their organisation is told so', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->get(route('calendar-connections.callback', ['admin_consent' => 'True', 'tenant' => 'tenant-1']))
+        ->assertRedirect(route('calendar-connections.edit'))
+        ->assertInertiaFlash('toast.type', 'success')
+        ->assertInertiaFlash('toast.message', 'Timebox is now allowed in your organisation: its users can connect their Outlook calendar.');
+
+    expect($user->calendarConnection()->exists())->toBeFalse();
+});
+
+test('an administrator without a Timebox account is told so too', function () {
+    $this->get(route('calendar-connections.callback', ['admin_consent' => 'True', 'tenant' => 'tenant-1']))
+        ->assertRedirect(route('home'))
+        ->assertInertiaFlash('toast.type', 'success');
+});
+
+test('an administrator who refused Timebox for their organisation is told so', function () {
+    $this->actingAs(User::factory()->create())
+        ->get(route('calendar-connections.callback', ['admin_consent' => 'False', 'error' => 'access_denied']))
+        ->assertRedirect(route('calendar-connections.edit'))
+        ->assertInertiaFlash('toast.type', 'warning')
+        ->assertInertiaFlash('toast.message', 'Timebox was not allowed in your organisation.');
+});
+
 test('a user can disconnect their Outlook calendar', function () {
     $user = User::factory()->create();
     CalendarConnection::factory()->for($user)->create();

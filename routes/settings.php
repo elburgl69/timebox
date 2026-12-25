@@ -15,6 +15,13 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('settings/profile', [ProfileController::class, 'update'])->name('profile.update');
 });
 
+/*
+ * Microsoft's sign-in comes back here. Not behind `auth`, because a Microsoft 365 administrator
+ * who used the admin consent link may have no Timebox account; the controller sends other
+ * guests to the login page itself.
+ */
+Route::get('settings/calendars/microsoft/callback', [CalendarConnectionController::class, 'callback'])->name('calendar-connections.callback');
+
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('settings/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
@@ -23,7 +30,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('settings/calendars', [CalendarConnectionController::class, 'edit'])->name('calendar-connections.edit');
     Route::get('settings/calendars/microsoft', [CalendarConnectionController::class, 'redirect'])->name('calendar-connections.redirect');
-    Route::get('settings/calendars/microsoft/callback', [CalendarConnectionController::class, 'callback'])->name('calendar-connections.callback');
     Route::delete('settings/calendars/microsoft', [CalendarConnectionController::class, 'destroy'])->name('calendar-connections.destroy');
 
     Route::get('settings/security', [SecurityController::class, 'edit'])
