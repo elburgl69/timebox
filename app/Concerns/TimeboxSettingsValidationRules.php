@@ -34,6 +34,7 @@ trait TimeboxSettingsValidationRules
             $prefix.'workdays' => ['required', 'array', 'min:1'],
             $prefix.'workdays.*' => ['integer', 'distinct', 'between:1,7'],
             $prefix.'timezone' => ['required', 'string', Rule::in(DateTimeZone::listIdentifiers())],
+            $prefix.'use_available_time' => ['required', 'boolean'],
         ];
     }
 

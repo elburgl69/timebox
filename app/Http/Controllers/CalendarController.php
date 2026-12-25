@@ -52,6 +52,7 @@ class CalendarController extends Controller
                 'days' => array_map(fn (CarbonImmutable $day): string => $day->toDateString(), $window->visibleDays()),
                 'intervalMinutes' => $settings->calendar_interval_minutes,
                 'newItemMinutes' => $settings->new_item_minutes,
+                'useAvailableTime' => $settings->use_available_time,
                 'workDayStartsAt' => $settings->work_day_starts_at,
                 'workDayEndsAt' => $settings->work_day_ends_at,
                 'workdays' => $settings->fullCalendarWorkdays(),

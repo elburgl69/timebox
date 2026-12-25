@@ -44,6 +44,7 @@ test('the calendar follows the user\'s settings: days shown, interval and work h
         'work_day_starts_at' => '07:30',
         'work_day_ends_at' => '16:00',
         'workdays' => [1, 2, 3, 4, 5],
+        'use_available_time' => true,
     ]);
 
     $this->actingAs($user)
@@ -58,6 +59,7 @@ test('the calendar follows the user\'s settings: days shown, interval and work h
                 'days' => ['2027-01-06', '2027-01-07', '2027-01-08', '2027-01-09', '2027-01-10'],
                 'intervalMinutes' => 30,
                 'newItemMinutes' => 45,
+                'useAvailableTime' => true,
                 'workDayStartsAt' => '07:30',
                 'workDayEndsAt' => '16:00',
                 'workdays' => [1, 2, 3, 4, 5],

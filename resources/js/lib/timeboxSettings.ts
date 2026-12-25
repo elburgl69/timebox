@@ -10,6 +10,7 @@ export const timeboxSettingKeys: (keyof TimeboxSettings)[] = [
     'work_day_ends_at',
     'workdays',
     'timezone',
+    'use_available_time',
 ];
 
 export type TimeboxSettingsErrors = Partial<

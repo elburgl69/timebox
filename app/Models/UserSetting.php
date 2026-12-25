@@ -23,6 +23,7 @@ use Illuminate\Support\Carbon;
  * @property string $work_day_ends_at
  * @property list<int> $workdays ISO weekday numbers, 1 (Monday) to 7 (Sunday)
  * @property string $timezone The time zone Outlook appointments are shown in, e.g. Europe/Amsterdam
+ * @property bool $use_available_time A dropped focus item fills the free time after it, up to the end of the work day, instead of getting new_item_minutes
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -34,6 +35,7 @@ use Illuminate\Support\Carbon;
     'work_day_ends_at',
     'workdays',
     'timezone',
+    'use_available_time',
 ])]
 class UserSetting extends Model
 {
@@ -52,6 +54,7 @@ class UserSetting extends Model
             'calendar_interval_minutes' => 'integer',
             'calendar_days' => 'integer',
             'workdays' => 'array',
+            'use_available_time' => 'boolean',
         ];
     }
 
@@ -78,7 +81,7 @@ class UserSetting extends Model
     /**
      * The settings as the timebox settings page edits them.
      *
-     * @return array{new_item_minutes: int, calendar_interval_minutes: int, calendar_days: int, work_day_starts_at: string, work_day_ends_at: string, workdays: list<int>, timezone: string}
+     * @return array{new_item_minutes: int, calendar_interval_minutes: int, calendar_days: int, work_day_starts_at: string, work_day_ends_at: string, workdays: list<int>, timezone: string, use_available_time: bool}
      */
     public function toForm(): array
     {
@@ -90,6 +93,7 @@ class UserSetting extends Model
             'work_day_ends_at' => $this->work_day_ends_at,
             'workdays' => $this->workdays,
             'timezone' => $this->timezone,
+            'use_available_time' => $this->use_available_time,
         ];
     }
 

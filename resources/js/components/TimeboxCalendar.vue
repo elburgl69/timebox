@@ -23,6 +23,7 @@ import { computed, ref, watch } from 'vue';
 import { useDayScroll } from '@/composables/useDayScroll';
 import {
     addDays,
+    availableEnd,
     freeEnd,
     reloadAppointments,
     visitCalendarDate,
@@ -220,12 +221,20 @@ const busyPeriods = computed(() => [
 
 /**
  * A focus item was dropped from the drawer panel: plan a time box for it. It gets the new
- * time box length from the settings, or less when that would overlap a time box or an
- * appointment: then it lasts until that starts. Dropped on taken time, nothing is planned.
+ * time box length from the settings, or with "Use available time" lasts until the end of the
+ * work day; either way it ends earlier when a time box or an appointment starts before then.
+ * Dropped on taken time, nothing is planned.
  */
 function planDroppedFocusItem(info: EventReceiveInfo): void {
     const start = toWallClock(info.event.start);
-    const end = freeEnd(start, toWallClock(info.event.end), busyPeriods.value);
+    const requestedEnd = props.calendar.useAvailableTime
+        ? availableEnd(
+              start,
+              props.calendar.workDayEndsAt,
+              props.calendar.workdays,
+          )
+        : toWallClock(info.event.end);
+    const end = freeEnd(start, requestedEnd, busyPeriods.value);
 
     if (!end) {
         info.event.remove();

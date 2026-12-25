@@ -112,7 +112,7 @@ function testId(name: string): string {
                     "
                 />
             </div>
-            <div class="col-12 col-sm-6">
+            <div v-if="!settings.use_available_time" class="col-12 col-sm-6">
                 <q-select
                     :model-value="settings.new_item_minutes"
                     outlined
@@ -129,6 +129,35 @@ function testId(name: string): string {
                     "
                 />
             </div>
+        </div>
+
+        <q-item tag="label" class="q-px-none">
+            <q-item-section>
+                <q-item-label>{{ __('Use available time') }}</q-item-label>
+                <q-item-label caption>
+                    {{
+                        __(
+                            'A focus item dragged into the calendar fills the free time until the next time box or appointment, or the end of the work day',
+                        )
+                    }}
+                </q-item-label>
+            </q-item-section>
+            <q-item-section side>
+                <q-toggle
+                    :model-value="settings.use_available_time"
+                    color="primary"
+                    :data-test="testId('use-available-time')"
+                    @update:model-value="
+                        (value: boolean) => update('use_available_time', value)
+                    "
+                />
+            </q-item-section>
+        </q-item>
+        <div
+            v-if="errors.use_available_time"
+            class="text-caption text-negative"
+        >
+            {{ errors.use_available_time }}
         </div>
 
         <div>

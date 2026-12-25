@@ -320,5 +320,7 @@
     "Edit": "Bewerken",
     "Move up a level": "Een niveau hoger",
     "Sub item of :title": "Subitem van :title",
-    "Save and add another": "Opslaan en nog een"
+    "Save and add another": "Opslaan en nog een",
+    "Use available time": "Beschikbare tijd gebruiken",
+    "A focus item dragged into the calendar fills the free time until the next time box or appointment, or the end of the work day": "Een focusitem dat je naar de agenda sleept, vult de vrije tijd tot het volgende tijdblok of de volgende afspraak, of tot het einde van de werkdag"
 }

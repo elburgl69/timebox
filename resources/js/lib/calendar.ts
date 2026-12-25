@@ -28,6 +28,28 @@ export function reloadAppointments(): void {
 }
 
 /**
+ * Where a time box dropped at `start` ends with "Use available time" on: at the end of the
+ * work day, or at midnight when it is dropped after the work day or on a day off (`workdays`
+ * in FullCalendar numbering, 0 = Sunday). freeEnd() then shortens it to the next time box
+ * or appointment.
+ */
+export function availableEnd(
+    start: string,
+    workDayEndsAt: string,
+    workdays: number[],
+): string {
+    const day = start.slice(0, 10);
+    const workDayEnd = `${day}T${workDayEndsAt}:00`;
+    const weekday = new Date(`${day}T00:00:00Z`).getUTCDay();
+
+    if (workdays.includes(weekday) && start < workDayEnd) {
+        return workDayEnd;
+    }
+
+    return `${addDays(day, 1)}T00:00:00`;
+}
+
+/**
  * Where a time box that starts at `start` can end: at `requestedEnd`, or earlier, where the
  * first busy period after `start` begins. Null when `start` itself falls in a busy period.
  * All times are wall-clock values ("YYYY-MM-DDTHH:MM:SS"), which compare as strings.
