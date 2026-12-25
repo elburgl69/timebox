@@ -61,7 +61,7 @@ class Invitation extends Model
      *
      * @return array{Invitation, string}
      */
-    public static function issue(Organisation $invitable, string $email, User $inviter, bool $isAdmin): array
+    public static function issue(Organisation|Group $invitable, string $email, User $inviter, bool $isAdmin): array
     {
         $token = Str::random(64);
 
@@ -149,7 +149,7 @@ class Invitation extends Model
     }
 
     /**
-     * What the invitation is for: an organisation now, a group later.
+     * What the invitation is for: an organisation or a group.
      *
      * @return MorphTo<Model, $this>
      */
@@ -159,21 +159,35 @@ class Invitation extends Model
     }
 
     /**
-     * The organisation this invitation is for. Only organisations are invited to so far.
+     * The organisation or group this invitation is for.
      */
-    public function organisation(): Organisation
+    public function target(): Organisation|Group
     {
         $invitable = $this->invitable;
 
-        if (! $invitable instanceof Organisation) {
-            throw new LogicException('Invitation '.$this->id.' is not for an organisation.');
+        if (! $invitable instanceof Organisation && ! $invitable instanceof Group) {
+            throw new LogicException('Invitation '.$this->id.' is not for an organisation or a group.');
         }
 
         return $invitable;
     }
 
     /**
-     * The administrator who sent the invitation.
+     * The organisation this invitation is for; only for organisation invitations.
+     */
+    public function organisation(): Organisation
+    {
+        $target = $this->target();
+
+        if (! $target instanceof Organisation) {
+            throw new LogicException('Invitation '.$this->id.' is not for an organisation.');
+        }
+
+        return $target;
+    }
+
+    /**
+     * The administrator who sent the invitation, of the organisation or the group.
      *
      * @return BelongsTo<User, $this>
      */

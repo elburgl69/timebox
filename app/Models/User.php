@@ -173,13 +173,34 @@ class User extends Authenticatable implements PasskeyUser
     }
 
     /**
-     * The groups this user is a member of.
+     * The groups this user is a member of; the pivot's is_admin marks the ones they manage.
      *
-     * @return BelongsToMany<Group, $this>
+     * @return BelongsToMany<Group, $this, GroupMembership>
      */
     public function groups(): BelongsToMany
     {
-        return $this->belongsToMany(Group::class)->withTimestamps();
+        return $this->belongsToMany(Group::class)
+            ->using(GroupMembership::class)
+            ->withPivot('is_admin')
+            ->withTimestamps();
+    }
+
+    /**
+     * Whether this user may create groups: anyone on their own (requirement 1.4), and in an
+     * organisation its administrators and the members it gave the right (requirement 1.12).
+     */
+    public function canCreateGroups(): bool
+    {
+        $organisation = $this->organisation();
+
+        if ($organisation === null) {
+            return true;
+        }
+
+        /** @var OrganisationMembership $membership */
+        $membership = $organisation->getRelation('pivot');
+
+        return $membership->is_admin || $membership->can_create_groups;
     }
 
     /**

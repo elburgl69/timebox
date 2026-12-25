@@ -75,7 +75,7 @@ test('personal users get no group or organisation', function () {
         ->and($user->organisations)->toBeEmpty();
 });
 
-test('group users create a group they own and belong to', function () {
+test('group users create a group they own and administer', function () {
     $this->post(route('register.store'), registration([
         'membership_type' => 'group',
         'group_name' => 'Book club',
@@ -86,7 +86,8 @@ test('group users create a group they own and belong to', function () {
 
     expect($group->name)->toBe('Book club')
         ->and($group->code)->toMatch('/^[A-Z0-9]{8}$/')
-        ->and($user->groups->pluck('id')->all())->toBe([$group->id]);
+        ->and($user->groups->pluck('id')->all())->toBe([$group->id])
+        ->and($group->admins()->sole()->is($user))->toBeTrue();
 });
 
 test('organisation users create an organisation they administer', function () {

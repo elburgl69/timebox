@@ -9,6 +9,7 @@ import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { translatable } from '@/lib/i18n';
 import { toUrl, visitLink } from '@/lib/utils';
 import { calendar, logout } from '@/routes';
+import { index as groups } from '@/routes/groups';
 import { index as invitations } from '@/routes/invitations';
 import { index as organisationUsers } from '@/routes/organisation-users';
 import { edit as editProfile } from '@/routes/profile';
@@ -32,6 +33,12 @@ const navItems = computed<NavItem[]>(() => [
         title: translatable('Calendar'),
         href: calendar(),
         icon: 'calendar_month',
+    },
+    {
+        title: translatable('Groups'),
+        href: groups(),
+        icon: 'groups',
+        section: '/groups',
     },
     ...(page.props.auth.canManageOrganisation
         ? [

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { Head, router, useForm, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import TextLink from '@/components/TextLink.vue';
-import { translatable } from '@/lib/i18n';
+import { __, translatable } from '@/lib/i18n';
 import { calendar, home, logout } from '@/routes';
 import {
     accept,
@@ -60,6 +61,37 @@ function signOut(): void {
     router.flushAll();
     router.visit(logout());
 }
+
+/** Whole sentences per kind of invitation, so they translate well. */
+const invitationText = computed(() => {
+    const invitation = props.invitation;
+
+    if (invitation === null) {
+        return '';
+    }
+
+    const replacements = {
+        inviter: invitation.invitedBy ?? '',
+        name: invitation.name,
+        app: appName,
+    };
+
+    if (invitation.kind === 'group') {
+        return invitation.invitedBy
+            ? __(
+                  ':inviter invites you to join the group :name on :app.',
+                  replacements,
+              )
+            : __(
+                  'You are invited to join the group :name on :app.',
+                  replacements,
+              );
+    }
+
+    return invitation.invitedBy
+        ? __(':inviter invites you to join :name on :app.', replacements)
+        : __('You are invited to join :name on :app.', replacements);
+});
 </script>
 
 <template>
@@ -80,21 +112,7 @@ function signOut(): void {
 
     <div v-else class="q-gutter-y-md">
         <div class="text-body1" data-test="invitation-text">
-            {{
-                invitation.invitedBy
-                    ? __(
-                          ':inviter invites you to join :organisation on :app.',
-                          {
-                              inviter: invitation.invitedBy,
-                              organisation: invitation.organisation,
-                              app: appName,
-                          },
-                      )
-                    : __('You are invited to join :organisation on :app.', {
-                          organisation: invitation.organisation,
-                          app: appName,
-                      })
-            }}
+            {{ invitationText }}
             <span v-if="invitation.isAdmin">{{
                 __('You will be one of its administrators.')
             }}</span>

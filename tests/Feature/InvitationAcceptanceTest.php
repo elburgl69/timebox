@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\ApplicationSetting;
+use App\Models\Group;
 use App\Models\Invitation;
 use App\Models\Organisation;
 use App\Models\User;
@@ -23,7 +24,8 @@ test('someone without an account sees the invitation with a form to choose a pas
             ->component('auth/Invitation')
             ->where('status', 'register')
             ->where('invitation.email', 'new@example.com')
-            ->where('invitation.organisation', $invitation->invitable->name)
+            ->where('invitation.kind', 'organisation')
+            ->where('invitation.name', $invitation->invitable->name)
         );
 });
 
@@ -179,7 +181,8 @@ test('users see their open invitations in the app', function () {
             ->component('invitations/Index')
             ->has('invitations', 1)
             ->where('invitations.0.id', $open->id)
-            ->where('invitations.0.organisation', $open->invitable->name)
+            ->where('invitations.0.kind', 'organisation')
+            ->where('invitations.0.name', $open->invitable->name)
         );
 });
 
@@ -189,4 +192,66 @@ test('answering an invitation is possible before setting up required two-factor 
     invitationTo();
 
     $this->actingAs($user)->get(route('invitations.show', 'secret-token'))->assertOk();
+});
+
+/**
+ * An open invitation to a group, with the token from the email.
+ */
+function groupInvitationTo(string $email = 'new@example.com', array $attributes = []): Invitation
+{
+    return Invitation::factory()->for(Group::factory(), 'invitable')->withToken('group-token')->create(['email' => $email, ...$attributes]);
+}
+
+test('a group invitation says it is for a group', function () {
+    $invitation = groupInvitationTo();
+
+    $this->get(route('invitations.show', 'group-token'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('status', 'register')
+            ->where('invitation.kind', 'group')
+            ->where('invitation.name', $invitation->invitable->name)
+        );
+});
+
+test('a new user registers through a group invitation as a personal user in the group (1.6)', function () {
+    $invitation = groupInvitationTo(attributes: ['is_admin' => true]);
+
+    $this->post(route('invitations.register', 'group-token'), [
+        'name' => 'New Person',
+        'password' => 'a-good-password',
+        'password_confirmation' => 'a-good-password',
+    ])->assertRedirect(route('groups.show', $invitation->invitable));
+
+    $user = User::where('email', 'new@example.com')->sole();
+
+    expect($user->organisation())->toBeNull()
+        ->and($user->groups()->sole()->is($invitation->invitable))->toBeTrue()
+        ->and($user->groups()->sole()->pivot->is_admin)->toBeTrue()
+        ->and($invitation->fresh()->accepted_at)->not->toBeNull();
+});
+
+test('a member of an organisation accepts a group invitation', function () {
+    $user = User::factory()->create(['email' => 'new@example.com']);
+    Organisation::factory()->create()->members()->attach($user);
+    $invitation = groupInvitationTo();
+
+    $this->actingAs($user)
+        ->post(route('invitations.accept', $invitation))
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('groups.show', $invitation->invitable));
+
+    expect($user->groups()->sole()->is($invitation->invitable))->toBeTrue()
+        ->and($user->groups()->sole()->pivot->is_admin)->toBeFalse();
+});
+
+test('an existing user declines a group invitation', function () {
+    $user = User::factory()->create(['email' => 'new@example.com']);
+    $invitation = groupInvitationTo();
+
+    $this->actingAs($user)
+        ->post(route('invitations.decline', $invitation))
+        ->assertRedirect(route('invitations.index'));
+
+    expect($user->groups)->toBeEmpty()
+        ->and($invitation->fresh()->declined_at)->not->toBeNull();
 });
