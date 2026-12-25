@@ -27,13 +27,11 @@ const page = usePage();
 const user = computed(() => page.props.auth.user);
 const { isCurrentOrParentUrl } = useCurrentUrl();
 
-/** The main navigation, in the header: user admin only for organisation administrators. */
+/**
+ * The main navigation, in the header: user admin only for organisation administrators. The
+ * calendar has no tab of its own: the logo leads there.
+ */
 const navItems = computed<NavItem[]>(() => [
-    {
-        title: translatable('Calendar'),
-        href: calendar(),
-        icon: 'calendar_month',
-    },
     {
         title: translatable('Groups'),
         href: groups(),
@@ -129,6 +127,7 @@ function handleLogout(): void {
                     @click="(event: Event) => visitLink(event, calendar())"
                 >
                     <AppLogo :show-name="!isMobile" />
+                    <q-tooltip>{{ __('Calendar') }}</q-tooltip>
                 </a>
 
                 <!-- The main navigation: links styled as tabs, or one menu on narrow screens. -->
