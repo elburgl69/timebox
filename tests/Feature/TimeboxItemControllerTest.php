@@ -56,6 +56,7 @@ test('a time box cannot be planned for a focus item the user may not plan', func
     expect(TimeboxItem::count())->toBe(0);
 })->with([
     'another user\'s focus item' => [fn (User $user) => FocusItem::factory()->create()],
+    'a focus item the user created for someone else' => [fn (User $user) => FocusItem::factory()->create(['creating_user_id' => $user->id, 'user_id' => User::factory()->create()->id])],
     'a closed focus item' => [fn (User $user) => FocusItem::factory()->create(['creating_user_id' => $user->id, 'status' => FocusStatus::Closed])],
 ]);
 

@@ -175,13 +175,15 @@ test('the calendar shows only the user\'s own time boxes inside the window', fun
         );
 });
 
-test('the focus item panel lists the user\'s focus items in their display order, closed ones included, with whether the user may delete each', function () {
-    $user = User::factory()->create();
+test('the focus item panel lists the user\'s focus items as a tree, closed ones included, with who they are assigned to and what the user may do with each', function () {
+    $user = User::factory()->create(['name' => 'Leo']);
+    $colleague = User::factory()->create(['name' => 'Anna']);
 
-    $later = FocusItem::factory()->create(['creating_user_id' => $user->id, 'title' => 'Later', 'description' => 'Some day', 'due_at' => '2027-02-01 12:00:00', 'display_order' => 2]);
-    $soon = FocusItem::factory()->for($later, 'parent')->create(['creating_user_id' => $user->id, 'title' => 'Soon', 'description' => null, 'is_group' => true, 'due_at' => '2027-01-08 12:30:00', 'status' => FocusStatus::OnHold, 'display_order' => 1]);
-    $finished = FocusItem::factory()->create(['creating_user_id' => $user->id, 'title' => 'Finished', 'description' => null, 'status' => FocusStatus::Closed, 'display_order' => 3]);
-    $assigned = FocusItem::factory()->create(['user_id' => $user->id, 'title' => 'Assigned to me', 'description' => null, 'display_order' => 4]);
+    $later = FocusItem::factory()->create(['creating_user_id' => $user->id, 'title' => 'Later', 'description' => 'Some day', 'due_at' => '2027-02-01 12:00:00']);
+    $soon = FocusItem::factory()->for($later, 'parent')->create(['creating_user_id' => $user->id, 'title' => 'Soon', 'description' => null, 'is_group' => true, 'due_at' => '2027-01-08 12:30:00', 'status' => FocusStatus::OnHold]);
+    $delegated = FocusItem::factory()->for($later, 'parent')->create(['creating_user_id' => $user->id, 'user_id' => $colleague->id, 'title' => 'Delegated', 'description' => null]);
+    $finished = FocusItem::factory()->create(['creating_user_id' => $user->id, 'title' => 'Finished', 'description' => null, 'status' => FocusStatus::Closed]);
+    $assigned = FocusItem::factory()->create(['creating_user_id' => $colleague->id, 'user_id' => $user->id, 'title' => 'Assigned to me', 'description' => null]);
     FocusItem::factory()->create();
 
     $details = fn (FocusItem $item, array $fields): array => [
@@ -194,6 +196,12 @@ test('the focus item panel lists the user\'s focus items in their display order,
         'parentTitle' => null,
         'userId' => $user->id,
         'dueAt' => null,
+        'depth' => 0,
+        'treeParentId' => null,
+        'hasChildren' => false,
+        'assigneeName' => 'Leo',
+        'isAssignedToMe' => true,
+        'canEdit' => true,
         'canDelete' => true,
         ...$fields,
     ];
@@ -202,8 +210,9 @@ test('the focus item panel lists the user\'s focus items in their display order,
         ->get(route('calendar'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('focusItems', [
-                $details($soon->refresh(), ['parentId' => $later->id, 'parentTitle' => 'Later', 'dueAt' => '2027-01-08 12:30']),
-                $details($later->refresh(), ['dueAt' => '2027-02-01 12:00']),
+                $details($later->refresh(), ['dueAt' => '2027-02-01 12:00', 'hasChildren' => true]),
+                $details($soon->refresh(), ['parentId' => $later->id, 'parentTitle' => 'Later', 'dueAt' => '2027-01-08 12:30', 'depth' => 1, 'treeParentId' => $later->id]),
+                $details($delegated->refresh(), ['parentId' => $later->id, 'parentTitle' => 'Later', 'depth' => 1, 'treeParentId' => $later->id, 'userId' => $colleague->id, 'assigneeName' => 'Anna', 'isAssignedToMe' => false]),
                 $details($finished->refresh(), []),
                 $details($assigned->refresh(), ['canDelete' => false]),
             ]),

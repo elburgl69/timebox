@@ -1,17 +1,16 @@
 <script setup lang="ts">
-import { Draggable } from '@fullcalendar/vue3/interaction';
 import { Head, router, usePoll } from '@inertiajs/vue3';
 import { Notify, useQuasar } from 'quasar';
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 import AppointmentDialog from '@/components/AppointmentDialog.vue';
 import FocusItemDialog from '@/components/FocusItemDialog.vue';
+import FocusItemTree from '@/components/FocusItemTree.vue';
 import TimeboxCalendar from '@/components/TimeboxCalendar.vue';
 import { visitCalendarDate } from '@/lib/calendar';
-import { __, dateLocale, translatable } from '@/lib/i18n';
+import { __, translatable } from '@/lib/i18n';
 import { calendar as calendarPage } from '@/routes';
 import {
     destroy as destroyFocusItem,
-    reorder,
     status as updateFocusItemStatus,
 } from '@/routes/focus-items';
 import type {
@@ -64,146 +63,6 @@ defineOptions({
 });
 
 /**
- * The focus item list in its display order. Reordering shows at once, before the server has
- * saved it; the next props from the server replace it.
- */
-const orderedFocusItems = ref<FocusItemSummary[]>([...props.focusItems]);
-
-watch(
-    () => props.focusItems,
-    (focusItems) => {
-        orderedFocusItems.value = [...focusItems];
-    },
-);
-
-/** Where a focus item dragged within the list would land: an index from 0 to the list's length. */
-const dropIndex = ref<number | null>(null);
-let draggedFocusItemId: number | null = null;
-
-/** The pointer position FullCalendar's drag events carry. */
-type DragPointer = { pageX: number; pageY: number; subjectEl: EventTarget };
-
-/** The insertion index at the pointer, or null when it is outside the list. */
-function insertionIndexAt(pointer: DragPointer): number | null {
-    const list = focusList.value;
-
-    if (!list) {
-        return null;
-    }
-
-    const x = pointer.pageX - window.scrollX;
-    const y = pointer.pageY - window.scrollY;
-    const bounds = list.getBoundingClientRect();
-
-    if (
-        x < bounds.left ||
-        x > bounds.right ||
-        y < bounds.top ||
-        y > bounds.bottom
-    ) {
-        return null;
-    }
-
-    const items = [...list.querySelectorAll<HTMLElement>('.focus-draggable')];
-    const index = items.findIndex((item) => {
-        const rect = item.getBoundingClientRect();
-
-        return y < rect.top + rect.height / 2;
-    });
-
-    return index === -1 ? items.length : index;
-}
-
-/** Whether dropping at the index would move the dragged focus item at all. */
-function movesItem(index: number | null): index is number {
-    const from = orderedFocusItems.value.findIndex(
-        (item) => item.id === draggedFocusItemId,
-    );
-
-    return (
-        index !== null && from !== -1 && index !== from && index !== from + 1
-    );
-}
-
-/** Move the dragged focus item to the index, and save the list's new order. */
-function dropInList(index: number): void {
-    const items = [...orderedFocusItems.value];
-    const from = items.findIndex((item) => item.id === draggedFocusItemId);
-    const [moved] = items.splice(from, 1);
-    items.splice(index > from ? index - 1 : index, 0, moved);
-    orderedFocusItems.value = items;
-
-    router.visit(reorder(), {
-        data: { ids: items.map((item) => item.id) },
-        only: ['focusItems'],
-        preserveScroll: true,
-        preserveState: true,
-        onError: () => {
-            orderedFocusItems.value = [...props.focusItems];
-        },
-    });
-}
-
-/**
- * The focus item list lives in the drawer (teleported with `defer`), so make its items
- * draggable once the list element exists, and again if it is re-created. One drag does both:
- * dropped on the calendar it plans a time box, dropped in the list it reorders the list.
- */
-const focusList = ref<HTMLElement | null>(null);
-let draggable: Draggable | null = null;
-
-function listenForReordering(dragging: Draggable['dragging']): void {
-    dragging.emitter.on('dragstart', (pointer: DragPointer) => {
-        draggedFocusItemId = Number(
-            (pointer.subjectEl as HTMLElement).dataset.focusId,
-        );
-    });
-    dragging.emitter.on('dragmove', (pointer: DragPointer) => {
-        const index = insertionIndexAt(pointer);
-        dropIndex.value = movesItem(index) ? index : null;
-    });
-    dragging.emitter.on('pointerup', () => {
-        if (dropIndex.value !== null) {
-            // Dropped in its new place, so the dragged copy shouldn't fly back.
-            dragging.setMirrorNeedsRevert(false);
-            dropInList(dropIndex.value);
-        }
-    });
-    dragging.emitter.on('dragend', () => {
-        dropIndex.value = null;
-        draggedFocusItemId = null;
-    });
-}
-
-watch(
-    focusList,
-    (element) => {
-        draggable?.destroy();
-        draggable = element
-            ? new Draggable(element, {
-                  // Finished (closed) focus items can't be planned or dragged any more.
-                  itemSelector:
-                      '.focus-draggable:not(.focus-draggable--closed)',
-                  eventData: (item: HTMLElement) => ({
-                      title: item.dataset.focusTitle ?? '',
-                      duration: { minutes: props.calendar.newItemMinutes },
-                      extendedProps: {
-                          focusItemId: Number(item.dataset.focusId),
-                      },
-                  }),
-              })
-            : null;
-
-        if (draggable) {
-            listenForReordering(draggable.dragging);
-        }
-    },
-    { flush: 'post' },
-);
-
-onBeforeUnmount(() => draggable?.destroy());
-
-/**
  * The focus item dialog, opened by selecting a block in the calendar, or by double-clicking
  * a time box in the calendar or a focus item in the list.
  */
@@ -226,6 +85,11 @@ function openTimeboxItem(timeboxItem: TimeboxItem): void {
 
 function openFocusItem(focusItem: FocusItemSummary): void {
     openDialog({ focusItem });
+}
+
+/** "Add sub item" in a focus item's menu: a new focus item under it. */
+function addSubItem(focusItem: FocusItemSummary): void {
+    openDialog({ parent: { id: focusItem.id, title: focusItem.title } });
 }
 
 /** The list's add button: a new focus item without a time box, which goes to the end of the list. */
@@ -251,10 +115,6 @@ function pickDate(date: string | null): void {
 }
 
 const $q = useQuasar();
-
-function isClosed(focusItem: FocusItemSummary): boolean {
-    return focusItem.status === 'closed';
-}
 
 /** The checkbox ticks a focus item as finished (closed), or unticks it, which opens it again. */
 function setClosed(focusItem: FocusItemSummary, closed: boolean): void {
@@ -298,17 +158,6 @@ function confirmDelete(focusItem: FocusItemSummary): void {
                 }),
         });
     });
-}
-
-/** The day of a due date ("YYYY-MM-DD HH:mm"). */
-function formatDueDate(dueAt: string): string {
-    return new Date(`${dueAt.slice(0, 10)}T00:00:00`).toLocaleDateString(
-        dateLocale(),
-        {
-            day: 'numeric',
-            month: 'short',
-        },
-    );
 }
 </script>
 
@@ -360,94 +209,19 @@ function formatDueDate(dueAt: string): string {
                 >
                     {{
                         __(
-                            'Drag a focus item into the calendar or to another place in the list, or double-click it to edit it.',
+                            'Drag a focus item into the calendar, between items to move it, or onto an item to make it a sub item. Double-click to edit, right-click for more.',
                         )
                     }}
                 </div>
 
-                <div ref="focusList">
-                    <q-list dense>
-                        <q-item
-                            v-for="(focusItem, index) in orderedFocusItems"
-                            :key="focusItem.id"
-                            class="focus-draggable"
-                            :class="{
-                                'focus-draggable--closed': isClosed(focusItem),
-                                'focus-draggable--drop-before':
-                                    dropIndex === index,
-                                'focus-draggable--drop-after':
-                                    dropIndex === orderedFocusItems.length &&
-                                    index === orderedFocusItems.length - 1,
-                            }"
-                            :data-focus-id="focusItem.id"
-                            :data-focus-title="focusItem.title"
-                            data-test="focus-draggable"
-                            @dblclick="openFocusItem(focusItem)"
-                        >
-                            <q-item-section
-                                avatar
-                                class="focus-draggable__handle"
-                            >
-                                <q-icon name="drag_indicator" size="xs" />
-                            </q-item-section>
-                            <q-item-section>
-                                <q-item-label
-                                    lines="2"
-                                    :class="{
-                                        'text-strike text-muted':
-                                            isClosed(focusItem),
-                                    }"
-                                    >{{ focusItem.title }}</q-item-label
-                                >
-                                <q-item-label v-if="focusItem.dueAt" caption>
-                                    {{
-                                        __('Due :date', {
-                                            date: formatDueDate(
-                                                focusItem.dueAt,
-                                            ),
-                                        })
-                                    }}
-                                </q-item-label>
-                            </q-item-section>
-                            <!-- .stop: a quick second click on these shouldn't open the focus item dialog. -->
-                            <q-item-section side @dblclick.stop>
-                                <div class="row no-wrap items-center">
-                                    <q-checkbox
-                                        dense
-                                        size="sm"
-                                        :model-value="isClosed(focusItem)"
-                                        :aria-label="__('Finished')"
-                                        data-test="focus-item-finished"
-                                        @update:model-value="
-                                            (closed: boolean) =>
-                                                setClosed(focusItem, closed)
-                                        "
-                                    >
-                                        <q-tooltip>{{
-                                            __('Finished')
-                                        }}</q-tooltip>
-                                    </q-checkbox>
-                                    <q-btn
-                                        v-if="focusItem.canDelete"
-                                        flat
-                                        round
-                                        dense
-                                        size="sm"
-                                        icon="delete_outline"
-                                        class="text-muted q-ml-xs"
-                                        :aria-label="__('Delete focus item')"
-                                        data-test="focus-item-delete"
-                                        @click="confirmDelete(focusItem)"
-                                    >
-                                        <q-tooltip>{{
-                                            __('Delete focus item')
-                                        }}</q-tooltip>
-                                    </q-btn>
-                                </div>
-                            </q-item-section>
-                        </q-item>
-                    </q-list>
-                </div>
+                <FocusItemTree
+                    :focus-items="focusItems"
+                    :new-item-minutes="calendar.newItemMinutes"
+                    @open="openFocusItem"
+                    @add-sub-item="addSubItem"
+                    @set-closed="setClosed"
+                    @delete="confirmDelete"
+                />
 
                 <div
                     v-if="!focusItems.length"
@@ -505,22 +279,5 @@ function formatDueDate(dueAt: string): string {
 .calendar-main {
     height: calc(100vh - 51px - 32px);
     overflow: hidden;
-}
-
-/* Where a focus item dragged within the list will land. */
-.focus-draggable--drop-before {
-    box-shadow: inset 0 2px 0 var(--q-primary);
-}
-
-.focus-draggable--drop-after {
-    box-shadow: inset 0 -2px 0 var(--q-primary);
-}
-
-.focus-draggable {
-    cursor: grab;
-}
-
-.focus-draggable__handle {
-    min-width: 28px;
 }
 </style>

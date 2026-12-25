@@ -3,13 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Enums\FocusStatus;
-use App\Http\Requests\ReorderFocusItemsRequest;
+use App\Http\Requests\MoveFocusItemRequest;
 use App\Http\Requests\StoreFocusItemRequest;
 use App\Http\Requests\UpdateFocusItemRequest;
 use App\Http\Requests\UpdateFocusItemStatusRequest;
 use App\Models\FocusItem;
 use App\Models\TimeboxItem;
 use App\Models\User;
+use App\Support\FocusItemTree;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -17,7 +18,7 @@ use Inertia\Inertia;
 
 /**
  * Creates and edits focus items from the calendar page's focus item dialog, and ticks off, deletes and
- * reorders them in the focus item list.
+ * moves them in the focus item tree.
  */
 class FocusItemController extends Controller
 {
@@ -108,22 +109,88 @@ class FocusItemController extends Controller
     }
 
     /**
-     * Number the user's focus items from 1 in the order of the list they dragged into shape.
+     * Move a focus item, with its sub items, under a new parent or to the top level of the user's list, behind
+     * the anchor (or first), and number its new and old siblings from 1. Top-level order is the user's own, so
+     * other users' lists keep theirs.
      */
-    public function reorder(ReorderFocusItemsRequest $request): RedirectResponse
+    public function move(MoveFocusItemRequest $request, FocusItem $focusItem): RedirectResponse
     {
         /** @var User $user */
         $user = $request->user();
+        $parentId = $request->filled('parent_id') ? $request->integer('parent_id') : null;
+        $afterId = $request->filled('after_id') ? $request->integer('after_id') : null;
 
-        /** @var list<int> $ids */
-        $ids = $request->validated('ids');
+        DB::transaction(function () use ($user, $focusItem, $parentId, $afterId): void {
+            $oldParentId = $focusItem->parent_id;
 
-        DB::transaction(function () use ($user, $ids): void {
-            foreach ($ids as $index => $id) {
-                $user->focusItems()->whereKey($id)->update(['display_order' => $index + 1]);
+            if ($parentId === null) {
+                $topLevelIds = FocusItemTree::for($user)->topLevelIds();
+                $ids = array_values(array_diff($topLevelIds, [$focusItem->id]));
+
+                // An item already at the top level only changes place: one under a parent the user can't see
+                // stays there, in its creator's tree.
+                if (! in_array($focusItem->id, $topLevelIds, true)) {
+                    $focusItem->update(['parent_id' => null]);
+                }
+
+                foreach (self::insertAfter($ids, $focusItem->id, $afterId) as $index => $id) {
+                    $user->focusItemListPositions()->updateOrCreate(['focus_item_id' => $id], ['position' => $index + 1]);
+                }
+            } else {
+                $ids = self::childIds($parentId, except: $focusItem->id);
+                $focusItem->update(['parent_id' => $parentId]);
+                self::number(self::insertAfter($ids, $focusItem->id, $afterId));
+                $user->focusItemListPositions()->where('focus_item_id', $focusItem->id)->delete();
+            }
+
+            if ($oldParentId !== null && $oldParentId !== $focusItem->parent_id) {
+                self::number(self::childIds($oldParentId));
             }
         });
 
         return back();
+    }
+
+    /**
+     * The ids of the parent's sub items in their order.
+     *
+     * @return list<int>
+     */
+    private static function childIds(int $parentId, ?int $except = null): array
+    {
+        /** @var list<int> */
+        return FocusItem::query()
+            ->where('parent_id', $parentId)
+            ->when($except !== null, fn ($query) => $query->whereKeyNot($except))
+            ->orderBy('position')
+            ->orderBy('id')
+            ->pluck('id')
+            ->all();
+    }
+
+    /**
+     * The ids with the id inserted behind the anchor, or first without one.
+     *
+     * @param  list<int>  $ids
+     * @return list<int>
+     */
+    private static function insertAfter(array $ids, int $id, ?int $afterId): array
+    {
+        $index = $afterId === null ? 0 : (int) array_search($afterId, $ids, true) + 1;
+        array_splice($ids, $index, 0, [$id]);
+
+        return $ids;
+    }
+
+    /**
+     * Number sub items from 1 in the given order.
+     *
+     * @param  list<int>  $ids
+     */
+    private static function number(array $ids): void
+    {
+        foreach ($ids as $index => $id) {
+            FocusItem::query()->whereKey($id)->update(['position' => $index + 1]);
+        }
     }
 }

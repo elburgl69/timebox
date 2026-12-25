@@ -22,8 +22,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('appointments', [AppointmentController::class, 'destroy'])->name('appointments.destroy');
 
     Route::post('focus-items', [FocusItemController::class, 'store'])->name('focus-items.store');
-    Route::put('focus-items/order', [FocusItemController::class, 'reorder'])->name('focus-items.reorder');
     Route::patch('focus-items/{focusItem}', [FocusItemController::class, 'update'])->name('focus-items.update');
+    Route::patch('focus-items/{focusItem}/move', [FocusItemController::class, 'move'])->name('focus-items.move');
     Route::patch('focus-items/{focusItem}/status', [FocusItemController::class, 'updateStatus'])->name('focus-items.status');
     Route::delete('focus-items/{focusItem}', [FocusItemController::class, 'destroy'])->name('focus-items.destroy');
 

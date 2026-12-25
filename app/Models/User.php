@@ -89,6 +89,26 @@ class User extends Authenticatable implements PasskeyUser
     }
 
     /**
+     * The focus items this user is assigned to or created: the items in their focus item list.
+     *
+     * @return Builder<FocusItem>
+     */
+    public function visibleFocusItems(): Builder
+    {
+        return FocusItem::query()->where(fn (Builder $query) => $query->where('user_id', $this->id)->orWhere('creating_user_id', $this->id));
+    }
+
+    /**
+     * Where the top-level items of this user's focus item list stand.
+     *
+     * @return HasMany<FocusItemListPosition, $this>
+     */
+    public function focusItemListPositions(): HasMany
+    {
+        return $this->hasMany(FocusItemListPosition::class);
+    }
+
+    /**
      * The user's personal timebox calendar.
      *
      * @return HasOne<TimeboxCalendar, $this>
