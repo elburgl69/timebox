@@ -27,26 +27,37 @@ trait FocusItemValidationRules
             'status' => ['required', Rule::enum(FocusStatus::class)],
             'is_group' => ['required', 'boolean'],
             'user_id' => ['required', 'integer', Rule::in($user->assignableUsers()->pluck('id')->all())],
-            'parent_id' => [
-                'nullable',
-                'integer',
-                function (string $attribute, mixed $value, Closure $fail) use ($user, $focusItem): void {
-                    $parent = FocusItem::query()
-                        ->whereKey($value)
-                        ->where(fn ($query) => $query->where('user_id', $user->id)->orWhere('creating_user_id', $user->id))
-                        ->first();
+            'parent_id' => $this->parentRules($user, $focusItem),
+        ];
+    }
 
-                    if ($parent === null) {
-                        $fail('validation.exists')->translate();
+    /**
+     * Get the validation rules for a focus item's parent: a focus item the user created or is assigned, but
+     * never the focus item itself or one of its own sub items.
+     *
+     * @return array<int, Closure|string>
+     */
+    protected function parentRules(User $user, ?FocusItem $focusItem = null): array
+    {
+        return [
+            'nullable',
+            'integer',
+            function (string $attribute, mixed $value, Closure $fail) use ($user, $focusItem): void {
+                $parent = FocusItem::query()
+                    ->whereKey($value)
+                    ->where(fn ($query) => $query->where('user_id', $user->id)->orWhere('creating_user_id', $user->id))
+                    ->first();
 
-                        return;
-                    }
+                if ($parent === null) {
+                    $fail('validation.exists')->translate();
 
-                    if ($focusItem !== null && $this->isOwnOrSubItem($parent, $focusItem)) {
-                        $fail(__('A focus item cannot be a sub item of itself or of its own sub items.'));
-                    }
-                },
-            ],
+                    return;
+                }
+
+                if ($focusItem !== null && $this->isOwnOrSubItem($parent, $focusItem)) {
+                    $fail(__('A focus item cannot be a sub item of itself or of its own sub items.'));
+                }
+            },
         ];
     }
 

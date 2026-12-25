@@ -82,8 +82,19 @@ export type FocusItemDetails = {
     dueAt: string | null;
 };
 
-/** An open focus item in the calendar page's drawer panel. */
+/**
+ * A focus item in the calendar page's drawer panel: the user's assigned and created focus items, as a tree
+ * flattened depth first (see `lib/focusTree.ts`).
+ */
 export type FocusItemSummary = FocusItemDetails & {
+    depth: number;
+    /** The item it is shown under, or null at the top level; its parent may be one the user can't see. */
+    treeParentId: number | null;
+    hasChildren: boolean;
+    assigneeName: string;
+    /** Only the user's own focus items can be planned in their calendar. */
+    isAssignedToMe: boolean;
+    canEdit: boolean;
     /** Only the user who created a focus item may delete it. */
     canDelete: boolean;
 };
@@ -114,6 +125,8 @@ export type FocusItemDialogTarget = {
     timeboxItem?: TimeboxItem | null;
     /** The block selected in the calendar, which gets a time box for the new focus item. */
     selection?: CalendarSelection | null;
+    /** The focus item a new focus item becomes a sub item of. */
+    parent?: { id: number; title: string } | null;
 };
 
 /** The timebox settings (requirement 5.7) as the settings pages edit them. */

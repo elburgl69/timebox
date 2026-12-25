@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { router, useForm, usePage } from '@inertiajs/vue3';
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { formatTimeRange } from '@/lib/calendar';
+import { subtreeIds } from '@/lib/focusTree';
 import { __ } from '@/lib/i18n';
 import { store, update } from '@/routes/focus-items';
 import { destroy } from '@/routes/timebox-items';
@@ -16,7 +17,7 @@ import type {
 const props = defineProps<{
     /** What the dialog was opened for; see FocusItemDialogTarget. */
     target: FocusItemDialogTarget | null;
-    /** The user's open focus items, offered as parents. */
+    /** The user's focus items as a tree, offered as parents. */
     focusItems: FocusItemSummary[];
     assignees: Assignee[];
     statuses: FocusStatusOption[];
@@ -44,6 +45,10 @@ const focusItem = computed(
 );
 const timeboxItem = computed(() => props.target?.timeboxItem ?? null);
 const selection = computed(() => props.target?.selection ?? null);
+/** The focus item a new focus item becomes a sub item of. */
+const parent = computed(() =>
+    focusItem.value ? null : (props.target?.parent ?? null),
+);
 
 /** The day and times of the selected block or the time box, shown under the heading. */
 const timeRange = computed(() => {
@@ -93,7 +98,7 @@ watch(
             status: item?.status ?? 'open',
             is_group: item?.isGroup ?? false,
             user_id: item?.userId ?? page.props.auth.user.id,
-            parent_id: item?.parentId ?? null,
+            parent_id: item?.parentId ?? parent.value?.id ?? null,
         });
         form.reset();
         form.clearErrors();
@@ -101,11 +106,36 @@ watch(
     { immediate: true },
 );
 
-/** The user's other open focus items, plus the current parent if it isn't one of them. */
+/** A focus item's place in the tree, as "Website › Texts › Draft". */
+function pathOf(id: number): string {
+    const byId = new Map(props.focusItems.map((item) => [item.id, item]));
+    const titles: string[] = [];
+
+    for (
+        let item = byId.get(id);
+        item && titles.length <= byId.size;
+        item = item.treeParentId ? byId.get(item.treeParentId) : undefined
+    ) {
+        titles.unshift(item.title);
+    }
+
+    return titles.join(' › ');
+}
+
+/**
+ * The user's focus items with their place in the tree, except the focus item itself and its sub items, plus the
+ * current parent if it isn't one of them.
+ */
 const parentOptions = computed(() => {
+    const excluded = focusItem.value
+        ? subtreeIds(props.focusItems, focusItem.value.id)
+        : new Set<number>();
     const options = props.focusItems
-        .filter((candidate) => candidate.id !== focusItem.value?.id)
-        .map((candidate) => ({ value: candidate.id, label: candidate.title }));
+        .filter((candidate) => !excluded.has(candidate.id))
+        .map((candidate) => ({
+            value: candidate.id,
+            label: pathOf(candidate.id),
+        }));
     const parentId = focusItem.value?.parentId;
 
     if (parentId && !options.some((option) => option.value === parentId)) {
@@ -133,7 +163,13 @@ const assigneeOptions = computed(() => {
     return options;
 });
 
-function save(): void {
+const titleInput = ref<{ focus: () => void } | null>(null);
+
+/**
+ * Save the focus item. "Save and add another" keeps the dialog open for the next new focus item, with the same
+ * parent and assignee, to split a focus item up or hand out several in a row.
+ */
+function save(addAnother = false): void {
     const timeboxFields = focusItem.value
         ? {}
         : selection.value
@@ -152,7 +188,22 @@ function save(): void {
         preserveScroll: true,
         preserveState: true,
         onSuccess: () => {
-            isOpen.value = false;
+            if (!addAnother) {
+                isOpen.value = false;
+
+                return;
+            }
+
+            form.defaults({
+                ...form.data(),
+                title: '',
+                description: '',
+                due_at: null,
+                status: 'open',
+                is_group: false,
+            });
+            form.reset();
+            nextTick(() => titleInput.value?.focus());
         },
     });
 }
@@ -185,7 +236,7 @@ function deleteTimeboxItem(): void {
         @hide="emit('hide')"
     >
         <q-card style="width: 560px; max-width: 92vw">
-            <q-form @submit="save">
+            <q-form @submit="save()">
                 <q-card-section>
                     <div class="text-h6">
                         {{
@@ -193,6 +244,13 @@ function deleteTimeboxItem(): void {
                                 ? __('Edit focus item')
                                 : __('New focus item')
                         }}
+                    </div>
+                    <div
+                        v-if="parent"
+                        class="text-body2 text-muted"
+                        data-test="focus-item-parent-title"
+                    >
+                        {{ __('Sub item of :title', { title: parent.title }) }}
                     </div>
                     <div
                         v-if="timeRange"
@@ -205,6 +263,7 @@ function deleteTimeboxItem(): void {
 
                 <q-card-section class="q-pt-none q-gutter-y-sm">
                     <q-input
+                        ref="titleInput"
                         v-model="form.title"
                         outlined
                         autofocus
@@ -374,6 +433,16 @@ function deleteTimeboxItem(): void {
                     />
                     <q-space />
                     <q-btn v-close-popup flat no-caps :label="__('Cancel')" />
+                    <q-btn
+                        v-if="!focusItem && !selection && !timeboxItem"
+                        outline
+                        no-caps
+                        color="primary"
+                        :label="__('Save and add another')"
+                        data-test="focus-item-save-another"
+                        :loading="form.processing"
+                        @click="save(true)"
+                    />
                     <q-btn
                         type="submit"
                         unelevated

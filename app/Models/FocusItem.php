@@ -21,11 +21,11 @@ use Illuminate\Support\Carbon;
  * @property bool $is_group
  * @property Carbon|null $due_at
  * @property FocusStatus $status
- * @property int $display_order Position in the assignee's focus item list, from 1.
+ * @property int $position Position among its parent's sub items, from 1.
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['parent_id', 'creating_user_id', 'user_id', 'title', 'description', 'is_group', 'due_at', 'status', 'display_order'])]
+#[Fillable(['parent_id', 'creating_user_id', 'user_id', 'title', 'description', 'is_group', 'due_at', 'status', 'position'])]
 class FocusItem extends Model
 {
     /** @use HasFactory<FocusItemFactory> */
@@ -35,29 +35,30 @@ class FocusItem extends Model
     public const string DUE_AT_FORMAT = 'Y-m-d H:i';
 
     /**
-     * A new focus item, or one assigned to another user, goes to the end of its assignee's list.
+     * A new sub item, or one given another parent, goes to the end of its parent's sub items. Top-level items
+     * are ordered per user in `focus_item_list_positions`.
      */
     protected static function booted(): void
     {
         static::creating(function (FocusItem $focusItem): void {
-            if (! $focusItem->display_order) {
-                $focusItem->display_order = self::nextDisplayOrder($focusItem->user_id);
+            if ($focusItem->parent_id !== null && ! $focusItem->position) {
+                $focusItem->position = self::nextPosition($focusItem->parent_id);
             }
         });
 
         static::updating(function (FocusItem $focusItem): void {
-            if ($focusItem->isDirty('user_id') && ! $focusItem->isDirty('display_order')) {
-                $focusItem->display_order = self::nextDisplayOrder($focusItem->user_id);
+            if ($focusItem->isDirty('parent_id') && ! $focusItem->isDirty('position')) {
+                $focusItem->position = $focusItem->parent_id === null ? 0 : self::nextPosition($focusItem->parent_id);
             }
         });
     }
 
     /**
-     * The position after the last focus item in the user's list.
+     * The position after the last sub item of the parent.
      */
-    public static function nextDisplayOrder(int $userId): int
+    public static function nextPosition(int $parentId): int
     {
-        return (int) self::query()->where('user_id', $userId)->max('display_order') + 1;
+        return (int) self::query()->where('parent_id', $parentId)->max('position') + 1;
     }
 
     /**
@@ -69,7 +70,7 @@ class FocusItem extends Model
     {
         return [
             'is_group' => 'boolean',
-            'display_order' => 'integer',
+            'position' => 'integer',
             'due_at' => 'datetime',
             'status' => FocusStatus::class,
         ];

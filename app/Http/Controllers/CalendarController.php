@@ -8,6 +8,7 @@ use App\Models\FocusItem;
 use App\Models\TimeboxItem;
 use App\Models\User;
 use App\Support\CalendarWindow;
+use App\Support\FocusItemTree;
 use App\Support\Microsoft\Appointment;
 use App\Support\Microsoft\CalendarConnectionExpired;
 use App\Support\Microsoft\OutlookCalendar;
@@ -71,17 +72,18 @@ class CalendarController extends Controller
                     'focusItem' => $item->focusItem ? self::focusItemDetails($item->focusItem) : null,
                 ])
                 ->all(),
-            // Closed focus items stay in the list, ticked, so they can be unticked or deleted.
-            'focusItems' => fn (): array => $user->focusItems()
-                ->with('parent')
-                ->orderBy('display_order')
-                ->orderBy('id')
-                ->get()
-                ->map(fn (FocusItem $focusItem): array => [
-                    ...self::focusItemDetails($focusItem),
-                    'canDelete' => $user->can('delete', $focusItem),
-                ])
-                ->all(),
+            // The user's assigned and created focus items as a tree. Closed ones stay, ticked, so they can be
+            // unticked or deleted.
+            'focusItems' => fn (): array => array_map(fn (array $row): array => [
+                ...self::focusItemDetails($row['item']),
+                'depth' => $row['depth'],
+                'treeParentId' => $row['treeParentId'],
+                'hasChildren' => $row['hasChildren'],
+                'assigneeName' => $row['item']->user->name,
+                'isAssignedToMe' => $row['item']->user_id === $user->id,
+                'canEdit' => $user->can('update', $row['item']),
+                'canDelete' => $user->can('delete', $row['item']),
+            ], FocusItemTree::for($user)->rows()),
             'assignees' => fn (): array => $user->assignableUsers()
                 ->orderBy('name')
                 ->get(['id', 'name'])

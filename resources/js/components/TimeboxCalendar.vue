@@ -309,6 +309,8 @@ const options = computed<CalendarOptions>(() => ({
     events: events.value,
     eventDrop: saveMovedEvent,
     eventResize: saveMovedEvent,
+    // Only the user's own focus items can be planned in their calendar, not ones assigned to others.
+    dropAccept: '.focus-draggable--mine',
     eventReceive: planDroppedFocusItem,
     select: selectBlock,
     eventDidMount: tagEventElement,

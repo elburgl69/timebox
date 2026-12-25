@@ -236,6 +236,7 @@
     "Focus item created.": "Focusitem aangemaakt.",
     "Focus item saved.": "Focusitem opgeslagen.",
     "A focus item cannot be a sub item of itself or of its own sub items.": "Een focusitem kan geen subitem zijn van zichzelf of van zijn eigen subitems.",
+    "A focus item can only be placed next to another item at the same level.": "Een focusitem kan alleen naast een ander item op hetzelfde niveau worden geplaatst.",
     "Open": "Open",
     "On hold": "In de wacht",
     "Awaiting external input": "Wacht op externe input",
@@ -252,7 +253,6 @@
     "Parent focus item": "Bovenliggend focusitem",
     "Group focus item": "Groepsfocusitem",
     "Create": "Aanmaken",
-    "Drag a focus item into the calendar or to another place in the list, or double-click it to edit it.": "Sleep een focusitem naar de agenda of naar een andere plek in de lijst, of dubbelklik erop om het te bewerken.",
     "Decline \":title\"? It leaves your Outlook calendar and the organiser is told you declined.": "\":title\" afwijzen? De afspraak verdwijnt uit je Outlook-agenda en de organisator hoort dat je hebt afgewezen.",
     "Delete \":title\" from Outlook? The attendees get a cancellation.": "\":title\" uit Outlook verwijderen? De deelnemers krijgen een annulering.",
     "Delete \":title\" from Outlook?": "\":title\" uit Outlook verwijderen?",
@@ -309,5 +309,16 @@
     "Delete \":title\"? Its sub items and the time boxes planned for it are deleted too.": "\":title\" verwijderen? De subitems en de tijdblokken die ervoor gepland zijn, worden ook verwijderd.",
     "The focus item could not be changed.": "Het focusitem kon niet worden gewijzigd.",
     "The focus item could not be deleted.": "Het focusitem kon niet worden verwijderd.",
-    "Focus item deleted.": "Focusitem verwijderd."
+    "Focus item deleted.": "Focusitem verwijderd.",
+    "Drag a focus item into the calendar, between items to move it, or onto an item to make it a sub item. Double-click to edit, right-click for more.": "Sleep een focusitem naar de agenda, tussen andere items om het te verplaatsen, of op een item om er een subitem van te maken. Dubbelklik om te bewerken, rechtsklik voor meer.",
+    "The focus item could not be moved.": "Het focusitem kon niet worden verplaatst.",
+    "Hide sub items": "Subitems verbergen",
+    "Show sub items": "Subitems tonen",
+    "More actions": "Meer acties",
+    "↳ :title becomes a sub item": "↳ :title wordt een subitem",
+    "Add sub item": "Subitem toevoegen",
+    "Edit": "Bewerken",
+    "Move up a level": "Een niveau hoger",
+    "Sub item of :title": "Subitem van :title",
+    "Save and add another": "Opslaan en nog een"
 }
