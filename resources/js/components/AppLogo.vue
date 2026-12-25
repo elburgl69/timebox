@@ -11,13 +11,10 @@ const name = usePage().props.name;
 
 <template>
     <div class="row items-center no-wrap">
-        <q-avatar
-            :size="size"
-            rounded
-            color="primary"
-            text-color="white"
-            icon="calendar_month"
-        />
+        <!-- The application icon, also the favicon: a calendar with one time box in teal. -->
+        <q-avatar :size="size" square>
+            <img src="/favicon.svg" alt="" />
+        </q-avatar>
         <span v-if="showName" class="q-ml-sm text-weight-bold ellipsis">
             {{ name }}
         </span>
