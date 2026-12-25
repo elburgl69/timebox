@@ -15,6 +15,8 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property bool $require_two_factor
  * @property bool $registration_open
+ * @property int $invitation_valid_days How long an invitation link works
+ * @property int|null $default_organisation_seat_limit The seat limit new organisations get; null is unlimited
  * @property int $default_new_item_minutes
  * @property int $default_calendar_interval_minutes
  * @property int $default_calendar_days
@@ -29,6 +31,8 @@ use Illuminate\Support\Carbon;
 #[Fillable([
     'require_two_factor',
     'registration_open',
+    'invitation_valid_days',
+    'default_organisation_seat_limit',
     'default_new_item_minutes',
     'default_calendar_interval_minutes',
     'default_calendar_days',
@@ -81,6 +85,8 @@ class ApplicationSetting extends Model
         return [
             'require_two_factor' => $this->require_two_factor,
             'registration_open' => $this->registration_open,
+            'invitation_valid_days' => $this->invitation_valid_days,
+            'default_organisation_seat_limit' => $this->default_organisation_seat_limit,
             ...collect($this->newUserSettingDefaults())
                 ->mapWithKeys(fn (mixed $value, string $key): array => [self::DEFAULTS_PREFIX.$key => $value])
                 ->all(),
@@ -97,6 +103,8 @@ class ApplicationSetting extends Model
         return [
             'require_two_factor' => 'boolean',
             'registration_open' => 'boolean',
+            'invitation_valid_days' => 'integer',
+            'default_organisation_seat_limit' => 'integer',
             'default_new_item_minutes' => 'integer',
             'default_calendar_interval_minutes' => 'integer',
             'default_calendar_days' => 'integer',

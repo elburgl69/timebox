@@ -183,7 +183,33 @@ class User extends Authenticatable implements PasskeyUser
     }
 
     /**
-     * The organisations this user belongs to; the pivot's is_admin marks administrators.
+     * The organisation this user belongs to, if any: a user belongs to at most one.
+     */
+    public function organisation(): ?Organisation
+    {
+        return $this->organisations()->first();
+    }
+
+    /**
+     * Whether this user is an administrator of their organisation.
+     */
+    public function isOrganisationAdmin(): bool
+    {
+        return $this->organisations()->wherePivot('is_admin', true)->exists();
+    }
+
+    /**
+     * The invitations for this user's email address that can still be accepted.
+     *
+     * @return Builder<Invitation>
+     */
+    public function pendingInvitations(): Builder
+    {
+        return Invitation::query()->open()->forEmail($this->email);
+    }
+
+    /**
+     * The organisations this user belongs to (at most one); the pivot's is_admin marks administrators.
      *
      * @return BelongsToMany<Organisation, $this, OrganisationMembership>
      */
@@ -191,7 +217,7 @@ class User extends Authenticatable implements PasskeyUser
     {
         return $this->belongsToMany(Organisation::class)
             ->using(OrganisationMembership::class)
-            ->withPivot('is_admin')
+            ->withPivot('is_admin', 'can_create_groups')
             ->withTimestamps();
     }
 

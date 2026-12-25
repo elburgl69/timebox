@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -14,14 +15,31 @@ use Illuminate\Support\Carbon;
  *
  * @property int $id
  * @property string $name
+ * @property int|null $seat_limit How many members (and open invitations) it may have; null is unlimited (requirement 1.8, without payment yet)
+ * @property bool $members_can_create_groups Whether new members may create groups (requirement 1.12)
+ * @property bool $members_can_invite_outsiders Whether members may invite people outside the organisation to groups (requirement 1.13)
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name'])]
+#[Fillable(['name', 'seat_limit', 'members_can_create_groups', 'members_can_invite_outsiders'])]
 class Organisation extends Model
 {
     /** @use HasFactory<OrganisationFactory> */
     use HasFactory;
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'seat_limit' => 'integer',
+            'members_can_create_groups' => 'boolean',
+            'members_can_invite_outsiders' => 'boolean',
+        ];
+    }
 
     /**
      * The users in the organisation; the pivot's is_admin marks administrators.
@@ -32,7 +50,7 @@ class Organisation extends Model
     {
         return $this->belongsToMany(User::class)
             ->using(OrganisationMembership::class)
-            ->withPivot('is_admin')
+            ->withPivot('is_admin', 'can_create_groups')
             ->withTimestamps();
     }
 
@@ -44,5 +62,36 @@ class Organisation extends Model
     public function admins(): BelongsToMany
     {
         return $this->members()->wherePivot('is_admin', true);
+    }
+
+    /**
+     * The invitations to join the organisation, in any state.
+     *
+     * @return MorphMany<Invitation, $this>
+     */
+    public function invitations(): MorphMany
+    {
+        return $this->morphMany(Invitation::class, 'invitable');
+    }
+
+    /**
+     * The seats taken: members, and invitations that can still be accepted.
+     */
+    public function seatsUsed(): int
+    {
+        return $this->members()->count() + $this->invitations()->open()->count();
+    }
+
+    public function hasFreeSeat(): bool
+    {
+        return $this->seat_limit === null || $this->seatsUsed() < $this->seat_limit;
+    }
+
+    /**
+     * Whether this member is the organisation's only administrator, who can't step down (requirement 1.9).
+     */
+    public function isLastAdmin(User $user): bool
+    {
+        return $this->admins()->count() === 1 && $this->admins()->whereKey($user->id)->exists();
     }
 }

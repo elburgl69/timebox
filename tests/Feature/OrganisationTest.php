@@ -25,3 +25,10 @@ test('a user can only be a member of an organisation once', function () {
     $organisation->members()->attach($user);
     $organisation->members()->attach($user);
 })->throws(UniqueConstraintViolationException::class);
+
+test('a user can belong to only one organisation', function () {
+    $user = User::factory()->create();
+
+    Organisation::factory()->create()->members()->attach($user);
+    Organisation::factory()->create()->members()->attach($user);
+})->throws(UniqueConstraintViolationException::class);

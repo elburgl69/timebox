@@ -12,6 +12,7 @@ use Illuminate\Support\Carbon;
  * @property int $organisation_id
  * @property int $user_id
  * @property bool $is_admin
+ * @property bool $can_create_groups Whether the member may create groups (requirement 1.12)
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -40,6 +41,7 @@ class OrganisationMembership extends Pivot
     {
         return [
             'is_admin' => 'boolean',
+            'can_create_groups' => 'boolean',
         ];
     }
 }

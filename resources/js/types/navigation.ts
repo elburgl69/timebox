@@ -11,11 +11,13 @@ export type NavItem = {
     /** A Material Icons name, e.g. "calendar_month". */
     icon?: string;
     isActive?: boolean;
+    /** The path the item is active for, including the pages below it, when that differs from href. */
+    section?: string;
 };
 
-/** A page-specific panel shown in the app drawer below the navigation (see AppLayout). */
+/** A page-specific panel shown in the app drawer (see AppLayout). */
 export type DrawerPanel = {
     title: string;
-    /** A Material Icons name, shown in the collapsed icon strip. */
+    /** A Material Icons name. */
     icon: string;
 };

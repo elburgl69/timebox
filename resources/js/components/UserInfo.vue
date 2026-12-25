@@ -6,10 +6,13 @@ import type { User } from '@/types';
 type Props = {
     user: User;
     showEmail?: boolean;
+    /** Only the avatar, e.g. in the header on a phone. */
+    avatarOnly?: boolean;
 };
 
 const props = withDefaults(defineProps<Props>(), {
     showEmail: false,
+    avatarOnly: false,
 });
 
 const { getInitials } = useInitials();
@@ -26,7 +29,11 @@ const showAvatar = computed(
             <template v-else>{{ getInitials(user.name) }}</template>
         </q-avatar>
 
-        <div class="column text-left" style="line-height: 1.2">
+        <div
+            v-if="!avatarOnly"
+            class="column text-left"
+            style="line-height: 1.2"
+        >
             <span class="text-weight-medium ellipsis">{{ user.name }}</span>
             <span v-if="showEmail" class="text-caption text-muted ellipsis">
                 {{ user.email }}

@@ -22,6 +22,10 @@ export type User = {
 export type Auth = {
     user: User;
     canManageApplication: boolean;
+    /** Whether the user administers their organisation: shows User admin. */
+    canManageOrganisation: boolean;
+    /** Open invitations for the user's email address. */
+    pendingInvitationCount: number;
 };
 
 export type Passkey = {

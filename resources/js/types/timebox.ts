@@ -151,6 +151,10 @@ export type TimeboxSettings = {
 export type ApplicationSettings = {
     require_two_factor: boolean;
     registration_open: boolean;
+    /** How many days an invitation link works. */
+    invitation_valid_days: number;
+    /** The seat limit new organisations get; null is unlimited. */
+    default_organisation_seat_limit: number | null;
 } & {
     [Key in keyof TimeboxSettings as `default_${Key}`]: TimeboxSettings[Key];
 };

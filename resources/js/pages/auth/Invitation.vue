@@ -1,0 +1,217 @@
+<script setup lang="ts">
+import { Head, router, useForm, usePage } from '@inertiajs/vue3';
+import PasswordInput from '@/components/PasswordInput.vue';
+import TextLink from '@/components/TextLink.vue';
+import { translatable } from '@/lib/i18n';
+import { calendar, home, logout } from '@/routes';
+import {
+    accept,
+    decline,
+    register as registerThroughInvitation,
+} from '@/routes/invitations';
+import type { ReceivedInvitation } from '@/types';
+
+/**
+ * The page an invitation email's link opens. What it shows depends on `status`:
+ * register (no account yet: choose a name and password), answer (signed in as the invited
+ * person: accept or decline), wrongAccount (signed in as someone else), or invalid.
+ */
+const props = defineProps<{
+    status: 'register' | 'answer' | 'wrongAccount' | 'invalid';
+    invitation: ReceivedInvitation | null;
+    token: string;
+    passwordRules: string;
+}>();
+
+defineOptions({
+    layout: {
+        title: translatable('Invitation'),
+    },
+});
+
+const appName = usePage().props.name;
+
+const form = useForm({
+    name: '',
+    password: '',
+    password_confirmation: '',
+});
+
+function submit(): void {
+    form.submit(registerThroughInvitation(props.token), {
+        onFinish: () => form.reset('password', 'password_confirmation'),
+    });
+}
+
+/** No fields: the server reports an `invitation` error when the user can't accept. */
+const answering = useForm<{ invitation?: string }>({});
+
+function answer(accepting: boolean): void {
+    if (!props.invitation) {
+        return;
+    }
+
+    answering.submit(
+        accepting ? accept(props.invitation.id) : decline(props.invitation.id),
+    );
+}
+
+function signOut(): void {
+    router.flushAll();
+    router.visit(logout());
+}
+</script>
+
+<template>
+    <Head :title="__('Invitation')" />
+
+    <div v-if="status === 'invalid' || !invitation" class="q-gutter-y-md">
+        <div class="text-body1" data-test="invitation-invalid">
+            {{
+                __(
+                    'This invitation link no longer works: it was used, declined, revoked or has expired. Ask the administrator for a new invitation.',
+                )
+            }}
+        </div>
+        <div class="text-center">
+            <TextLink :href="home()">{{ __('Go to the home page') }}</TextLink>
+        </div>
+    </div>
+
+    <div v-else class="q-gutter-y-md">
+        <div class="text-body1" data-test="invitation-text">
+            {{
+                invitation.invitedBy
+                    ? __(
+                          ':inviter invites you to join :organisation on :app.',
+                          {
+                              inviter: invitation.invitedBy,
+                              organisation: invitation.organisation,
+                              app: appName,
+                          },
+                      )
+                    : __('You are invited to join :organisation on :app.', {
+                          organisation: invitation.organisation,
+                          app: appName,
+                      })
+            }}
+            <span v-if="invitation.isAdmin">{{
+                __('You will be one of its administrators.')
+            }}</span>
+        </div>
+
+        <q-form
+            v-if="status === 'register'"
+            class="q-gutter-y-md"
+            @submit="submit"
+        >
+            <div class="text-body2 text-muted">
+                {{
+                    __(
+                        'Choose your name and a password to create your account.',
+                    )
+                }}
+            </div>
+            <q-input
+                :model-value="invitation.email"
+                outlined
+                readonly
+                type="email"
+                :label="__('Email address')"
+                :hint="__('The address the invitation was sent to')"
+                data-test="invitation-email"
+            />
+            <q-input
+                v-model="form.name"
+                outlined
+                :label="__('Name')"
+                :placeholder="__('Full name')"
+                autocomplete="name"
+                autofocus
+                :error="!!form.errors.name"
+                :error-message="form.errors.name"
+                data-test="invitation-name"
+            />
+            <PasswordInput
+                v-model="form.password"
+                :label="__('Password')"
+                autocomplete="new-password"
+                :passwordrules="passwordRules"
+                :error="!!form.errors.password"
+                :error-message="form.errors.password"
+                data-test="invitation-password"
+            />
+            <PasswordInput
+                v-model="form.password_confirmation"
+                :label="__('Confirm password')"
+                autocomplete="new-password"
+                :passwordrules="passwordRules"
+                :error="!!form.errors.password_confirmation"
+                :error-message="form.errors.password_confirmation"
+                data-test="invitation-password-confirmation"
+            />
+            <q-btn
+                type="submit"
+                unelevated
+                no-caps
+                color="primary"
+                class="full-width"
+                :label="__('Create account and join')"
+                :loading="form.processing"
+                data-test="invitation-register"
+            />
+        </q-form>
+
+        <template v-else-if="status === 'answer'">
+            <div
+                v-if="answering.errors.invitation"
+                class="text-negative text-body2"
+            >
+                {{ answering.errors.invitation }}
+            </div>
+            <div class="row q-gutter-sm justify-end">
+                <q-btn
+                    flat
+                    no-caps
+                    :label="__('Decline')"
+                    :disable="answering.processing"
+                    data-test="invitation-decline"
+                    @click="answer(false)"
+                />
+                <q-btn
+                    unelevated
+                    no-caps
+                    color="primary"
+                    :label="__('Accept')"
+                    :loading="answering.processing"
+                    data-test="invitation-accept"
+                    @click="answer(true)"
+                />
+            </div>
+            <div class="text-center">
+                <TextLink :href="calendar()">{{
+                    __('Back to the calendar')
+                }}</TextLink>
+            </div>
+        </template>
+
+        <template v-else>
+            <div class="text-body2" data-test="invitation-wrong-account">
+                {{
+                    __(
+                        'This invitation is for :email. Log out, then open the link again.',
+                        { email: invitation.email },
+                    )
+                }}
+            </div>
+            <q-btn
+                unelevated
+                no-caps
+                color="primary"
+                class="full-width"
+                :label="__('Log out')"
+                @click="signOut"
+            />
+        </template>
+    </div>
+</template>

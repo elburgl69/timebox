@@ -14,6 +14,8 @@ function applicationSettings(): array
     return [
         'require_two_factor' => true,
         'registration_open' => false,
+        'invitation_valid_days' => 14,
+        'default_organisation_seat_limit' => 25,
         'default_new_item_minutes' => 45,
         'default_calendar_interval_minutes' => 30,
         'default_calendar_days' => 3,
@@ -35,6 +37,8 @@ test('administrators see the application settings', function () {
             ->where('settings', [
                 'require_two_factor' => false,
                 'registration_open' => true,
+                'invitation_valid_days' => 7,
+                'default_organisation_seat_limit' => null,
                 'default_new_item_minutes' => 30,
                 'default_calendar_interval_minutes' => 15,
                 'default_calendar_days' => 5,
@@ -57,6 +61,8 @@ test('administrators can update the application settings', function () {
 
     expect($settings->require_two_factor)->toBeTrue()
         ->and($settings->registration_open)->toBeFalse()
+        ->and($settings->invitation_valid_days)->toBe(14)
+        ->and($settings->default_organisation_seat_limit)->toBe(25)
         ->and($settings->newUserSettingDefaults())->toBe([
             'new_item_minutes' => 45,
             'calendar_interval_minutes' => 30,
@@ -80,6 +86,9 @@ test('invalid application settings are rejected', function (string $field, mixed
     'no workdays' => ['default_workdays', []],
     'unknown time zone' => ['default_timezone', 'Mars/Olympus'],
     'not a boolean' => ['require_two_factor', 'maybe'],
+    'invitations valid for no days' => ['invitation_valid_days', 0],
+    'invitations valid too long' => ['invitation_valid_days', 91],
+    'no seats' => ['default_organisation_seat_limit', 0],
 ]);
 
 test('users who are not administrators cannot see or change the application settings', function () {

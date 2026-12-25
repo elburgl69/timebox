@@ -21,6 +21,8 @@ class ApplicationSettingsUpdateRequest extends FormRequest
         return [
             'require_two_factor' => ['required', 'boolean'],
             'registration_open' => ['required', 'boolean'],
+            'invitation_valid_days' => ['required', 'integer', 'min:1', 'max:90'],
+            'default_organisation_seat_limit' => ['nullable', 'integer', 'min:1', 'max:100000'],
             ...$this->timeboxSettingsRules(ApplicationSetting::DEFAULTS_PREFIX),
         ];
     }

@@ -102,6 +102,17 @@ test('organisation users create an organisation they administer', function () {
         ->and($organisation->pivot->is_admin)->toBeTrue();
 });
 
+test('a new organisation gets the application\'s default seat limit', function () {
+    ApplicationSetting::current()->update(['default_organisation_seat_limit' => 10]);
+
+    $this->post(route('register.store'), registration([
+        'membership_type' => 'organisation',
+        'organisation_name' => 'Acme',
+    ]));
+
+    expect(User::where('email', 'test@example.com')->firstOrFail()->organisation()?->seat_limit)->toBe(10);
+});
+
 test('registration is rejected without a valid membership model', function (array $overrides, string $field) {
     $this->post(route('register.store'), registration($overrides))
         ->assertSessionHasErrors($field);
