@@ -28,10 +28,10 @@ export function reloadAppointments(): void {
 }
 
 /**
- * Where a time box dropped at `start` ends with "Use available time" on: at the end of the
- * work day, or at midnight when it is dropped after the work day or on a day off (`workdays`
- * in FullCalendar numbering, 0 = Sunday). freeEnd() then shortens it to the next time box
- * or appointment.
+ * The latest a time box dropped at `start` may end with "Use available time" on: the end of
+ * the work day, or midnight when it is dropped after the work day or on a day off (`workdays`
+ * in FullCalendar numbering, 0 = Sunday). It never lasts longer than the maximum time box
+ * length, and freeEnd() then shortens it to the next time box or appointment.
  */
 export function availableEnd(
     start: string,
@@ -47,6 +47,11 @@ export function availableEnd(
     }
 
     return `${addDays(day, 1)}T00:00:00`;
+}
+
+/** The earlier of two wall-clock times ("YYYY-MM-DDTHH:MM:SS"). */
+export function earliest(first: string, second: string): string {
+    return first < second ? first : second;
 }
 
 /**

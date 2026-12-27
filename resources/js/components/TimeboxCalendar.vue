@@ -24,6 +24,7 @@ import { useDayScroll } from '@/composables/useDayScroll';
 import {
     addDays,
     availableEnd,
+    earliest,
     freeEnd,
     reloadAppointments,
     visitCalendarDate,
@@ -220,20 +221,25 @@ const busyPeriods = computed(() => [
 ]);
 
 /**
- * A focus item was dropped from the drawer panel: plan a time box for it. It gets the new
- * time box length from the settings, or with "Use available time" lasts until the end of the
- * work day; either way it ends earlier when a time box or an appointment starts before then.
- * Dropped on taken time, nothing is planned.
+ * A focus item was dropped from the drawer panel: plan a time box for it. It gets the maximum
+ * time box length from the settings (FullCalendar's default event duration), and ends earlier
+ * when a time box or an appointment starts before then. With "Use available time" it also
+ * ends no later than the end of the work day. Dropped on taken time, nothing is planned.
+ * Once planned, a time box can still be resized past those limits.
  */
 function planDroppedFocusItem(info: EventReceiveInfo): void {
     const start = toWallClock(info.event.start);
+    const maximumEnd = toWallClock(info.event.end);
     const requestedEnd = props.calendar.useAvailableTime
-        ? availableEnd(
-              start,
-              props.calendar.workDayEndsAt,
-              props.calendar.workdays,
+        ? earliest(
+              maximumEnd,
+              availableEnd(
+                  start,
+                  props.calendar.workDayEndsAt,
+                  props.calendar.workdays,
+              ),
           )
-        : toWallClock(info.event.end);
+        : maximumEnd;
     const end = freeEnd(start, requestedEnd, busyPeriods.value);
 
     if (!end) {
