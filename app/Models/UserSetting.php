@@ -23,7 +23,7 @@ use Illuminate\Support\Carbon;
  * @property string $work_day_ends_at
  * @property list<int> $workdays ISO weekday numbers, 1 (Monday) to 7 (Sunday)
  * @property string $timezone The time zone Outlook appointments are shown in, e.g. Europe/Amsterdam
- * @property bool $use_available_time A dropped focus item fills the free time after it, up to the end of the work day, instead of getting new_item_minutes
+ * @property bool $use_available_time A dropped focus item also ends no later than the end of the work day; new_item_minutes is its maximum length either way
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */

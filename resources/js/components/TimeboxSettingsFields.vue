@@ -112,14 +112,18 @@ function testId(name: string): string {
                     "
                 />
             </div>
-            <div v-if="!settings.use_available_time" class="col-12 col-sm-6">
+            <div class="col-12 col-sm-6">
                 <q-select
                     :model-value="settings.new_item_minutes"
                     outlined
                     emit-value
                     map-options
-                    :label="__('New time box length')"
-                    :hint="__('When you drag a focus item into the calendar')"
+                    :label="__('Maximum time box length')"
+                    :hint="
+                        __(
+                            'A focus item dragged into the calendar gets this length, or ends earlier where the next time box or appointment starts',
+                        )
+                    "
                     :options="itemLengthOptions"
                     :error="!!errors.new_item_minutes"
                     :error-message="errors.new_item_minutes"
@@ -137,7 +141,7 @@ function testId(name: string): string {
                 <q-item-label caption>
                     {{
                         __(
-                            'A focus item dragged into the calendar fills the free time until the next time box or appointment, or the end of the work day',
+                            'A focus item dragged into the calendar also ends no later than the end of the work day',
                         )
                     }}
                 </q-item-label>
