@@ -1,0 +1,186 @@
+# Timebox
+
+*English: [README.md](README.md)*
+
+Met Timebox maak je van de dingen waarop je je wilt richten blokken tijd in je agenda. Je gebruikt het alleen, met een groep of met je hele organisatie.
+
+![De Timebox-agenda: een week met tijdblokken, met de maandkalender en de lijst met focusitems in het zijpaneel](documentation/screenshots/calendar.png)
+
+- **Focusitems** zijn wat je gedaan wilt krijgen: een project, een beslissing, een taak die je delegeert.
+- **Tijdblokken** zijn de momenten in je agenda waarop je er echt aan werkt. Je maakt er een door een focusitem naar de agenda te slepen.
+- **Je Outlook-afspraken** kunnen naast je tijdblokken staan, zodat je al je verplichtingen op één plek ziet.
+
+Timebox is er in het Nederlands en het Engels. Je wisselt van taal met de vlag in de kopbalk.
+
+De schermafbeeldingen in dit document zijn van de Engelse versie van de app. Tussen haakjes staat steeds de naam die je in het Engels ziet.
+
+---
+
+## Timeboxing voor managers
+
+### Wat timeboxing is
+
+Bij timeboxing geef je een stuk werk een vaste plek in je agenda, met een begin en een einde. Je houdt geen lijst bij in de hoop dat er tijd voor komt. Je beslist vooraf *wanneer* je aan iets werkt en *hoe lang*. Als het blok voorbij is, stop je, of plan je bewust een nieuw blok.
+
+### Waarom het voor managers belangrijk is
+
+Er komt op een manager meer af dan in een agenda past. Zonder plan vult de dag zich met vergaderingen, berichten en de prioriteiten van anderen. Timeboxing helpt op verschillende manieren:
+
+- **Je prioriteiten worden zichtbaar.** Een lijst met vijftig open punten zegt niets over wat je deze week echt doet. Een agenda met tien tijdblokken wel. Als iets belangrijk is maar geen tijdblok heeft, is dat ook een beslissing, en nu zie je die.
+- **Het dwingt eerlijke keuzes af.** Een week heeft een vast aantal uren. Komt er een nieuw verzoek bij, dan moet je iets verplaatsen of laten vallen om er ruimte voor te maken. Dat maakt "niet deze week" makkelijker te zeggen, en je hebt een concreet antwoord als iemand vraagt waar je mee bezig bent.
+- **Het beschermt tijd om na te denken.** Strategie, begrotingen, werving en het voorbereiden van moeilijke gesprekken vragen langere periodes zonder onderbreking. Een tijdblok reserveert die tijd voordat vergaderingen hem opeisen.
+- **Het begrenst de omvang van werk.** Werk neemt vaak alle tijd in die je ervoor hebt. Een blok van 90 minuten voor een conceptbegroting schept een verwachting: een goede eerste versie, geen perfecte.
+- **Je schakelt minder.** Bundel je vergelijkbaar werk, zoals een-op-eengesprekken of sollicitaties beoordelen, in één blok, dan kost het wisselen tussen soorten werk minder energie.
+- **Het maakt delegeren expliciet.** Een focusitem dat je aan een teamlid geeft, ligt niet meer op jouw bord, en je ziet nog steeds wie het heeft.
+
+### Een weekritme dat werkt
+
+1. **Plan de week (30 minuten, vrijdagmiddag of maandagochtend).** Loop je focusitems door. Sluit wat klaar is, zet in de wacht wat op iets wacht, en delegeer wat iemand anders moet doen.
+2. **Plan eerst het belangrijke werk.** Zet je twee of drie belangrijkste focusitems in de agenda voordat de week volloopt, het liefst op de uren waarop je het best nadenkt.
+3. **Plan terugkerend managementwerk in blokken.** Een-op-eengesprekken, beoordelen en goedkeuren, en bijblijven bij het team krijgen hun eigen blokken, zodat ze zich niet over de hele dag verspreiden.
+4. **Laat ruimte vrij.** Vul niet elk uur. Er gebeurt altijd iets onverwachts, en een agenda zonder vrije ruimte loopt bij de eerste escalatie vast.
+5. **Kijk elke dag terug (5 minuten).** Was een blok genoeg? Zet wat niet paste meteen op een nieuw moment, in plaats van het als een vaag "later" te laten liggen.
+6. **Houd blokken realistisch.** 60 tot 90 minuten is een goede lengte voor geconcentreerd werk. Splits grotere focusitems op in subitems en plan die apart.
+
+Timebox is rond dit ritme gebouwd. De volgende hoofdstukken laten zien hoe.
+
+---
+
+## Timebox gebruiken
+
+### De agenda
+
+De agenda is de startpagina: het **Timebox**-logo in de kopbalk brengt je er altijd naar terug.
+
+- Hij toont 1 tot 7 opeenvolgende dagen. Het aantal dagen stel je in onder Instellingen → Timebox.
+- Uren buiten je werkdag, en dagen die geen werkdag zijn, zijn grijs. Je kunt er wel in plannen.
+- **Door de tijd bewegen:**
+  - kies een dag in de maandkalender in het zijpaneel;
+  - gebruik de pijlen en **Vandaag** (Today) in de werkbalk;
+  - of scrol zijwaarts of veeg over de agenda om dag voor dag te verschuiven.
+- **Een tijdblok maken:** sleep een focusitem uit het zijpaneel naar de agenda. Je kunt ook een stuk vrije tijd selecteren om een nieuw focusitem te maken met een tijdblok voor dat stuk.
+- **Een tijdblok wijzigen:**
+  - sleep het om het te verplaatsen, of trek aan de onderrand om het langer of korter te maken;
+  - dubbelklik erop om het focusitem te bewerken of het tijdblok te verwijderen.
+
+#### Hoe lang een gesleept tijdblok duurt
+
+Als je een focusitem op de agenda loslaat:
+
+- Het krijgt je **maximale duur tijdblok** (Maximum time box length), bijvoorbeeld 90 minuten.
+- Het eindigt eerder als er voor die tijd een ander tijdblok of een Outlook-afspraak begint, zodat het nooit overlapt.
+- Met **Beschikbare tijd gebruiken** (Use available time) aan eindigt het bovendien uiterlijk aan het einde van je werkdag.
+- Je kunt een focusitem niet loslaten op tijd die al bezet is.
+
+Daarna kun je het tijdblok vrij groter, kleiner of verplaatsen, ook voorbij het einde van de werkdag of over een andere afspraak heen. De grenzen gelden alleen bij het plannen.
+
+![Timebox-instellingen: agenda-interval, maximale duur tijdblok, beschikbare tijd gebruiken, getoonde dagen, werkdag en werkdagen](documentation/screenshots/timebox-settings.png)
+
+### Focusitems
+
+Focusitems staan als boom in het zijpaneel, onder de maandkalender. Je ziet de focusitems die je zelf hebt gemaakt en de focusitems die aan jou zijn toegewezen.
+
+- **Subitems:** deel een groot focusitem op in kleinere stappen. "Q1-planning" kan bijvoorbeeld "Conceptbegroting opstellen" en "Teamdoelen bespreken" als subitems hebben.
+- **Volgorde:** sleep een item binnen de lijst. Laat het tussen twee items los om het daarheen te verplaatsen, of op een item om er een subitem van te maken. Subitems gaan mee met hun bovenliggende item.
+- **Status:** een focusitem is *Open*, *In de wacht*, *Wacht op externe input* of *Gesloten*. Met het vinkje sluit je het, en gesloten items zijn doorgestreept. Haal je het vinkje weg, dan staat het weer open.
+- **Deadline:** staat onder de titel in de lijst.
+- **Menu:** klik met de rechtermuisknop op een item (of houd het lang ingedrukt, of klik op de ⋮-knop) voor *Subitem toevoegen*, *Bewerken*, *Een niveau hoger* en *Verwijderen*.
+- **Toevoegen:** de **+** naast de kop "Focusitems" maakt een nieuw focusitem. In het venster houdt *Opslaan en nog een* het bovenliggende item en de toegewezen persoon vast, zodat je snel meerdere subitems achter elkaar toevoegt.
+
+![Het menu van een focusitem: subitem toevoegen, bewerken, een niveau hoger, verwijderen](documentation/screenshots/focus-item-menu.png)
+
+### Delegeren
+
+Je kunt een focusitem aan jezelf toewijzen, of aan iedereen met wie je een groep of organisatie deelt.
+
+- Onder items die je hebt gedelegeerd, toont de lijst de naam van wie het heeft.
+- Alleen die persoon kan het item in de eigen agenda plannen. Jij houdt het in je lijst, zodat je het kunt volgen.
+- Degene aan wie het is toegewezen, ziet het in de eigen lijst en kan het daar plannen.
+
+![Een focusitem bewerken dat aan een teamlid is toegewezen](documentation/screenshots/focus-item-dialog.png)
+
+> Toegewezen focusitems kunnen nog niet worden geaccepteerd of geweigerd; dat staat gepland.
+
+### Outlook-afspraken
+
+Onder **Instellingen → Gekoppelde agenda's** koppel je een Microsoft 365-, Exchange Online- of Outlook.com-account.
+
+- De agenda toont dan de afspraken uit de standaardagenda van dat account naast je tijdblokken.
+- Sleep een afspraak om hem in Outlook te verplaatsen, als jij de organisator bent. Verwijder je een vergadering die iemand anders organiseert, dan sla je hem af.
+- Afspraken worden rechtstreeks uit Outlook gelezen. Timebox slaat ze niet op.
+- Sommige organisaties laten hun IT-beheerder Timebox eerst goedkeuren. Timebox toont dan een link die je aan hen kunt doorgeven. Meer hierover staat in [documentation/connect_agenda's.md](documentation/connect_agenda's.md).
+
+---
+
+## Teams: organisaties en groepen
+
+### Organisaties
+
+Een organisatie is je bedrijf of afdeling in Timebox. Iedereen kan bij één organisatie horen.
+
+**Beheerders.** Beheerders van een organisatie zien een extra tabblad **Gebruikersbeheer** (User admin). Een beheerder is ook een gewone gebruiker met een eigen agenda en eigen focusitems. Op de pagina Gebruikersbeheer kunnen ze:
+
+- **mensen per e-mail uitnodigen.** De genodigde krijgt een link, kiest een naam en wachtwoord als hij of zij nieuw is, of accepteert met een bestaand account. Uitnodigingen verlopen na een ingesteld aantal dagen en kunnen opnieuw worden verstuurd of ingetrokken.
+- **leden beheerder maken**, of ze groepen laten maken;
+- **leden verwijderen.** Hun account blijft bestaan; ze verlaten alleen de organisatie.
+
+**Plaatsen.** Een organisatie kan een maximum aantal plaatsen hebben. Leden en openstaande uitnodigingen tellen daar allebei voor mee.
+
+**Altijd een beheerder.** De laatste beheerder kan niet worden verwijderd, geen gewoon lid worden en niet vertrekken.
+
+![Gebruikersbeheer: de leden van een organisatie met hun rollen, de gebruikte plaatsen en een openstaande uitnodiging](documentation/screenshots/user-admin.png)
+
+Onder **Organisatie-instellingen** kunnen beheerders:
+
+- de naam van de organisatie wijzigen;
+- bepalen of nieuwe leden groepen mogen maken;
+- bepalen of leden mensen van buiten de organisatie in hun groepen mogen uitnodigen.
+
+### Groepen
+
+Groepen zijn voor teams die dwars door een organisatie lopen, zoals een projectteam of een werkgroep. Ze kunnen ook mensen van buiten de organisatie bevatten, of helemaal geen organisatie achter zich hebben, zoals een gezin of een club.
+
+- **Lidmaatschap:** je kunt in een onbeperkt aantal groepen zitten. Leden van een groep kunnen elkaar focusitems toewijzen.
+- **Beheerders:** wie een groep maakt, wordt er beheerder van. Een groep kan meerdere beheerders hebben. Zij wijzigen de naam van de groep of verwijderen hem, nodigen mensen per e-mail uit, maken leden beheerder en verwijderen leden.
+- **Lid worden:** dat kan alleen door een uitnodiging per e-mail te accepteren. Openstaande uitnodigingen staan ook onder het envelopje in de kopbalk.
+
+![Een groep met zijn leden, beheerders en een openstaande uitnodiging](documentation/screenshots/group.png)
+
+### Hoe het voor een manager samenhangt
+
+| Je wilt... | Gebruik |
+| --- | --- |
+| Je eigen week plannen | Je focusitems en de agenda |
+| Werk overdragen aan een teamlid | Wijs het focusitem aan hem of haar toe |
+| Een projectteam organiseren | Een groep, met het team als leden |
+| Beheren wie in je bedrijf Timebox gebruikt | Gebruikersbeheer (beheerder van de organisatie) |
+| Vergaderingen naast je planning zien | Koppel Outlook onder Instellingen → Gekoppelde agenda's |
+
+---
+
+## Account en beveiliging
+
+- **Aanmelden:** bij het aanmelden kies je een lidmaatschapsvorm: persoonlijk, groep of organisatie. Online betalen is nog niet gekoppeld.
+- **Instellingen:**
+  - **Profiel:** je naam, e-mailadres en optionele persoonsgegevens.
+  - **Beveiliging:** je wachtwoord, tweestapsverificatie met een authenticator-app, en passkeys.
+  - **Weergave:** licht, donker of volgens het systeem.
+- **Applicatiebeheerders:** deze rol staat los van beheerders van een organisatie. Een applicatiebeheerder kan tweestapsverificatie verplicht maken, openbare registratie sluiten, en de standaardwaarden voor nieuwe gebruikers en organisaties instellen.
+
+---
+
+## Voor ontwikkelaars
+
+Timebox is een Laravel 13-applicatie met Inertia, Vue 3 en Quasar 2, en FullCalendar voor de agenda. Hij draait in Docker via Laravel Sail met MariaDB.
+
+```bash
+vendor/bin/sail up -d                       # start de containers
+vendor/bin/sail artisan migrate:fresh --seed # een nieuwe database met één beheerder
+vendor/bin/sail composer run dev            # Vite en de andere ontwikkelservers
+```
+
+De app draait dan op <http://localhost:8000>. Het account uit de seeder is `leo@example.com` met wachtwoord `password`.
+
+- **Controles:** `vendor/bin/sail composer ci:check` voert alles uit wat CI uitvoert: ESLint, Prettier, vue-tsc, Pint, PHPStan en de Pest-tests.
+- **Conventies en architectuur:** zie [CLAUDE.md](CLAUDE.md) (Engels). Daar staat ook hoe je de Microsoft-app voor de Outlook-koppeling instelt.
+- **Functionele specificatie:** in [documentation/requirements/](documentation/requirements/).
