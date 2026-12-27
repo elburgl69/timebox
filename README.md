@@ -1,5 +1,7 @@
 # Timebox
 
+*Nederlands: [LEESMIJ.md](LEESMIJ.md)*
+
 Timebox helps you turn the things you need to focus on into blocks of time in your calendar. You can use it on your own, with a group, or with your whole organisation.
 
 ![The Timebox calendar: a week of time boxes, with the month calendar and the focus item list in the side panel](documentation/screenshots/calendar.png)
