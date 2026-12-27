@@ -1,0 +1,182 @@
+# Timebox
+
+Timebox helps you turn the things you need to focus on into blocks of time in your calendar. You can use it on your own, with a group, or with your whole organisation.
+
+![The Timebox calendar: a week of time boxes, with the month calendar and the focus item list in the side panel](documentation/screenshots/calendar.png)
+
+- **Focus items** are what you want to get done: a project, a decision, a task you delegate.
+- **Time boxes** are the slots in your calendar where you actually work on them. You make one by dragging a focus item onto the calendar.
+- **Your Outlook appointments** can appear next to your time boxes, so you see all your commitments in one place.
+
+Timebox is available in Dutch and English. You switch languages with the flag in the header.
+
+---
+
+## Timeboxing for managers
+
+### What timeboxing is
+
+Timeboxing means you give a piece of work a fixed slot in your calendar, with a start and an end. You don't keep a list and hope there's time. You decide in advance *when* you'll work on something and *for how long*. When the box ends, you stop or you consciously plan another one.
+
+### Why it matters for managers
+
+Managers face more demands than any calendar can hold. Without a plan, the day fills itself with meetings, messages and other people's priorities. Timeboxing helps in several ways:
+
+- **Your priorities become visible.** A list of fifty open items says nothing about what you'll actually do this week. A calendar with ten time boxes does. If something matters but has no time box, that's a decision too, and now you can see it.
+- **It forces honest trade-offs.** A week has a fixed number of hours. When a new request comes in, you have to move or drop something to make room for it. That makes saying "not this week" easier, and it gives you a concrete answer when someone asks what you're working on.
+- **It protects time to think.** Strategy, budgets, hiring and preparing difficult conversations need longer stretches without interruption. A time box blocks that time before meetings can take it.
+- **It limits the scope of work.** Work tends to fill the time available to it. A box of 90 minutes for a budget draft sets an expectation: produce a good first version, not a perfect one.
+- **It reduces switching.** When you batch similar work, like one-on-ones or reviewing applications, into one box, you spend less energy switching between kinds of work.
+- **It makes delegating explicit.** A focus item you give to a team member is no longer on your plate, and you can still see who has it.
+
+### A weekly routine that works
+
+1. **Plan the week (30 minutes, Friday afternoon or Monday morning).** Go through your focus items. Close what's done, put on hold what's waiting, and delegate what someone else should do.
+2. **Box the important work first.** Before the week fills up, put your two or three most important focus items in the calendar, ideally in the hours when you think best.
+3. **Box recurring management work.** One-on-ones, reviewing and approving, and keeping up with the team get their own boxes, so they don't spread across the whole day.
+4. **Leave slack.** Don't fill every hour. Unplanned things will happen, and a calendar with no free space breaks at the first escalation.
+5. **Review daily (5 minutes).** Was a box enough? Move what didn't fit to a new slot right away, instead of leaving it as a vague "later".
+6. **Keep boxes realistic.** 60 to 90 minutes is a good length for focused work. Split larger items into sub items and box those separately.
+
+Timebox is built around this routine. The sections below show how.
+
+---
+
+## Using Timebox
+
+### The calendar
+
+The calendar is the home page: the **Timebox** logo in the header always brings you back to it.
+
+- It shows 1 to 7 consecutive days. You set the number of days under Settings → Timebox.
+- Hours outside your work day, and days that aren't work days, are greyed out. You can still plan in them.
+- **Moving through time:**
+  - pick a day in the month calendar in the side panel;
+  - use the arrows and **Today** in the toolbar;
+  - or scroll sideways or swipe over the calendar to move day by day.
+- **Making a time box:** drag a focus item from the side panel onto the calendar. You can also select a block of free time to create a new focus item with a time box for that block.
+- **Changing a time box:**
+  - drag it to move it, or pull its bottom edge to make it longer or shorter;
+  - double-click it to edit its focus item or to delete the time box.
+
+#### How long a dropped time box lasts
+
+When you drop a focus item on the calendar:
+
+- It gets your **maximum time box length**, for example 90 minutes.
+- It ends earlier if another time box or Outlook appointment starts before then, so it never overlaps.
+- With **Use available time** turned on, it also ends no later than the end of your work day.
+- You can't drop a focus item on time that's already taken.
+
+After dropping, you can still resize or move the time box freely, also past the end of the work day or over another appointment. The limits only apply when you plan it.
+
+![Timebox settings: calendar interval, maximum time box length, use available time, days shown, work day and work days](documentation/screenshots/timebox-settings.png)
+
+### Focus items
+
+Focus items appear as a tree in the side panel, below the month calendar. You see the focus items you created and the ones assigned to you.
+
+- **Sub items:** break a large focus item into smaller steps. For example, "Q1 planning" can have "Draft budget proposal" and "Review team goals" as sub items.
+- **Ordering:** drag an item within the list. Drop it between two items to move it there, or onto an item to make it a sub item. Sub items move along with their parent.
+- **Status:** a focus item is *Open*, *On hold*, *Awaiting external input* or *Closed*. Ticking the checkbox closes it, and closed items are struck through. Unticking opens it again.
+- **Due date:** shown below the title in the list.
+- **Menu:** right-click an item (or long-press it, or click its ⋮ button) for *Add sub item*, *Edit*, *Move up a level* and *Delete*.
+- **Adding:** the **+** next to the "Focus items" heading creates a new focus item. In the dialog, *Save and add another* keeps the parent and assignee, so you can quickly add several sub items in a row.
+
+![The menu of a focus item: add sub item, edit, move up a level, delete](documentation/screenshots/focus-item-menu.png)
+
+### Delegating
+
+You can assign a focus item to yourself or to anyone who shares a group or organisation with you.
+
+- The list shows the assignee's name under items you've delegated.
+- Only the assignee can plan the item in their own calendar. You keep it in your list, so you can keep track of it.
+- The assignee sees it in their own list and can plan it there.
+
+![Editing a focus item that is assigned to a team member](documentation/screenshots/focus-item-dialog.png)
+
+> Assigned focus items can't be accepted or declined yet; that is planned.
+
+### Outlook appointments
+
+Under **Settings → Connected calendars** you can connect a Microsoft 365, Exchange Online or Outlook.com account.
+
+- The calendar then shows the appointments from that account's default calendar next to your time boxes.
+- Drag an appointment to move it in Outlook, if you organised it. Deleting a meeting someone else organised declines it.
+- Appointments are read live from Outlook. Timebox doesn't store them.
+- Some organisations require their IT administrator to approve Timebox first. Timebox then shows a link you can pass on to them. For more, see [documentation/connect_agenda's.md](documentation/connect_agenda's.md).
+
+---
+
+## Teams: organisations and groups
+
+### Organisations
+
+An organisation is your company or department in Timebox. Each person can belong to one organisation.
+
+**Administrators.** Organisation administrators see an extra **User admin** tab. An administrator is also an ordinary user with their own calendar and focus items. On the User admin page they can:
+
+- **invite people by email.** The invitee gets a link, chooses a name and password if they're new, or accepts with their existing account. Invitations expire after a set number of days and can be resent or revoked.
+- **make members administrator**, or let them create groups;
+- **remove members.** Their account stays; they just leave the organisation.
+
+**Seats.** An organisation can have a seat limit. Members and open invitations both count towards it.
+
+**Always an administrator.** The last administrator can't be removed, demoted or leave.
+
+![User admin: the members of an organisation with their roles, the seats used, and an open invitation](documentation/screenshots/user-admin.png)
+
+Under **Organisation settings** administrators can:
+
+- change the organisation's name;
+- decide whether new members may create groups;
+- decide whether members may invite people from outside the organisation to their groups.
+
+### Groups
+
+Groups are for teams that cut across an organisation, like a project team or a working group. They can also include people outside it, or have no organisation behind them at all, like a family or a club.
+
+- **Membership:** you can be in any number of groups. Members of a group can assign focus items to each other.
+- **Administrators:** whoever creates a group becomes its administrator. A group can have several administrators. They rename or delete the group, invite people by email, make members administrator and remove them.
+- **Joining:** people join only by accepting an emailed invitation. Pending invitations also show up under the envelope icon in the header.
+
+![A group with its members, administrators and an open invitation](documentation/screenshots/group.png)
+
+### How the pieces fit together for a manager
+
+| You want to... | Use |
+| --- | --- |
+| Plan your own week | Your focus items and the calendar |
+| Hand work to a team member | Assign the focus item to them |
+| Organise a project team | A group, with the team as members |
+| Manage who works in Timebox at your company | User admin (organisation administrator) |
+| See meetings next to your plan | Connect Outlook under Settings → Connected calendars |
+
+---
+
+## Account and security
+
+- **Sign-up:** you choose a membership model when you sign up: personal, group or organisation. Online payment isn't connected yet.
+- **Settings:**
+  - **Profile:** your name, email and optional personal details.
+  - **Security:** your password, two-factor authentication with an authenticator app, and passkeys.
+  - **Appearance:** light, dark or follow the system.
+- **Application administrators:** this role is separate from organisation administrators. It can make two-factor authentication mandatory, close public registration, and set the defaults for new users and organisations.
+
+---
+
+## For developers
+
+Timebox is a Laravel 13 application with Inertia, Vue 3 and Quasar 2, and FullCalendar for the calendar. It runs in Docker through Laravel Sail with MariaDB.
+
+```bash
+vendor/bin/sail up -d                       # start the containers
+vendor/bin/sail artisan migrate:fresh --seed # a fresh database with one administrator
+vendor/bin/sail composer run dev            # Vite and the other dev servers
+```
+
+The app then runs at <http://localhost:8000>. The seeded account is `leo@example.com` with the password `password`.
+
+- **Checks:** `vendor/bin/sail composer ci:check` runs everything CI runs: ESLint, Prettier, vue-tsc, Pint, PHPStan and the Pest tests.
+- **Conventions and architecture:** see [CLAUDE.md](CLAUDE.md). It also explains how to set up the Microsoft app for the Outlook connection.
+- **Functional specification:** in [documentation/requirements/](documentation/requirements/), mostly in Dutch.
