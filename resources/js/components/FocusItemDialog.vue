@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, nextTick, ref, watch } from 'vue';
-import { formatTimeRange } from '@/lib/calendar';
+import DateTimeInput from '@/components/DateTimeInput.vue';
+import FocusItemLog from '@/components/FocusItemLog.vue';
+import { formatTimeRange, minutesBetween } from '@/lib/calendar';
 import { subtreeIds } from '@/lib/focusTree';
 import { __ } from '@/lib/i18n';
 import { store, update } from '@/routes/focus-items';
@@ -74,6 +76,16 @@ const timeboxError = computed(() => {
     return errors.starts_at || errors.ends_at || errors.timebox_item_id || '';
 });
 
+/** The open tab: the focus item's fields, or its log. A new focus item has no log yet, so no tabs. */
+const tab = ref<'details' | 'log'>('details');
+
+/** The length of the time box the dialog was opened from, for the log's default text. */
+const timeboxMinutes = computed(() =>
+    timeboxItem.value
+        ? minutesBetween(timeboxItem.value.start, timeboxItem.value.end)
+        : null,
+);
+
 const isConfirmOpen = ref(false);
 const isDeleting = ref(false);
 
@@ -102,6 +114,7 @@ watch(
         });
         form.reset();
         form.clearErrors();
+        tab.value = 'details';
     },
     { immediate: true },
 );
@@ -236,32 +249,57 @@ function deleteTimeboxItem(): void {
         @hide="emit('hide')"
     >
         <q-card style="width: 560px; max-width: 92vw">
-            <q-form @submit="save()">
-                <q-card-section>
-                    <div class="text-h6">
-                        {{
-                            focusItem
-                                ? __('Edit focus item')
-                                : __('New focus item')
-                        }}
-                    </div>
-                    <div
-                        v-if="parent"
-                        class="text-body2 text-muted"
-                        data-test="focus-item-parent-title"
-                    >
-                        {{ __('Sub item of :title', { title: parent.title }) }}
-                    </div>
-                    <div
-                        v-if="timeRange"
-                        class="text-body2 text-muted"
-                        data-test="focus-item-time-range"
-                    >
-                        {{ timeRange }}
-                    </div>
-                </q-card-section>
+            <q-card-section>
+                <div class="text-h6">
+                    {{
+                        focusItem ? __('Edit focus item') : __('New focus item')
+                    }}
+                </div>
+                <div
+                    v-if="parent"
+                    class="text-body2 text-muted"
+                    data-test="focus-item-parent-title"
+                >
+                    {{ __('Sub item of :title', { title: parent.title }) }}
+                </div>
+                <div
+                    v-if="timeRange"
+                    class="text-body2 text-muted"
+                    data-test="focus-item-time-range"
+                >
+                    {{ timeRange }}
+                </div>
+            </q-card-section>
 
-                <q-card-section class="q-pt-none q-gutter-y-sm">
+            <template v-if="focusItem">
+                <q-tabs
+                    v-model="tab"
+                    dense
+                    no-caps
+                    align="left"
+                    active-color="primary"
+                    indicator-color="primary"
+                    class="q-px-md"
+                >
+                    <q-tab
+                        name="details"
+                        :label="__('Focus item')"
+                        data-test="focus-item-tab-details"
+                    />
+                    <q-tab
+                        name="log"
+                        :label="__('Log')"
+                        data-test="focus-item-tab-log"
+                    />
+                </q-tabs>
+                <q-separator />
+            </template>
+
+            <q-form v-show="tab === 'details'" @submit="save()">
+                <q-card-section
+                    class="q-gutter-y-sm"
+                    :class="{ 'q-pt-none': !focusItem }"
+                >
                     <q-input
                         ref="titleInput"
                         v-model="form.title"
@@ -301,78 +339,14 @@ function deleteTimeboxItem(): void {
                             />
                         </div>
                         <div class="col-12 col-sm-6">
-                            <q-input
+                            <DateTimeInput
                                 v-model="form.due_at"
-                                outlined
                                 clearable
-                                mask="####-##-## ##:##"
                                 :label="__('Due date')"
-                                :hint="__('YYYY-MM-DD HH:MM')"
                                 data-test="focus-item-due-at"
                                 :error="!!form.errors.due_at"
                                 :error-message="form.errors.due_at"
-                            >
-                                <template #append>
-                                    <q-icon
-                                        name="event"
-                                        class="cursor-pointer"
-                                        :aria-label="__('Pick a date')"
-                                    >
-                                        <q-popup-proxy
-                                            cover
-                                            transition-show="scale"
-                                            transition-hide="scale"
-                                        >
-                                            <q-date
-                                                v-model="form.due_at"
-                                                mask="YYYY-MM-DD HH:mm"
-                                                :first-day-of-week="1"
-                                            >
-                                                <div
-                                                    class="row items-center justify-end"
-                                                >
-                                                    <q-btn
-                                                        v-close-popup
-                                                        flat
-                                                        no-caps
-                                                        color="primary"
-                                                        :label="__('Close')"
-                                                    />
-                                                </div>
-                                            </q-date>
-                                        </q-popup-proxy>
-                                    </q-icon>
-                                    <q-icon
-                                        name="access_time"
-                                        class="cursor-pointer q-ml-xs"
-                                        :aria-label="__('Pick a time')"
-                                    >
-                                        <q-popup-proxy
-                                            cover
-                                            transition-show="scale"
-                                            transition-hide="scale"
-                                        >
-                                            <q-time
-                                                v-model="form.due_at"
-                                                mask="YYYY-MM-DD HH:mm"
-                                                format24h
-                                            >
-                                                <div
-                                                    class="row items-center justify-end"
-                                                >
-                                                    <q-btn
-                                                        v-close-popup
-                                                        flat
-                                                        no-caps
-                                                        color="primary"
-                                                        :label="__('Close')"
-                                                    />
-                                                </div>
-                                            </q-time>
-                                        </q-popup-proxy>
-                                    </q-icon>
-                                </template>
-                            </q-input>
+                            />
                         </div>
                         <div class="col-12 col-sm-6">
                             <q-select
@@ -454,6 +428,18 @@ function deleteTimeboxItem(): void {
                     />
                 </q-card-actions>
             </q-form>
+
+            <template v-if="focusItem && tab === 'log'">
+                <q-card-section>
+                    <FocusItemLog
+                        :focus-item-id="focusItem.id"
+                        :timebox-minutes="timeboxMinutes"
+                    />
+                </q-card-section>
+                <q-card-actions align="right" class="q-px-md q-pb-md">
+                    <q-btn v-close-popup flat no-caps :label="__('Close')" />
+                </q-card-actions>
+            </template>
         </q-card>
 
         <q-dialog v-model="isConfirmOpen">

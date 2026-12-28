@@ -3,6 +3,7 @@
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\FocusItemController;
+use App\Http\Controllers\FocusLogEntryController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\SubscriptionPaymentController;
 use App\Http\Controllers\TimeboxItemController;
@@ -26,6 +27,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('focus-items/{focusItem}/move', [FocusItemController::class, 'move'])->name('focus-items.move');
     Route::patch('focus-items/{focusItem}/status', [FocusItemController::class, 'updateStatus'])->name('focus-items.status');
     Route::delete('focus-items/{focusItem}', [FocusItemController::class, 'destroy'])->name('focus-items.destroy');
+    Route::get('focus-items/{focusItem}/log-entries', [FocusLogEntryController::class, 'index'])->name('focus-log-entries.index');
+    Route::post('focus-items/{focusItem}/log-entries', [FocusLogEntryController::class, 'store'])->name('focus-log-entries.store');
 
     Route::post('timebox-items', [TimeboxItemController::class, 'store'])->name('timebox-items.store');
     Route::patch('timebox-items/{timeboxItem}', [TimeboxItemController::class, 'update'])->name('timebox-items.update');

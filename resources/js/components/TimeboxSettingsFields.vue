@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import { formatDuration } from '@/lib/calendar';
 import { __ } from '@/lib/i18n';
 import type { TimeboxSettingsErrors } from '@/lib/timeboxSettings';
 import type { TimeboxSettings } from '@/types';
@@ -47,21 +48,6 @@ const workdaysError = computed(
             field.startsWith('workdays.'),
         )?.[1],
 );
-
-function formatDuration(minutes: number): string {
-    const hours = Math.floor(minutes / 60);
-    const rest = minutes % 60;
-    const minutesLabel = __(':count minutes', { count: rest });
-
-    if (hours === 0) {
-        return minutesLabel;
-    }
-
-    const hoursLabel =
-        hours === 1 ? __('1 hour') : __(':count hours', { count: hours });
-
-    return rest === 0 ? hoursLabel : `${hoursLabel} ${minutesLabel}`;
-}
 
 function update<Key extends keyof TimeboxSettings>(
     key: Key,

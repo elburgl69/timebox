@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/vue3';
-import { dateLocale } from '@/lib/i18n';
+import { __, dateLocale } from '@/lib/i18n';
 import { calendar } from '@/routes';
 
 /**
@@ -100,4 +100,45 @@ export function formatTimeRange(start: string, end: string): string {
     });
 
     return `${day}, ${startDate.toLocaleTimeString(dateLocale(), time)} – ${endDate.toLocaleTimeString(dateLocale(), time)}`;
+}
+
+/** A number of minutes as "1 hour 30 minutes", "45 minutes" or "2 hours". */
+export function formatDuration(minutes: number): string {
+    const hours = Math.floor(minutes / 60);
+    const rest = minutes % 60;
+    const minutesLabel = __(':count minutes', { count: rest });
+
+    if (hours === 0) {
+        return minutesLabel;
+    }
+
+    const hoursLabel =
+        hours === 1 ? __('1 hour') : __(':count hours', { count: hours });
+
+    return rest === 0 ? hoursLabel : `${hoursLabel} ${minutesLabel}`;
+}
+
+/** The minutes between two wall-clock times ("YYYY-MM-DDTHH:MM:SS"). */
+export function minutesBetween(start: string, end: string): number {
+    return Math.round(
+        (Date.parse(`${end}Z`) - Date.parse(`${start}Z`)) / 60_000,
+    );
+}
+
+/**
+ * A moment ("YYYY-MM-DD HH:mm", wall-clock) as "Wed 6 Jan 2027, 14:30", formatted in UTC like formatTimeRange().
+ */
+export function formatMoment(moment: string): string {
+    const value = new Date(`${moment.replace(' ', 'T')}:00Z`);
+
+    return value.toLocaleString(dateLocale(), {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+        timeZone: 'UTC',
+    });
 }

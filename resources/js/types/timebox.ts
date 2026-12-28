@@ -84,6 +84,25 @@ export type FocusItemDetails = {
     dueAt: string | null;
 };
 
+/** An entry in a focus item's log (requirement 3.2). */
+export type FocusLogEntry = {
+    id: number;
+    /** "YYYY-MM-DD HH:mm", wall-clock. */
+    loggedAt: string;
+    log: string;
+    userName: string;
+};
+
+/** A focus item's log as the Log tab of the focus item dialog loads it. */
+export type FocusLog = {
+    /** Only the user the focus item is assigned to adds entries; the user who delegated it only reads them. */
+    canLog: boolean;
+    /** The length of the user's latest time box for it that has started, or null without one. */
+    plannedMinutes: number | null;
+    /** Newest first. */
+    entries: FocusLogEntry[];
+};
+
 /**
  * A focus item in the calendar page's drawer panel: the user's assigned and created focus items, as a tree
  * flattened depth first (see `lib/focusTree.ts`).

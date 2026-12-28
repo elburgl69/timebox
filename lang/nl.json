@@ -460,5 +460,16 @@
     "Your organisation lets only its IT administrator allow apps like Timebox. Send them the link below: they sign in with their administrator account and allow Timebox once, for everyone in your organisation. Then connect your calendar again.": "Bij je organisatie mag alleen de IT-beheerder apps zoals Timebox toestaan. Stuur de beheerder de link hieronder: die logt in met het beheerdersaccount en staat Timebox één keer toe, voor iedereen in je organisatie. Koppel daarna je agenda opnieuw.",
     "Link for your IT administrator": "Link voor je IT-beheerder",
     "Copy link": "Link kopiëren",
-    "Want to use a personal Outlook.com or Hotmail account instead? Connect again and choose that account.": "Wil je liever een persoonlijk Outlook.com- of Hotmail-account gebruiken? Koppel opnieuw en kies dat account."
+    "Want to use a personal Outlook.com or Hotmail account instead? Connect again and choose that account.": "Wil je liever een persoonlijk Outlook.com- of Hotmail-account gebruiken? Koppel opnieuw en kies dat account.",
+    "moment": "moment",
+    "log entry": "logboekregel",
+    "Focus item": "Focusitem",
+    "Log": "Logboek",
+    "Just spent :duration on:": "Zojuist :duration besteed aan:",
+    "Just worked on:": "Zojuist gewerkt aan:",
+    "Moment": "Moment",
+    "Log entry": "Logboekregel",
+    "Add to log": "Toevoegen aan logboek",
+    "Only the person this focus item is assigned to adds to its log.": "Alleen degene aan wie dit focusitem is toegewezen, schrijft in het logboek.",
+    "No log entries yet.": "Nog geen logboekregels."
 }
