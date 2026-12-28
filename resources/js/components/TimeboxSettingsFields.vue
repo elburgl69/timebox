@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import TimeInput from '@/components/TimeInput.vue';
 import { formatDuration } from '@/lib/calendar';
 import { __ } from '@/lib/i18n';
 import type { TimeboxSettingsErrors } from '@/lib/timeboxSettings';
@@ -177,32 +178,26 @@ function testId(name: string): string {
 
         <div class="row q-col-gutter-md">
             <div class="col-12 col-sm-6">
-                <q-input
+                <TimeInput
                     :model-value="settings.work_day_starts_at"
-                    outlined
-                    type="time"
                     :label="__('Work day starts at')"
                     :error="!!errors.work_day_starts_at"
                     :error-message="errors.work_day_starts_at"
                     :data-test="testId('starts-at')"
                     @update:model-value="
-                        (value: string | number | null) =>
-                            update('work_day_starts_at', String(value ?? ''))
+                        (value: string) => update('work_day_starts_at', value)
                     "
                 />
             </div>
             <div class="col-12 col-sm-6">
-                <q-input
+                <TimeInput
                     :model-value="settings.work_day_ends_at"
-                    outlined
-                    type="time"
                     :label="__('Work day ends at')"
                     :error="!!errors.work_day_ends_at"
                     :error-message="errors.work_day_ends_at"
                     :data-test="testId('ends-at')"
                     @update:model-value="
-                        (value: string | number | null) =>
-                            update('work_day_ends_at', String(value ?? ''))
+                        (value: string) => update('work_day_ends_at', value)
                     "
                 />
             </div>

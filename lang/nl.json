@@ -471,5 +471,6 @@
     "Log entry": "Logboekregel",
     "Add to log": "Toevoegen aan logboek",
     "Only the person this focus item is assigned to adds to its log.": "Alleen degene aan wie dit focusitem is toegewezen, schrijft in het logboek.",
-    "No log entries yet.": "Nog geen logboekregels."
+    "No log entries yet.": "Nog geen logboekregels.",
+    "DD-MM-YYYY HH:MM": "DD-MM-JJJJ UU:MM"
 }
