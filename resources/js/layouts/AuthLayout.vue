@@ -20,6 +20,7 @@
 import { Link } from '@inertiajs/vue3';
 import AppLogo from '@/components/AppLogo.vue';
 import LocaleSwitcher from '@/components/LocaleSwitcher.vue';
+import SourceCodeLink from '@/components/SourceCodeLink.vue';
 import { home } from '@/routes';
 
 const { title = '', description = '' } = defineProps<{
@@ -56,6 +57,13 @@ const { title = '', description = '' } = defineProps<{
                     </div>
 
                     <slot />
+
+                    <div
+                        v-if="$page.props.sourceCodeUrl"
+                        class="text-center q-mt-xl"
+                    >
+                        <SourceCodeLink />
+                    </div>
                 </div>
             </q-page>
         </q-page-container>

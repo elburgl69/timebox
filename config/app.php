@@ -35,6 +35,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Source Code
+    |--------------------------------------------------------------------------
+    |
+    | Where the source code of this installation can be found. Timebox is
+    | licensed under the AGPL, which asks whoever runs a modified version as
+    | a service to offer its users the source code; the app links to this
+    | address. Empty hides the link.
+    |
+    */
+
+    'source_code_url' => env('SOURCE_CODE_URL') ?: null,
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
     |

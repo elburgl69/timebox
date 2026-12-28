@@ -263,6 +263,23 @@ function handleLogout(): void {
                                     __('Settings')
                                 }}</q-item-section>
                             </q-item>
+                            <q-item
+                                v-if="$page.props.sourceCodeUrl"
+                                v-close-popup
+                                clickable
+                                tag="a"
+                                :href="$page.props.sourceCodeUrl"
+                                target="_blank"
+                                rel="noopener"
+                                data-test="source-code-menu-item"
+                            >
+                                <q-item-section avatar>
+                                    <q-icon name="code" />
+                                </q-item-section>
+                                <q-item-section>{{
+                                    __('Source code')
+                                }}</q-item-section>
+                            </q-item>
                             <q-separator />
                             <q-item
                                 v-close-popup

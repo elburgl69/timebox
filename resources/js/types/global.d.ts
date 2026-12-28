@@ -36,6 +36,8 @@ declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
             name: string;
+            /** Where the source code of this installation is (AGPL), or null to hide the link. */
+            sourceCodeUrl: string | null;
             auth: Auth;
             sidebarOpen: boolean;
             /** Whether new users can register (Fortify feature on and registration open). */

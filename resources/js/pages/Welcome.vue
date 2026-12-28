@@ -20,6 +20,7 @@
 import { Head } from '@inertiajs/vue3';
 import AppLogo from '@/components/AppLogo.vue';
 import LocaleSwitcher from '@/components/LocaleSwitcher.vue';
+import SourceCodeLink from '@/components/SourceCodeLink.vue';
 import { toUrl, visitLink } from '@/lib/utils';
 import { calendar, login, register } from '@/routes';
 </script>
@@ -81,6 +82,7 @@ import { calendar, login, register } from '@/routes';
                             )
                         }}
                     </p>
+                    <SourceCodeLink class="q-mt-lg" />
                 </div>
             </q-page>
         </q-page-container>

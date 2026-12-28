@@ -208,4 +208,6 @@ Copyright (C) 2026 Leo van Elburg, geholpen door Claude (Anthropic).
 
 Timebox is vrije software: je mag het verspreiden en aanpassen onder de voorwaarden van de [GNU Affero General Public License](LICENSE), versie 3 of (naar keuze) een latere versie. Omdat het de *Affero* GPL is, moet wie een aangepaste versie van Timebox als dienst voor anderen draait, die gebruikers ook de broncode aanbieden.
 
+**Draai je Timebox voor anderen?** Zet `SOURCE_CODE_URL` in `.env` op de plek waar de broncode van jouw versie staat, bijvoorbeeld je repository. Timebox toont dan een link "Broncode" in het gebruikersmenu, op de inlogpagina's en op de welkomstpagina. Zo krijgen gebruikers van een aangepaste versie de broncode, zoals de AGPL vereist. Zonder adres is de link verborgen.
+
 Timebox wordt verspreid zonder enige garantie. Delen ervan komen uit het Laravel-skelet en de Laravel Vue-starterkit, die onder de MIT-licentie vallen; zie [NOTICE.md](NOTICE.md).
