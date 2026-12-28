@@ -20,6 +20,7 @@
 
 /**
  * Every source file starts with the AGPL notice (see LICENSE and CLAUDE.md), so a new file without it fails CI.
+ * The stubs `artisan make:` generates files from carry it too, so generated files start with it.
  * Generated files (Wayfinder's actions, routes and wayfinder folders, bootstrap/cache) are left out.
  *
  * @return list<string> the source files, relative to the project root
@@ -27,7 +28,7 @@
 function licensedSourceFiles(): array
 {
     $root = dirname(__DIR__, 2);
-    $folders = ['app', 'bootstrap', 'config', 'database', 'lang', 'public', 'resources', 'routes', 'tests'];
+    $folders = ['app', 'bootstrap', 'config', 'database', 'lang', 'public', 'resources', 'routes', 'stubs', 'tests'];
     $excluded = '#^(bootstrap/cache|public/build|resources/js/(actions|routes|wayfinder))/#';
     $files = ['artisan', 'eslint.config.js', 'vite.config.ts'];
 
@@ -38,7 +39,7 @@ function licensedSourceFiles(): array
             /** @var SplFileInfo $file */
             $path = substr($file->getPathname(), strlen($root) + 1);
 
-            if (preg_match('/\.(php|ts|js|vue|scss|sass|css)$/', $path) === 1 && preg_match($excluded, $path) !== 1) {
+            if (preg_match('/\.(php|ts|js|vue|scss|sass|css|stub)$/', $path) === 1 && preg_match($excluded, $path) !== 1) {
                 $files[] = $path;
             }
         }
