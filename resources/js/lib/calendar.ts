@@ -1,4 +1,5 @@
 import { router } from '@inertiajs/vue3';
+import { date } from 'quasar';
 import { __, dateLocale } from '@/lib/i18n';
 import { calendar } from '@/routes';
 
@@ -116,6 +117,11 @@ export function formatDuration(minutes: number): string {
         hours === 1 ? __('1 hour') : __(':count hours', { count: hours });
 
     return rest === 0 ? hoursLabel : `${hoursLabel} ${minutesLabel}`;
+}
+
+/** Whether a wall-clock time ("YYYY-MM-DDTHH:MM:SS") is now or earlier, on the browser's clock. */
+export function hasStarted(start: string): boolean {
+    return start <= date.formatDate(new Date(), 'YYYY-MM-DDTHH:mm:ss');
 }
 
 /** The minutes between two wall-clock times ("YYYY-MM-DDTHH:MM:SS"). */

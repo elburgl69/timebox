@@ -148,6 +148,8 @@ export type FocusItemDialogTarget = {
     selection?: CalendarSelection | null;
     /** The focus item a new focus item becomes a sub item of. */
     parent?: { id: number; title: string } | null;
+    /** The tab the dialog opens on, for an existing focus item; the Focus item tab without one. */
+    tab?: 'details' | 'log';
 };
 
 /** The timebox settings (requirement 5.7) as the settings pages edit them. */

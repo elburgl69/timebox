@@ -89,7 +89,7 @@ Focus items appear as a tree in the side panel, below the month calendar. You se
 
 ### The log: recording progress
 
-Every focus item has a log. It shows what was done and when, and it stays with the focus item. Double-click a focus item or one of its time boxes, and open the **Log** tab next to the **Focus item** tab.
+Every focus item has a log. It shows what was done and when, and it stays with the focus item. Double-click a focus item or one of its time boxes, and open the **Log** tab next to the **Focus item** tab. A time box that has started, or is already over, opens on the Log tab straight away.
 
 - **Writing an entry:** the form is ready to use.
   - The moment is now.

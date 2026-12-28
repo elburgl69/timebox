@@ -114,7 +114,7 @@ watch(
         });
         form.reset();
         form.clearErrors();
-        tab.value = 'details';
+        tab.value = item ? (props.target?.tab ?? 'details') : 'details';
     },
     { immediate: true },
 );
