@@ -40,10 +40,15 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
+    /** A focus item was double-clicked, or Edit was chosen in its menu. */
     open: [focusItem: FocusItemSummary];
+    /** Add sub item was chosen in a focus item's menu. */
     addSubItem: [focusItem: FocusItemSummary];
+    /** A focus item's checkbox was ticked (`closed` true) or unticked (false). */
     setClosed: [focusItem: FocusItemSummary, closed: boolean];
+    /** Its creator chose to delete a focus item, from its trash can or its menu. */
     delete: [focusItem: FocusItemSummary];
+    /** Give back was chosen in the menu of a focus item someone else delegated to the user. */
     giveBack: [focusItem: FocusItemSummary];
 }>();
 
@@ -63,6 +68,10 @@ watch(
 /** The focus items whose sub items are hidden, remembered in this browser. */
 const COLLAPSED_KEY = 'timebox.focusItems.collapsed';
 
+/**
+ * The ids of the focus items collapsed in this browser; none when nothing is stored or what is stored can't be
+ * read.
+ */
 function readCollapsed(): Set<number> {
     try {
         const ids: unknown = JSON.parse(
@@ -77,10 +86,12 @@ function readCollapsed(): Set<number> {
 
 const collapsed = ref(readCollapsed());
 
+/** Whether the sub items of the focus item with this id are shown. */
 function isExpanded(id: number): boolean {
     return !collapsed.value.has(id);
 }
 
+/** Show or hide the sub items of the focus item with this id, and remember that in this browser. */
 function setExpanded(id: number, expanded: boolean): void {
     const ids = new Set(collapsed.value);
 
@@ -96,6 +107,7 @@ function setExpanded(id: number, expanded: boolean): void {
 
 const shownRows = computed(() => visibleRows(rows.value, isExpanded));
 
+/** Whether the focus item is closed: shown struck through, and no longer draggable. */
 function isClosed(focusItem: FocusItemSummary): boolean {
     return focusItem.status === 'closed';
 }
@@ -196,6 +208,10 @@ function dropTargetAt(pointer: DragPointer): DropTarget | null {
  */
 let draggable: Draggable | null = null;
 
+/**
+ * Follow a drag of the list's items: mark where the dragged focus item would land, and move it there when it is
+ * dropped in the list. A drop on the calendar leaves the tree alone; the calendar plans the time box itself.
+ */
 function listenForMoves(dragging: Draggable['dragging']): void {
     dragging.emitter.on('dragstart', (pointer: DragPointer) => {
         draggedId = Number((pointer.subjectEl as HTMLElement).dataset.focusId);

@@ -19,14 +19,22 @@
 import type { InertiaLinkProps } from '@inertiajs/vue3';
 import { router } from '@inertiajs/vue3';
 
+/**
+ * A link's address, whether it is a plain string or a Wayfinder route.
+ *
+ * @param href - A path or URL, or a route from `@/routes` or `@/actions`.
+ * @returns The address as a string.
+ */
 export function toUrl(href: NonNullable<InertiaLinkProps['href']>) {
     return typeof href === 'string' ? href : href?.url;
 }
 
 /**
- * Click handler for Quasar items and buttons rendered as links (`tag="a"` / `:href`):
- * visits the page through Inertia, but leaves ctrl/cmd/shift/middle clicks to the
- * browser so links can still be opened in a new tab.
+ * Click handler for Quasar items and buttons rendered as links (`tag="a"` / `:href`): visits the page through
+ * Inertia, but leaves ctrl/cmd/shift/alt and middle clicks to the browser, so links still open in a new tab.
+ *
+ * @param event - The click.
+ * @param href - Where the link goes: a path or a Wayfinder route.
  */
 export function visitLink(
     event: Event,

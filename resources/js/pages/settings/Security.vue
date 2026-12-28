@@ -29,6 +29,9 @@ import { translatable } from '@/lib/i18n';
 import { edit } from '@/routes/security';
 
 type Props = {
+    /**
+     * The password rules in the HTML `passwordrules` format, so password managers suggest a password the server takes.
+     */
     passwordRules: string;
 } & ManagePasskeysProps &
     ManageTwoFactorProps;
@@ -52,6 +55,9 @@ const form = useForm({
     password_confirmation: '',
 });
 
+/**
+ * Change the password, after the server has checked the current one. The fields are emptied either way.
+ */
 function submit(): void {
     form.submit(SecurityController.update(), {
         preserveScroll: true,

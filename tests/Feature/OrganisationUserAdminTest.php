@@ -39,6 +39,11 @@ function organisationWithAdmin(array $attributes = []): array
     return [$organisation, $admin];
 }
 
+/**
+ * A new user who is a member of the organisation.
+ *
+ * @param  array<string, bool>  $pivot  Membership columns such as `is_admin`, `can_create_groups` and `can_invite_outsiders`.
+ */
 function addMember(Organisation $organisation, array $pivot = []): User
 {
     $member = User::factory()->create();

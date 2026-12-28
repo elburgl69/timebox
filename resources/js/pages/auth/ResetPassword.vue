@@ -30,8 +30,13 @@ defineOptions({
 });
 
 const props = defineProps<{
+    /** The token from the reset link, sent back with the new password. */
     token: string;
+    /** The email address the reset link was sent to. */
     email: string;
+    /**
+     * The password rules in the HTML `passwordrules` format, so password managers suggest a password the server takes.
+     */
     passwordRules: string;
 }>();
 
@@ -42,6 +47,7 @@ const form = useForm({
     password_confirmation: '',
 });
 
+/** Set the new password; the server then sends the user to the login page. */
 function submit(): void {
     form.submit(update(), {
         onSuccess: () => form.reset('password', 'password_confirmation'),

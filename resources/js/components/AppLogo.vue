@@ -20,7 +20,9 @@
 import { usePage } from '@inertiajs/vue3';
 
 const { showName = true, size = '32px' } = defineProps<{
+    /** Show the application's name next to the logo (default true). */
     showName?: boolean;
+    /** The logo's width and height, as a CSS length (default 32px). */
     size?: string;
 }>();
 

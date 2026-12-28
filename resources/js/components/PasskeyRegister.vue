@@ -24,9 +24,14 @@ import InputError from '@/components/InputError.vue';
 import { __ } from '@/lib/i18n';
 
 const emit = defineEmits<{
+    /** A passkey was added. */
     success: [];
 }>();
 
+/**
+ * A name for the new passkey from the browser and operating system, such as "Chrome on Mac"; just one of them
+ * when the other isn't recognised, and empty when neither is.
+ */
 const getDefaultPasskeyName = () => {
     const ua = navigator.userAgent;
 
@@ -64,6 +69,9 @@ const { register, isLoading, error, isSupported } = usePasskeyRegister({
     },
 });
 
+/**
+ * Add a passkey under the name typed, through the browser's passkey prompt. An empty name does nothing.
+ */
 const handleSubmit = async () => {
     if (!name.value.trim()) {
         return;
@@ -72,6 +80,7 @@ const handleSubmit = async () => {
     await register(name.value);
 };
 
+/** Cancel an open passkey prompt, and hide and empty the form. */
 const handleCancel = () => {
     Passkeys.cancel();
     showForm.value = false;

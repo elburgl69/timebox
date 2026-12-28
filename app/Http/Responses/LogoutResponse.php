@@ -34,6 +34,9 @@ use Symfony\Component\HttpFoundation\Response;
 class LogoutResponse implements LogoutResponseContract
 {
     /**
+     * Clear the Inertia history and send the user where Fortify redirects after logging out, or answer a JSON request
+     * with 204 No Content.
+     *
      * @param  Request  $request
      */
     public function toResponse($request): Response

@@ -130,11 +130,17 @@ class Invitation extends Model
         return self::query()->where('token_hash', self::hashToken($token))->first();
     }
 
+    /**
+     * The SHA-256 hash of an invitation token, as `token_hash` stores it. The token itself is only in the emailed link.
+     */
     public static function hashToken(string $token): string
     {
         return hash('sha256', $token);
     }
 
+    /**
+     * When an invitation that is issued or renewed now expires: after the application's number of invitation days.
+     */
     private static function newExpiry(): CarbonInterface
     {
         return now()->addDays(ApplicationSetting::current()->invitation_valid_days);

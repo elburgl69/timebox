@@ -50,7 +50,9 @@ import type {
  * people, make members administrator, remove them, and rename or delete the group.
  */
 const props = defineProps<{
+    /** The group, with what the user may do in it. */
     group: GroupDetails;
+    /** The group's members. */
     members: GroupMember[];
     /** Empty for members who don't manage the group. */
     invitations: OrganisationInvitation[];
@@ -129,6 +131,7 @@ const reloadOptions = {
     preserveState: true,
 };
 
+/** Show the first error the server returned in a toast, or `fallback` when it returned none. */
 function showErrors(errors: Record<string, string>, fallback: string): void {
     Notify.create({
         type: 'negative',
@@ -136,14 +139,19 @@ function showErrors(errors: Record<string, string>, fallback: string): void {
     });
 }
 
+/** The route parameters for a member of this group. */
 function memberRoute(member: GroupMember) {
     return { group: props.group.id, user: member.id };
 }
 
+/** The route parameters for an invitation to this group. */
 function invitationRoute(invitation: OrganisationInvitation) {
     return { group: props.group.id, invitation: invitation.id };
 }
 
+/**
+ * Make a member an administrator of the group, or not. The server refuses to demote the last administrator.
+ */
 function setAdmin(member: GroupMember, value: boolean): void {
     router.visit(updateMember(memberRoute(member)), {
         ...reloadOptions,
@@ -153,6 +161,9 @@ function setAdmin(member: GroupMember, value: boolean): void {
     });
 }
 
+/**
+ * Ask before removing a member from the group, then remove them. Their account and focus items stay.
+ */
 function confirmRemove(member: GroupMember): void {
     $q.dialog({
         title: __('Remove from the group'),
@@ -176,6 +187,7 @@ function confirmRemove(member: GroupMember): void {
     });
 }
 
+/** Ask before leaving the group, then leave it. */
 function confirmLeave(): void {
     $q.dialog({
         title: __('Leave group'),
@@ -198,6 +210,7 @@ function confirmLeave(): void {
     });
 }
 
+/** Ask before deleting the group, then delete it; its open invitations stop working. */
 function confirmDelete(): void {
     $q.dialog({
         title: __('Delete group'),
@@ -221,12 +234,14 @@ function confirmDelete(): void {
 const isRenameOpen = ref(false);
 const renameForm = useForm({ name: '' });
 
+/** Open the rename dialog with the group's name. */
 function openRename(): void {
     renameForm.clearErrors();
     renameForm.name = props.group.name;
     isRenameOpen.value = true;
 }
 
+/** Save the group's new name. */
 function rename(): void {
     renameForm.submit(updateGroup(props.group.id), {
         ...reloadOptions,
@@ -240,12 +255,16 @@ function rename(): void {
 const isInviteOpen = ref(false);
 const inviteForm = useForm({ email: '', is_admin: false });
 
+/** Open the invite dialog, empty. */
 function openInvite(): void {
     inviteForm.reset();
     inviteForm.clearErrors();
     isInviteOpen.value = true;
 }
 
+/**
+ * Email an invitation to the address typed, to join as an administrator when that is switched on.
+ */
 function invite(): void {
     inviteForm.submit(storeInvitation(props.group.id), {
         ...reloadOptions,
@@ -255,6 +274,7 @@ function invite(): void {
     });
 }
 
+/** Send an invitation again, with a new link and expiry date; the old link stops working. */
 function resend(invitation: OrganisationInvitation): void {
     router.visit(resendInvitation(invitationRoute(invitation)), {
         ...reloadOptions,
@@ -263,6 +283,7 @@ function resend(invitation: OrganisationInvitation): void {
     });
 }
 
+/** Ask before revoking an invitation, then revoke it; its link stops working. */
 function confirmRevoke(invitation: OrganisationInvitation): void {
     $q.dialog({
         title: __('Revoke invitation'),

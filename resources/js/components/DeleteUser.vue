@@ -30,6 +30,10 @@ const form = useForm({
     password: '',
 });
 
+/**
+ * Delete the account, after the server has checked the password typed. A wrong password puts the cursor back
+ * in the password field.
+ */
 function submit(): void {
     form.submit(ProfileController.destroy(), {
         preserveScroll: true,
@@ -38,6 +42,7 @@ function submit(): void {
     });
 }
 
+/** Close the dialog and clear the password and its error. */
 function cancel(): void {
     form.clearErrors();
     form.reset();

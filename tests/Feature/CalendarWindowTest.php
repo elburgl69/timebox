@@ -37,6 +37,8 @@ function calendarSettings(array $overrides = []): UserSetting
 }
 
 /**
+ * The days the window shows, as `Y-m-d` dates.
+ *
  * @return list<string>
  */
 function dates(CalendarWindow $window): array

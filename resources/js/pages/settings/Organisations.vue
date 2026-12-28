@@ -36,6 +36,7 @@ import type { OrganisationOverview } from '@/types';
  * 1.8) and administrators. Members are managed by each organisation's own administrators, in User admin.
  */
 const props = defineProps<{
+    /** Every organisation on the server. */
     organisations: OrganisationOverview[];
     /** The seats a new organisation starts with; null is unlimited. */
     defaultSeatLimit: number | null;
@@ -81,6 +82,7 @@ const columns = computed<QTableColumn<OrganisationOverview>[]>(() => [
     { name: 'actions', label: '', field: 'id', align: 'right' },
 ]);
 
+/** Whether all of the organisation's seats are taken, so nobody new can be invited. */
 function isFull(organisation: OrganisationOverview): boolean {
     return (
         organisation.seatLimit !== null &&
@@ -102,12 +104,14 @@ const createForm = useForm<{
     administrator_email: '',
 });
 
+/** Open the new organisation dialog, empty but for the default seat limit. */
 function openCreate(): void {
     createForm.reset();
     createForm.clearErrors();
     isCreateOpen.value = true;
 }
 
+/** Create the organisation without members, and email its first administrator an invitation. */
 function create(): void {
     createForm.submit(store(), {
         ...reloadOptions,
@@ -125,6 +129,7 @@ const editForm = useForm<{ name: string; seat_limit: number | null }>({
     seat_limit: null,
 });
 
+/** Open the edit dialog with the organisation's name and seat limit. */
 function openEdit(organisation: OrganisationOverview): void {
     edited.value = organisation;
     editForm.clearErrors();
@@ -133,6 +138,7 @@ function openEdit(organisation: OrganisationOverview): void {
     isEditOpen.value = true;
 }
 
+/** Save the edited organisation's name and seat limit. */
 function save(): void {
     if (edited.value === null) {
         return;
@@ -159,6 +165,7 @@ const isInviteOpen = ref(false);
 const invitedTo = ref<OrganisationOverview | null>(null);
 const inviteForm = useForm({ email: '' });
 
+/** Open the dialog that invites an administrator to the organisation. */
 function openInvite(organisation: OrganisationOverview): void {
     invitedTo.value = organisation;
     inviteForm.reset();
@@ -166,6 +173,7 @@ function openInvite(organisation: OrganisationOverview): void {
     isInviteOpen.value = true;
 }
 
+/** Email the address typed an invitation to become the organisation's administrator. */
 function invite(): void {
     if (invitedTo.value === null) {
         return;

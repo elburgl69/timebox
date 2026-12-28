@@ -26,11 +26,15 @@ import type { UserOrganisation } from '@/types';
 
 /** The organisations the user belongs to, on the profile page, each with a way to leave it. */
 defineProps<{
+    /** The organisations, with whether the user administers them and may leave them. */
     organisations: UserOrganisation[];
 }>();
 
 const $q = useQuasar();
 
+/**
+ * Ask before leaving the organisation, then leave it. The account and the user's own focus items stay.
+ */
 function confirmLeave(organisation: UserOrganisation): void {
     $q.dialog({
         title: __('Leave organisation'),

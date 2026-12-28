@@ -31,6 +31,7 @@ export type MembershipModel = {
     icon: string;
 };
 
+/** The membership models, in the order registration offers them. */
 export const membershipModels: MembershipModel[] = [
     {
         value: 'personal',
@@ -59,6 +60,12 @@ export const membershipModels: MembershipModel[] = [
     },
 ];
 
+/**
+ * The membership model with this value, for its label, title, description and icon.
+ *
+ * @param value - "personal", "group" or "organisation".
+ * @returns The model; the personal one for a value that has none.
+ */
 export function membershipModel(value: MembershipType): MembershipModel {
     return (
         membershipModels.find((model) => model.value === value) ??

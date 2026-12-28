@@ -20,6 +20,7 @@ import { computed } from 'vue';
 import type { ComputedRef, WritableComputedRef } from 'vue';
 import type { TimeboxSettings } from '@/types';
 
+/** The fields of the timebox settings (spec 5.7), in the order the form shows them. */
 export const timeboxSettingKeys: (keyof TimeboxSettings)[] = [
     'new_item_minutes',
     'calendar_interval_minutes',
@@ -41,8 +42,12 @@ type SettingsForm = object & {
 };
 
 /**
- * The timebox settings held in a form under the given prefix, as one object for
- * TimeboxSettingsFields: reading picks the fields, writing puts them back.
+ * The timebox settings held in a form, as one object for TimeboxSettingsFields: reading picks the fields,
+ * writing puts them back.
+ *
+ * @param form - An Inertia form with the settings among its fields.
+ * @param prefix - What the settings' field names start with in the form, such as "default_"; none by default.
+ * @returns The settings, and their validation errors under the names without the prefix.
  */
 export function useTimeboxSettings(
     form: SettingsForm,

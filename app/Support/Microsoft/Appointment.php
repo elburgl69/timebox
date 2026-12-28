@@ -29,6 +29,23 @@ use Illuminate\Support\Arr;
  */
 final readonly class Appointment
 {
+    /**
+     * An appointment with these fields; fromGraph() makes one from a Microsoft Graph event.
+     *
+     * @param  string  $id  The Graph event id, which contains `/`, `+` and `=`.
+     * @param  string  $title  The appointment's subject; empty when it has none.
+     * @param  string  $start  The start on the user's wall clock (`Y-m-d\TH:i:s`), or its date (`Y-m-d`) when it lasts all day.
+     * @param  string  $end  The end, in the same form as the start.
+     * @param  bool  $allDay  Whether it lasts whole days. These keep their dates and can't be moved.
+     * @param  string|null  $location  The location's name, if it has one.
+     * @param  string|null  $organizer  The organiser's name, if Graph gives one.
+     * @param  bool  $isOrganizer  Whether the user organised it; only the organiser may move it.
+     * @param  bool  $isMeeting  Whether others take part. Deleting it then declines it, or cancels it for the attendees.
+     * @param  string  $showAs  How it shows in Outlook: free, tentative, busy, oof, workingElsewhere or unknown.
+     * @param  string|null  $webLink  The link that opens it in Outlook on the web.
+     * @param  string  $lastModified  When it last changed (Graph's `lastModifiedDateTime`). A move or deletion is refused
+     *                                when it changed after the page showed it.
+     */
     public function __construct(
         public string $id,
         public string $title,

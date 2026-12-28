@@ -29,6 +29,11 @@ use App\Models\User;
  */
 class ProvisionNewUser
 {
+    /**
+     * Create the user with their calendar and their settings. Their language is the one they signed up in.
+     *
+     * @param  string  $password  The password as the user typed it; the model hashes it.
+     */
     public function create(string $name, string $email, string $password): User
     {
         $user = User::create([

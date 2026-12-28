@@ -40,6 +40,9 @@ function groupWithAdmin(array $attributes = []): array
     return [$group, $admin];
 }
 
+/**
+ * A new user who is a member of the group, and one of its administrators when asked.
+ */
 function addGroupMember(Group $group, bool $isAdmin = false): User
 {
     $member = User::factory()->create();

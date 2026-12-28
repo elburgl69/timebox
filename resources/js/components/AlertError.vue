@@ -20,7 +20,9 @@
 import { computed } from 'vue';
 
 type Props = {
+    /** The error messages; each is listed once. */
     errors: string[];
+    /** The heading; "Something went wrong." without one. */
     title?: string;
 };
 

@@ -39,8 +39,13 @@ import type {
 } from '@/types';
 
 const props = defineProps<{
+    /** The organisation, with its seats. */
     organisation: OrganisationSummary;
+    /** Its members, with their rights. */
     members: OrganisationMember[];
+    /**
+     * Its invitations that have not been answered, expired ones included so they can be sent again.
+     */
     invitations: OrganisationInvitation[];
 }>();
 
@@ -132,6 +137,7 @@ const reloadOptions = {
     preserveState: true,
 };
 
+/** Show the first error the server returned in a toast, or `fallback` when it returned none. */
 function showErrors(errors: Record<string, string>, fallback: string): void {
     Notify.create({
         type: 'negative',
@@ -139,14 +145,20 @@ function showErrors(errors: Record<string, string>, fallback: string): void {
     });
 }
 
+/** The route parameters for a member of this organisation. */
 function memberRoute(member: OrganisationMember) {
     return { organisation: props.organisation.id, user: member.id };
 }
 
+/** The route parameters for an invitation to this organisation. */
 function invitationRoute(invitation: OrganisationInvitation) {
     return { organisation: props.organisation.id, invitation: invitation.id };
 }
 
+/**
+ * Switch one of a member's rights: administrator, may create groups or may invite outsiders. The server
+ * refuses to demote the last administrator.
+ */
 function setMember(
     member: OrganisationMember,
     field: 'is_admin' | 'can_create_groups' | 'can_invite_outsiders',
@@ -160,6 +172,9 @@ function setMember(
     });
 }
 
+/**
+ * Ask before removing a member (possibly the user) from the organisation, then remove them. Their account stays.
+ */
 function confirmRemove(member: OrganisationMember): void {
     $q.dialog({
         title: __('Remove from the organisation'),
@@ -191,12 +206,17 @@ function confirmRemove(member: OrganisationMember): void {
 const isInviteOpen = ref(false);
 const inviteForm = useForm({ email: '', is_admin: false });
 
+/** Open the invite dialog, empty. */
 function openInvite(): void {
     inviteForm.reset();
     inviteForm.clearErrors();
     isInviteOpen.value = true;
 }
 
+/**
+ * Email an invitation to the address typed, to join as an administrator when that is switched on. It takes a
+ * seat until it is accepted, declined or expires.
+ */
 function invite(): void {
     inviteForm.submit(storeInvitation(props.organisation.id), {
         ...reloadOptions,
@@ -206,6 +226,7 @@ function invite(): void {
     });
 }
 
+/** Send an invitation again, with a new link and expiry date; the old link stops working. */
 function resend(invitation: OrganisationInvitation): void {
     router.visit(resendInvitation(invitationRoute(invitation)), {
         ...reloadOptions,
@@ -214,6 +235,7 @@ function resend(invitation: OrganisationInvitation): void {
     });
 }
 
+/** Ask before revoking an invitation, then revoke it; its link stops working. */
 function confirmRevoke(invitation: OrganisationInvitation): void {
     $q.dialog({
         title: __('Revoke invitation'),

@@ -26,6 +26,7 @@ import { index, show, store } from '@/routes/groups';
 import type { GroupSummary } from '@/types';
 
 defineProps<{
+    /** The groups the user is a member of. */
     groups: GroupSummary[];
     /** Requirements 1.4 and 1.12: everyone on their own, in an organisation only with the right. */
     canCreateGroups: boolean;
@@ -41,12 +42,14 @@ defineOptions({
 const isCreateOpen = ref(false);
 const createForm = useForm({ name: '' });
 
+/** Open the new group dialog with an empty name. */
 function openCreate(): void {
     createForm.reset();
     createForm.clearErrors();
     isCreateOpen.value = true;
 }
 
+/** Create a group with the name typed, with the user as its administrator. */
 function create(): void {
     createForm.submit(store(), {
         onSuccess: () => {

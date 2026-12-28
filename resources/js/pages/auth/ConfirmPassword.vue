@@ -40,6 +40,7 @@ const form = useForm({
     password: '',
 });
 
+/** Confirm the password typed; the server then sends the user on to the page that asked for it. */
 function submit(): void {
     form.submit(store(), {
         onSuccess: () => form.reset(),

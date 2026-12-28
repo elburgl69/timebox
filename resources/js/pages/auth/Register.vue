@@ -27,6 +27,9 @@ import { login } from '@/routes';
 import { store } from '@/routes/register';
 
 defineProps<{
+    /**
+     * The password rules in the HTML `passwordrules` format, so password managers suggest a password the server takes.
+     */
     passwordRules: string;
 }>();
 
@@ -49,6 +52,7 @@ const form = useForm({
     password_confirmation: '',
 });
 
+/** Create the account with its membership; the server then sends the user to the payment page. */
 function submit(): void {
     form.submit(store(), {
         onSuccess: () => form.reset('password', 'password_confirmation'),

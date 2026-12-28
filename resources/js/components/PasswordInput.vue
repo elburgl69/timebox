@@ -25,12 +25,14 @@ import { ref, useTemplateRef } from 'vue';
  */
 defineOptions({ inheritAttrs: false });
 
+/** The password (v-model). */
 const model = defineModel<string>({ default: '' });
 
 const showPassword = ref(false);
 const inputRef = useTemplateRef('inputRef');
 
 defineExpose({
+    /** Put the cursor in the password field. */
     focus: () => inputRef.value?.focus(),
 });
 </script>

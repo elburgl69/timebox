@@ -36,6 +36,9 @@ class LocaleController extends Controller
     /** How long the locale cookie lasts, in minutes (a year). */
     private const int COOKIE_MINUTES = 60 * 24 * 365;
 
+    /**
+     * Switch to the requested language (`locale`, a Locale value), remember it, and go back to the previous page.
+     */
     public function __invoke(Request $request): RedirectResponse
     {
         $validated = $request->validate([

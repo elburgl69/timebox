@@ -21,16 +21,24 @@ import { ref } from 'vue';
 import type { Passkey } from '@/types/auth';
 
 const props = defineProps<{
+    /** The passkey this row shows. */
     passkey: Passkey;
 }>();
 
 const emit = defineEmits<{
+    /**
+     * Deleting the passkey with this id was confirmed. The parent deletes it, and calls `onError` when that
+     * fails.
+     */
     remove: [id: number, onError: () => void];
 }>();
 
 const isConfirmOpen = ref(false);
 const isDeleting = ref(false);
 
+/**
+ * Ask the parent to delete the passkey, showing that it is being deleted until that fails or the list reloads.
+ */
 const handleDelete = () => {
     isDeleting.value = true;
     emit('remove', props.passkey.id, () => {

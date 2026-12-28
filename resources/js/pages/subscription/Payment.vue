@@ -27,10 +27,16 @@ import { calendar } from '@/routes';
 import { payment } from '@/routes/subscription';
 
 const props = defineProps<{
+    /**
+     * The unpaid subscription recorded at registration: its membership and the day it was made (YYYY-MM-DD).
+     */
     subscription: {
         type: MembershipType;
         created_at: string | null;
     };
+    /**
+     * The name of the group or organisation made at registration; null for a personal membership.
+     */
     membershipName: string | null;
 }>();
 

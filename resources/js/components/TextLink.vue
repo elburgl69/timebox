@@ -21,9 +21,13 @@ import type { LinkComponentBaseProps, Method } from '@inertiajs/core';
 import { Link } from '@inertiajs/vue3';
 
 type Props = {
+    /** Where the link goes: a URL or a Wayfinder route. */
     href: LinkComponentBaseProps['href'];
+    /** The link's place in the tab order. */
     tabindex?: number;
+    /** The visit's HTTP method; a Wayfinder route brings its own. */
     method?: Method;
+    /** The element to render instead of `a`, such as `button` for a link that posts. */
     as?: string;
 };
 

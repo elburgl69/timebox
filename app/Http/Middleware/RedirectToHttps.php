@@ -32,6 +32,9 @@ use Symfony\Component\HttpFoundation\Response;
 class RedirectToHttps
 {
     /**
+     * Redirect a plain HTTP request to the same address over HTTPS (301 for GET and HEAD, 308 so other methods keep
+     * their body), and add the HSTS header to HTTPS responses. Does nothing while `app.force_https` is off.
+     *
      * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next): Response

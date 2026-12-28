@@ -74,6 +74,9 @@ class MoveFocusItemRequest extends FormRequest
         ];
     }
 
+    /**
+     * The focus item being moved, from the address.
+     */
     public function focusItem(): FocusItem
     {
         /** @var FocusItem */

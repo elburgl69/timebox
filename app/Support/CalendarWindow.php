@@ -39,6 +39,10 @@ final class CalendarWindow
     /** @var non-empty-list<CarbonImmutable> */
     private readonly array $visibleDays;
 
+    /**
+     * The window of this many days from the start date, kept between one and MAX_DAYS; from() makes the one the
+     * user's settings ask for.
+     */
     private function __construct(CarbonImmutable $start, int $dayCount)
     {
         $this->dayCount = max(1, min(self::MAX_DAYS, $dayCount));

@@ -45,10 +45,19 @@ import type {
 } from '@/types';
 
 const props = defineProps<{
+    /** The days shown, and the user's timebox settings that shape them. */
     calendar: CalendarConfig;
+    /** The user's time boxes on those days. */
     timeboxItems: TimeboxItem[];
+    /**
+     * The user's focus items as a tree, flattened depth first: the drawer's list and the dialog's parents.
+     */
     focusItems: FocusItemSummary[];
+    /**
+     * The users a focus item can be assigned to: the user and the members of their groups and organisations.
+     */
     assignees: Assignee[];
+    /** The focus item statuses, with their names in the current language. */
     focusStatuses: FocusStatusOption[];
     /** Deferred: undefined until the Outlook appointments have been fetched. */
     appointments?: AppointmentsStatus;
@@ -61,6 +70,7 @@ usePoll(5 * 60 * 1000, { only: ['appointments'] });
 const selectedAppointment = ref<Appointment | null>(null);
 const isAppointmentDialogOpen = ref(false);
 
+/** Show a double-clicked Outlook appointment in the appointment dialog. */
 function openAppointment(appointment: Appointment): void {
     selectedAppointment.value = appointment;
     isAppointmentDialogOpen.value = true;
@@ -89,11 +99,13 @@ const calendarRef = ref<InstanceType<typeof TimeboxCalendar> | null>(null);
 const dialogTarget = ref<FocusItemDialogTarget | null>(null);
 const isDialogOpen = ref(false);
 
+/** Open the focus item dialog for what it was opened from (see FocusItemDialogTarget). */
 function openDialog(target: FocusItemDialogTarget): void {
     dialogTarget.value = target;
     isDialogOpen.value = true;
 }
 
+/** Open the dialog for a new focus item, with a time box for the block selected in the calendar. */
 function createForSelection(selection: CalendarSelection): void {
     openDialog({ selection });
 }
@@ -112,6 +124,7 @@ function openTimeboxItem(timeboxItem: TimeboxItem): void {
     });
 }
 
+/** Open a focus item from the list (double-clicked, or Edit in its menu) in the dialog. */
 function openFocusItem(focusItem: FocusItemSummary): void {
     openDialog({ focusItem });
 }

@@ -36,7 +36,9 @@ defineOptions({
 });
 
 defineProps<{
+    /** A message from the server, such as that the password was reset. */
     status?: string;
+    /** Whether Fortify's password reset is on, which shows the Forgot password link. */
     canResetPassword: boolean;
 }>();
 
@@ -46,6 +48,7 @@ const form = useForm({
     remember: false,
 });
 
+/** Log in with the email address and password typed. */
 function submit(): void {
     form.submit(store(), {
         onSuccess: () => form.reset('password'),

@@ -39,7 +39,9 @@ defineOptions({
 });
 
 const props = defineProps<{
+    /** The application-wide settings, the defaults for new users included. */
     settings: ApplicationSettings;
+    /** The time zones for new users' default (PHP's list, which the server validates against). */
     timezones: string[];
 }>();
 
@@ -49,6 +51,7 @@ const { settings: newUserSettings, errors: newUserErrors } = useTimeboxSettings(
     'default_',
 );
 
+/** Save the application settings. */
 function submit(): void {
     form.submit(ApplicationSettingsController.update(), {
         preserveScroll: true,

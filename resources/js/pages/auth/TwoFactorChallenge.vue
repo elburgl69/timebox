@@ -57,6 +57,9 @@ watchEffect(() => {
     });
 });
 
+/**
+ * Log in with the authentication code, or the recovery code when that field shows. A wrong code empties the field.
+ */
 function submit(): void {
     form.transform((data) =>
         showRecoveryInput.value
@@ -67,6 +70,7 @@ function submit(): void {
     });
 }
 
+/** Switch between entering an authentication code and a recovery code, clearing both. */
 function toggleRecoveryMode(): void {
     showRecoveryInput.value = !showRecoveryInput.value;
     form.clearErrors();

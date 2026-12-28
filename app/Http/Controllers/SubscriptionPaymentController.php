@@ -36,6 +36,10 @@ use Inertia\Response;
  */
 class SubscriptionPaymentController extends Controller
 {
+    /**
+     * Show the payment page for the user's latest subscription that awaits payment, or send them to the calendar when
+     * none does.
+     */
     public function __invoke(Request $request): Response|RedirectResponse
     {
         /** @var User $user */

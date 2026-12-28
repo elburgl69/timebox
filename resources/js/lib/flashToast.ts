@@ -27,6 +27,10 @@ const notifyTypes: Record<FlashToast['type'], string> = {
     error: 'negative',
 };
 
+/**
+ * Show the toasts the server flashes (`Inertia::flash('toast', ...)`) as Quasar notifications, on every visit. A
+ * toast stays at least five seconds, and longer for a long message. app.ts calls this once.
+ */
 export function initializeFlashToast(): void {
     router.on('flash', (event) => {
         const flash = (event as CustomEvent).detail?.flash;

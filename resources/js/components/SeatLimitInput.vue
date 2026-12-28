@@ -23,6 +23,7 @@
  */
 const seatLimit = defineModel<number | null>({ required: true });
 
+/** Store what the input holds as a number, or as null (no limit) when it is empty. */
 function update(value: string | number | null): void {
     seatLimit.value = value === null || value === '' ? null : Number(value);
 }

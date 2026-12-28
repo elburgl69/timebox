@@ -29,9 +29,14 @@ const SWIPE_MIN_PIXELS = 50;
 const SWIPE_MAX_MS = 500;
 
 /**
- * Move the calendar by days with a horizontal scroll (a trackpad, or Shift with the mouse
- * wheel) or a touch swipe. `step` is called for every day moved, so the calendar can follow
- * at once; `settle` once the scrolling stops, to load the days it ended on.
+ * Move the calendar by days with a horizontal scroll (a trackpad, or Shift with the mouse wheel) or a touch
+ * swipe. The calendar follows each day at once, and loads the days it ended on once the scrolling stops.
+ *
+ * @param options.dayWidth - The width of one day column in pixels, by which a swipe is measured.
+ * @param options.step - Move the calendar by this many days (negative goes back), for every day scrolled.
+ * @param options.settle - Load the days the calendar ended on, once the scrolling has stopped.
+ * @returns The calendar wrapper's listeners `onWheel`, `onTouchStart` and `onTouchEnd`; `cancel()`, which forgets
+ *     a pending move; and `isPending()`.
  */
 export function useDayScroll(options: {
     dayWidth: () => number;
@@ -42,6 +47,11 @@ export function useDayScroll(options: {
     let settleTimer: ReturnType<typeof setTimeout> | undefined;
     let touchStart: { x: number; y: number; time: number } | null = null;
 
+    /**
+     * Move the calendar now, and settle once no further move follows within SETTLE_MS.
+     *
+     * @param days - The days to move; negative goes back.
+     */
     function move(days: number): void {
         options.step(days);
         clearTimeout(settleTimer);
@@ -52,6 +62,10 @@ export function useDayScroll(options: {
         }, SETTLE_MS);
     }
 
+    /**
+     * Move by days on a sideways scroll: a trackpad's horizontal scroll, or the mouse wheel with Shift. Scrolling
+     * that is mostly vertical is left to the browser.
+     */
     function onWheel(event: WheelEvent): void {
         const sideways =
             event.deltaX !== 0
@@ -86,6 +100,7 @@ export function useDayScroll(options: {
         }
     }
 
+    /** Remember where and when a one-finger touch starts, to tell a swipe from a drag. */
     function onTouchStart(event: TouchEvent): void {
         const touch = event.touches[0];
         touchStart =
@@ -94,6 +109,9 @@ export function useDayScroll(options: {
                 : null;
     }
 
+    /**
+     * Move by as many days as a quick, mostly sideways swipe covered. Swiping to the left shows later days.
+     */
     function onTouchEnd(event: TouchEvent): void {
         const start = touchStart;
         const touch = event.changedTouches[0];

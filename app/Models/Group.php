@@ -114,11 +114,17 @@ class Group extends Model
         return $this->morphMany(Invitation::class, 'invitable');
     }
 
+    /**
+     * Whether the user is a member of this group, administrator or not.
+     */
     public function hasMember(User $user): bool
     {
         return $this->members()->whereKey($user->id)->exists();
     }
 
+    /**
+     * Whether the user is one of this group's administrators.
+     */
     public function hasAdmin(User $user): bool
     {
         return $this->admins()->whereKey($user->id)->exists();
