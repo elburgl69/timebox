@@ -137,6 +137,10 @@ class Organisation extends Model
         $query->withCount(['members', 'openInvitations']);
     }
 
+    /**
+     * Whether someone else can be invited: the organisation has no seat limit, or uses fewer seats than it has
+     * (requirement 1.8).
+     */
     public function hasFreeSeat(): bool
     {
         return $this->seat_limit === null || $this->seatsUsed() < $this->seat_limit;

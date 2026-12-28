@@ -25,6 +25,12 @@ use Laravel\Fortify\Features;
 
 abstract class TestCase extends BaseTestCase
 {
+    /**
+     * Skip the test when this Fortify feature is turned off in config/fortify.php.
+     *
+     * @param  string  $feature  The feature, such as `Features::registration()`.
+     * @param  string|null  $message  Why the test is skipped; by default it names the feature.
+     */
     protected function skipUnlessFortifyHas(string $feature, ?string $message = null): void
     {
         if (! Features::enabled($feature)) {

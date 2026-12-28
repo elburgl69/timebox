@@ -22,7 +22,9 @@ import { useInitials } from '@/composables/useInitials';
 import type { User } from '@/types';
 
 type Props = {
+    /** The user whose avatar (or initials) and name are shown. */
     user: User;
+    /** Also show the user's email address under the name. */
     showEmail?: boolean;
     /** Only the avatar, e.g. in the header on a phone. */
     avatarOnly?: boolean;

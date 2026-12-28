@@ -38,13 +38,16 @@ defineOptions({
 });
 
 const props = defineProps<{
+    /** The user's timebox settings (requirement 5.7). */
     settings: TimeboxSettings;
+    /** The time zones to choose from (PHP's list, which the server validates against). */
     timezones: string[];
 }>();
 
 const form = useForm<TimeboxSettings>({ ...props.settings });
 const { settings: timeboxSettings, errors } = useTimeboxSettings(form);
 
+/** Save the timebox settings. */
 function submit(): void {
     form.submit(TimeboxSettingsController.update(), {
         preserveScroll: true,

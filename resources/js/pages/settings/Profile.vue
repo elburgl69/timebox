@@ -145,6 +145,7 @@ const form = useForm({
     ) as Record<PersonalDetail, string | null>),
 });
 
+/** Save the name, email address and personal details. */
 function submit(): void {
     form.submit(ProfileController.update(), {
         preserveScroll: true,

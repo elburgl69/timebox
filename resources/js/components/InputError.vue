@@ -18,6 +18,7 @@
 
 <script setup lang="ts">
 defineProps<{
+    /** The error to show; nothing is shown without one. */
     message?: string;
 }>();
 </script>

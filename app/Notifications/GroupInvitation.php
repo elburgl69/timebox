@@ -30,6 +30,12 @@ use Illuminate\Notifications\Notification;
  */
 class GroupInvitation extends Notification
 {
+    /**
+     * The email for this invitation to a group.
+     *
+     * @param  Invitation  $invitation  The invitation, for the group's name, the inviter and the expiry date.
+     * @param  string  $token  The invitation's secret token. It goes into the link and is stored nowhere else.
+     */
     public function __construct(public Invitation $invitation, public string $token) {}
 
     /**

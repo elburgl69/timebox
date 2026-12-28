@@ -41,6 +41,7 @@ const reason = ref('');
 /** The item whose answer is being saved. */
 const savingId = ref<number | null>(null);
 
+/** Tell the user that a request failed. */
 function failed(): void {
     Notify.create({
         type: 'negative',
@@ -48,6 +49,7 @@ function failed(): void {
     });
 }
 
+/** Fetch the focus items waiting for an answer; the list shows skeletons until they arrive. */
 function load(): void {
     focusItems.value = null;
     loader
@@ -103,6 +105,7 @@ function answer(focusItem: DelegatedFocusItem, isAccepting: boolean): void {
     });
 }
 
+/** Show the (empty) reason field for declining this focus item. */
 function startDeclining(focusItem: DelegatedFocusItem): void {
     decliningId.value = focusItem.id;
     reason.value = '';

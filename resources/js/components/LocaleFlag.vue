@@ -22,6 +22,7 @@ import type { LocaleCode } from '@/lib/i18n';
 
 /** The flag for a language: the Netherlands for Dutch, the United Kingdom for English. */
 const { locale, size = 20 } = defineProps<{
+    /** The language whose flag is shown. */
     locale: LocaleCode;
     /** Width in pixels; the height follows at 2:3. */
     size?: number;

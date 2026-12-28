@@ -33,11 +33,13 @@ defineOptions({
 });
 
 defineProps<{
+    /** `verification-link-sent` after a new verification link was sent. */
     status?: string;
 }>();
 
 const form = useForm({});
 
+/** Send the verification email again. */
 function resend(): void {
     form.submit(send());
 }

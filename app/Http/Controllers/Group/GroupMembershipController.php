@@ -35,6 +35,9 @@ use Inertia\Inertia;
  */
 class GroupMembershipController extends Controller
 {
+    /**
+     * Leave the group and go back to the list of groups. The last administrator gets a validation error instead.
+     */
     public function destroy(Request $request, Group $group): RedirectResponse
     {
         Gate::authorize('view', $group);

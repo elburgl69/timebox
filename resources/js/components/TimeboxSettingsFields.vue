@@ -24,9 +24,13 @@ import { __ } from '@/lib/i18n';
 import type { TimeboxSettingsErrors } from '@/lib/timeboxSettings';
 import type { TimeboxSettings } from '@/types';
 
+/** The timebox settings (requirement 5.7) being edited (v-model). */
 const settings = defineModel<TimeboxSettings>({ required: true });
 
 const props = defineProps<{
+    /**
+     * Validation errors by setting name; the work days also have them per day (`workdays.0`, ...).
+     */
     errors: TimeboxSettingsErrors;
     /** The time zones that can be chosen (PHP's list, which the server validates against). */
     timezones: string[];
@@ -68,6 +72,9 @@ const workdaysError = computed(
         )?.[1],
 );
 
+/**
+ * Set one setting. The settings object is replaced rather than changed, so the v-model passes it on.
+ */
 function update<Key extends keyof TimeboxSettings>(
     key: Key,
     value: TimeboxSettings[Key],
@@ -78,6 +85,10 @@ function update<Key extends keyof TimeboxSettings>(
 /** The time zones matching what is typed in the time zone field. */
 const filteredTimezones = ref<string[]>([]);
 
+/**
+ * Narrow the time zones offered to those containing what is typed, ignoring case, with a space matching an
+ * underscore (q-select's filter event).
+ */
 function filterTimezones(
     search: string,
     done: (callback: () => void) => void,
@@ -91,6 +102,7 @@ function filterTimezones(
     });
 }
 
+/** The data-test value of a field: its name after the test prefix ("timebox" without one). */
 function testId(name: string): string {
     return `${props.testPrefix ?? 'timebox'}-${name}`;
 }

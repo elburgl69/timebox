@@ -74,6 +74,9 @@ const navItems = computed<NavItem[]>(() => {
     ];
 });
 
+/**
+ * Whether a header tab belongs to the current page: its section (or else its link) is the current URL or above it.
+ */
 function isActive(item: NavItem): boolean {
     return isCurrentOrParentUrl(item.section ?? item.href);
 }
@@ -136,10 +139,14 @@ watch(drawerVisibleOnDesktop, (open) => {
     document.cookie = `sidebar_state=${open};path=/;max-age=${60 * 60 * 24 * 7};SameSite=Lax`;
 });
 
+/** Show or hide the drawer with the page's own panel. */
 function toggleDrawer(): void {
     drawerOpen.value = !drawerOpen.value;
 }
 
+/**
+ * Log out, after emptying Inertia's cache of prefetched pages, so none of the user's pages can show afterwards.
+ */
 function handleLogout(): void {
     router.flushAll();
     router.visit(logout());

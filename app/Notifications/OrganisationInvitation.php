@@ -30,6 +30,12 @@ use Illuminate\Notifications\Notification;
  */
 class OrganisationInvitation extends Notification
 {
+    /**
+     * The email for this invitation to a organisation.
+     *
+     * @param  Invitation  $invitation  The invitation, for the organisation's name, the inviter and the expiry date.
+     * @param  string  $token  The invitation's secret token. It goes into the link and is stored nowhere else.
+     */
     public function __construct(public Invitation $invitation, public string $token) {}
 
     /**

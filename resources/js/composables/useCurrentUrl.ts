@@ -51,7 +51,21 @@ const currentUrlReactive = computed(
         ).pathname,
 );
 
+/**
+ * Compare links with the current page's address, for instance to mark the active navigation item.
+ *
+ * @returns `currentUrl`, the current page's path, and `isCurrentUrl()`, `isCurrentOrParentUrl()` and
+ *     `whenCurrentUrl()`.
+ */
 export function useCurrentUrl(): UseCurrentUrlReturn {
+    /**
+     * Whether a link points at the current page.
+     *
+     * @param urlToCheck - A path, an absolute URL or a Wayfinder route.
+     * @param currentUrl - The path to compare with; the current page's by default.
+     * @param startsWith - Also match pages below the link's path, like /groups/3 for a link to /groups.
+     * @returns Whether the paths match; false for an absolute URL that can't be read.
+     */
     function isCurrentUrl(
         urlToCheck: NonNullable<InertiaLinkProps['href']>,
         currentUrl?: string,
@@ -60,6 +74,7 @@ export function useCurrentUrl(): UseCurrentUrlReturn {
         const urlToCompare = currentUrl ?? currentUrlReactive.value;
         const urlString = toUrl(urlToCheck);
 
+        /** Whether this path is the current one, or with `startsWith` a part of it. */
         const comparePath = (path: string): boolean =>
             startsWith ? urlToCompare.startsWith(path) : path === urlToCompare;
 
@@ -76,6 +91,12 @@ export function useCurrentUrl(): UseCurrentUrlReturn {
         }
     }
 
+    /**
+     * Whether the current page is the link's page or one below it, like /groups/3 for a link to /groups.
+     *
+     * @param urlToCheck - A path, an absolute URL or a Wayfinder route.
+     * @param currentUrl - The path to compare with; the current page's by default.
+     */
     function isCurrentOrParentUrl(
         urlToCheck: NonNullable<InertiaLinkProps['href']>,
         currentUrl?: string,
@@ -83,6 +104,13 @@ export function useCurrentUrl(): UseCurrentUrlReturn {
         return isCurrentUrl(urlToCheck, currentUrl, true);
     }
 
+    /**
+     * One of two values, depending on whether a link points at the current page, such as an active class.
+     *
+     * @param urlToCheck - A path, an absolute URL or a Wayfinder route.
+     * @param ifTrue - The value for the current page.
+     * @param ifFalse - The value for other pages; null by default.
+     */
     function whenCurrentUrl(
         urlToCheck: NonNullable<InertiaLinkProps['href']>,
         ifTrue: any,

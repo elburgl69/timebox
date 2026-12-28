@@ -24,7 +24,11 @@ import SourceCodeLink from '@/components/SourceCodeLink.vue';
 import { home } from '@/routes';
 
 const { title = '', description = '' } = defineProps<{
+    /**
+     * The page's heading: English text this layout translates, which pages mark with `translatable()`.
+     */
     title?: string;
+    /** A line under the heading, translated like the title. */
     description?: string;
 }>();
 </script>

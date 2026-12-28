@@ -23,12 +23,19 @@ import { usePasskeyVerify } from '@laravel/passkeys/vue';
 import InputError from '@/components/InputError.vue';
 
 type Props = {
+    /**
+     * Where the passkey options come from and the signed response goes: the passkey login routes without them;
+     * the password confirmation page passes its own.
+     */
     routes?: {
         options: UrlMethodPair;
         submit: UrlMethodPair;
     };
+    /** The button text; "Sign in with a passkey" without one. */
     label?: string;
+    /** The button text while the browser waits for the passkey; "Authenticating..." without one. */
     loadingLabel?: string;
+    /** The text in the line under the button; "Or continue with email" without one. */
     separator?: string;
 };
 

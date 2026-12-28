@@ -69,6 +69,9 @@ class StoreGroupInvitationRequest extends FormRequest
         ];
     }
 
+    /**
+     * The group in the address, which the invitation is for.
+     */
     public function group(): Group
     {
         /** @var Group */

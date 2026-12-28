@@ -57,11 +57,17 @@ class InvitationFactory extends Factory
         return $this->state(['token_hash' => Invitation::hashToken($token)]);
     }
 
+    /**
+     * An invitation whose link expired yesterday, without an answer.
+     */
     public function expired(): static
     {
         return $this->state(['expires_at' => now()->subDay()]);
     }
 
+    /**
+     * An invitation that has been accepted.
+     */
     public function accepted(): static
     {
         return $this->state(['accepted_at' => now()]);

@@ -46,6 +46,11 @@ class CalendarController extends Controller
     /** The wall-clock format the calendar exchanges times in (no time zone offset). */
     public const string DATETIME_FORMAT = 'Y-m-d\TH:i:s';
 
+    /**
+     * Show the calendar from the requested day (`date`, `Y-m-d`; today by default): the time boxes of the days shown,
+     * the user's focus items as a tree, and what the focus item dialog needs. The Outlook appointments follow as a
+     * deferred prop, so a slow Microsoft doesn't hold up the page.
+     */
     public function __invoke(Request $request): Response
     {
         $validated = $request->validate([

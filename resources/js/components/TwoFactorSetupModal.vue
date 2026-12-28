@@ -28,13 +28,20 @@ import { confirm } from '@/routes/two-factor';
 import type { TwoFactorConfigContent } from '@/types';
 
 type Props = {
+    /**
+     * Whether a code from the authenticator app has to confirm two-factor authentication before it is on.
+     */
     requiresConfirmation: boolean;
+    /**
+     * Whether two-factor authentication is already on; the dialog then shows the QR code and setup key only.
+     */
     twoFactorEnabled: boolean;
 };
 
 const { resolvedAppearance } = useAppearance();
 
 const props = defineProps<Props>();
+/** Whether the dialog is open (`v-model:isOpen`). */
 const isOpen = defineModel<boolean>('isOpen');
 
 const { qrCodeSvg, manualSetupKey, clearSetupData, fetchSetupData, errors } =
@@ -78,6 +85,9 @@ const modalConfig = computed<TwoFactorConfigContent>(() => {
     };
 });
 
+/**
+ * The dialog's main button: go on to entering the code when it must be confirmed, otherwise close.
+ */
 const handleModalNextStep = () => {
     if (props.requiresConfirmation) {
         showVerificationStep.value = true;
@@ -91,12 +101,16 @@ const handleModalNextStep = () => {
     isOpen.value = false;
 };
 
+/** Copy the setup key to the clipboard, and show for a moment that it was copied. */
 const copySetupKey = async () => {
     await copyToClipboard(manualSetupKey.value || '');
     copied.value = true;
     setTimeout(() => (copied.value = false), 1500);
 };
 
+/**
+ * Confirm two-factor authentication with the code typed, and close the dialog when the code is right.
+ */
 const confirmCode = () => {
     form.submit(confirm(), {
         errorBag: 'confirmTwoFactorAuthentication',
@@ -107,6 +121,10 @@ const confirmCode = () => {
     });
 };
 
+/**
+ * Put the dialog back at its first step with an empty code, after it closed. Once two-factor authentication
+ * is on, the QR code and setup key are forgotten too.
+ */
 const resetModalState = () => {
     if (props.twoFactorEnabled) {
         clearSetupData();

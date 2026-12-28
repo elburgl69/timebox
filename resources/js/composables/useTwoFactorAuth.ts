@@ -45,9 +45,19 @@ const hasSetupData = computed<boolean>(
     () => qrCodeSvg.value !== null && manualSetupKey.value !== null,
 );
 
+/**
+ * Set up two-factor authentication with Fortify's QR code, setup key and recovery codes. The state is shared by
+ * every component that uses it.
+ *
+ * @returns The QR code (SVG markup), the setup key, the recovery codes and the errors, whether the setup data has
+ *     been fetched, and the functions that fetch and clear them.
+ */
 export const useTwoFactorAuth = (): UseTwoFactorAuthReturn => {
     const http = useHttp();
 
+    /**
+     * Fetch the QR code to scan with an authenticator app. On failure it is null and an error is added.
+     */
     const fetchQrCode = async (): Promise<void> => {
         try {
             const { svg } = (await http.submit(qrCode())) as {
@@ -62,6 +72,10 @@ export const useTwoFactorAuth = (): UseTwoFactorAuthReturn => {
         }
     };
 
+    /**
+     * Fetch the key to type into an authenticator app instead of scanning the QR code. On failure it is null and an
+     * error is added.
+     */
     const fetchSetupKey = async (): Promise<void> => {
         try {
             const { secretKey: key } = (await http.submit(secretKey())) as {
@@ -75,22 +89,26 @@ export const useTwoFactorAuth = (): UseTwoFactorAuthReturn => {
         }
     };
 
+    /** Forget the QR code, the setup key and the errors. */
     const clearSetupData = (): void => {
         manualSetupKey.value = null;
         qrCodeSvg.value = null;
         clearErrors();
     };
 
+    /** Forget the errors. */
     const clearErrors = (): void => {
         errors.value = [];
     };
 
+    /** Forget everything: the setup data, the recovery codes and the errors. */
     const clearTwoFactorAuthData = (): void => {
         clearSetupData();
         clearErrors();
         recoveryCodesList.value = [];
     };
 
+    /** Fetch the user's recovery codes. On failure the list is empty and an error is added. */
     const fetchRecoveryCodes = async (): Promise<void> => {
         try {
             clearErrors();
@@ -103,6 +121,7 @@ export const useTwoFactorAuth = (): UseTwoFactorAuthReturn => {
         }
     };
 
+    /** Fetch the QR code and the setup key together. */
     const fetchSetupData = async (): Promise<void> => {
         try {
             clearErrors();

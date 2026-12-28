@@ -46,6 +46,8 @@ function translationKeysIn(iterable $files): array
 }
 
 /**
+ * The Dutch translations in lang/nl.json, by their English text.
+ *
  * @return array<string, string>
  */
 function dutchTranslations(): array

@@ -30,8 +30,10 @@ export type UseAppearanceReturn = {
 };
 
 /**
- * Apply the appearance through Quasar's Dark plugin ("system" follows the OS),
- * and keep the `dark` class on <html> in step for the Blade shell's background.
+ * Apply the appearance through Quasar's Dark plugin, and keep the `dark` class on <html> in step for the
+ * Blade shell's background.
+ *
+ * @param value - "light", "dark", or "system" to follow the operating system.
  */
 export function updateTheme(value: Appearance): void {
     if (typeof window === 'undefined') {
@@ -42,6 +44,13 @@ export function updateTheme(value: Appearance): void {
     document.documentElement.classList.toggle('dark', Dark.isActive);
 }
 
+/**
+ * Store a cookie for the whole site, which the server reads too.
+ *
+ * @param name - The cookie's name.
+ * @param value - Its value, stored as is.
+ * @param days - How long the cookie lasts; a year by default.
+ */
 const setCookie = (name: string, value: string, days = 365) => {
     if (typeof document === 'undefined') {
         return;
@@ -52,6 +61,7 @@ const setCookie = (name: string, value: string, days = 365) => {
     document.cookie = `${name}=${value};path=/;max-age=${maxAge};SameSite=Lax`;
 };
 
+/** The appearance saved in this browser's localStorage, or null when none was chosen here. */
 const getStoredAppearance = () => {
     if (typeof window === 'undefined') {
         return null;
@@ -60,6 +70,10 @@ const getStoredAppearance = () => {
     return localStorage.getItem('appearance') as Appearance | null;
 };
 
+/**
+ * Show the saved appearance, or follow the operating system when none was saved. app.ts calls this once, before
+ * the first page shows.
+ */
 export function initializeTheme(): void {
     if (typeof window === 'undefined') {
         return;
@@ -71,6 +85,12 @@ export function initializeTheme(): void {
 
 const appearance = ref<Appearance>('system');
 
+/**
+ * The appearance setting, shared by every component that uses it.
+ *
+ * @returns `appearance`, the chosen setting (read from localStorage on mount); `resolvedAppearance`, what shows
+ *     now ("light" or "dark"); and `updateAppearance()`.
+ */
 export function useAppearance(): UseAppearanceReturn {
     onMounted(() => {
         const savedAppearance = getStoredAppearance();
@@ -84,6 +104,12 @@ export function useAppearance(): UseAppearanceReturn {
         Dark.isActive ? 'dark' : 'light',
     );
 
+    /**
+     * Show a new appearance and remember it in localStorage, and in a cookie so the server renders the right
+     * background.
+     *
+     * @param value - "light", "dark" or "system".
+     */
     function updateAppearance(value: Appearance) {
         appearance.value = value;
 

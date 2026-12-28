@@ -54,6 +54,9 @@ class UpdateFocusItemRequest extends FormRequest
         return $this->focusItemRules($user, $this->focusItem());
     }
 
+    /**
+     * The focus item being edited, from the address.
+     */
     private function focusItem(): FocusItem
     {
         /** @var FocusItem */

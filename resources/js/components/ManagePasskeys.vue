@@ -25,7 +25,9 @@ import PasskeyRegister from '@/components/PasskeyRegister.vue';
 import type { Passkey } from '@/types/auth';
 
 export type Props = {
+    /** Whether Fortify's passkeys feature is on; without it the section isn't shown. */
     canManagePasskeys?: boolean;
+    /** The user's passkeys. */
     passkeys?: Passkey[];
 };
 
@@ -34,6 +36,10 @@ withDefaults(defineProps<Props>(), {
     passkeys: () => [],
 });
 
+/**
+ * Delete a passkey. `onError` is the row's own callback, so it stops showing that it is being deleted when
+ * deleting fails.
+ */
 const handleDelete = (id: number, onError: () => void) => {
     router.delete(destroy.url(id), {
         preserveScroll: true,
@@ -41,6 +47,7 @@ const handleDelete = (id: number, onError: () => void) => {
     });
 };
 
+/** Reload the page after a passkey was added, so the list shows it. */
 const handleRegisterSuccess = () => {
     router.reload();
 };

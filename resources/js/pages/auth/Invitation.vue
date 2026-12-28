@@ -36,9 +36,15 @@ import type { ReceivedInvitation } from '@/types';
  * person: accept or decline), wrongAccount (signed in as someone else), or invalid.
  */
 const props = defineProps<{
+    /** Which of the four cases above the page shows. */
     status: 'register' | 'answer' | 'wrongAccount' | 'invalid';
+    /** The invitation; null when the link is invalid. */
     invitation: ReceivedInvitation | null;
+    /** The token from the link, which the registration form sends back. */
     token: string;
+    /**
+     * The password rules in the HTML `passwordrules` format, so password managers suggest a password the server takes.
+     */
     passwordRules: string;
 }>();
 
@@ -56,6 +62,10 @@ const form = useForm({
     password_confirmation: '',
 });
 
+/**
+ * Create the account for the invited email address with the name and password typed, and join; the server
+ * logs the new user in.
+ */
 function submit(): void {
     form.submit(registerThroughInvitation(props.token), {
         onFinish: () => form.reset('password', 'password_confirmation'),
@@ -65,6 +75,7 @@ function submit(): void {
 /** No fields: the server reports an `invitation` error when the user can't accept. */
 const answering = useForm<{ invitation?: string }>({});
 
+/** Accept or decline the invitation as the signed-in user. */
 function answer(accepting: boolean): void {
     if (!props.invitation) {
         return;
@@ -75,6 +86,10 @@ function answer(accepting: boolean): void {
     );
 }
 
+/**
+ * Log out, so the user can log in with the invited email address. Inertia's cache of prefetched pages is
+ * emptied first.
+ */
 function signOut(): void {
     router.flushAll();
     router.visit(logout());

@@ -31,6 +31,8 @@ use Symfony\Component\HttpFoundation\Response;
 class RegisterResponse implements RegisterResponseContract
 {
     /**
+     * Send the new user to the payment page, or answer a JSON request with 201 Created.
+     *
      * @param  Request  $request
      */
     public function toResponse($request): Response

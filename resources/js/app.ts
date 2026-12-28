@@ -33,7 +33,12 @@ import { __, initializeLocale } from '@/lib/i18n';
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
 createInertiaApp({
+    /** The browser tab's title: the page's own title, then the application's name. */
     title: (title) => (title ? `${title} - ${appName}` : appName),
+    /**
+     * The layout a page renders in, picked by its name, so pages never declare their own. An array nests layouts,
+     * outermost first.
+     */
     layout: (name) => {
         switch (true) {
             case name === 'Welcome':
@@ -48,6 +53,10 @@ createInertiaApp({
                 return AppLayout;
         }
     },
+    /**
+     * Install Quasar with its plugins, the `__()` translation function, and the page's language and appearance,
+     * when the app is created.
+     */
     withApp: (app, { page }) => {
         app.use(Quasar, {
             plugins: { Dark, Dialog, Notify },

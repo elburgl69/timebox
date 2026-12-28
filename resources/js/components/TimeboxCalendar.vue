@@ -61,7 +61,9 @@ import type {
 } from '@/types';
 
 const props = defineProps<{
+    /** The days to show, and the user's timebox settings that shape them. */
     calendar: CalendarConfig;
+    /** The user's time boxes on those days. */
     timeboxItems: TimeboxItem[];
     /** The Outlook appointments; undefined while they are still being fetched. */
     appointments?: AppointmentsStatus;
@@ -85,6 +87,7 @@ const $q = useQuasar();
 const title = ref('');
 const calendarRef = ref<InstanceType<typeof FullCalendar> | null>(null);
 
+/** Pass a selected block of free slots on, as wall-clock times. */
 function selectBlock(info: DateSelectInfo): void {
     emit('select', {
         start: toWallClock(info.start),
@@ -104,6 +107,9 @@ function tagEventElement(info: EventDisplayInfo & { el: HTMLElement }): void {
     }
 }
 
+/**
+ * Open the time box or Outlook appointment that was double-clicked, found from the id on its element.
+ */
 function openDoubleClickedItem(event: MouseEvent): void {
     const element = (event.target as HTMLElement | null)?.closest<HTMLElement>(
         '[data-timebox-item-id], [data-appointment-id]',
@@ -173,6 +179,10 @@ const hasAllDayAppointments = computed(() =>
     appointmentItems.value.some((appointment) => appointment.allDay),
 );
 
+/**
+ * Save a time box or Outlook appointment that was moved or resized. When the server refuses, it goes back to
+ * where it was.
+ */
 function saveMovedEvent(info: EventDropInfo | EventResizeDoneInfo): void {
     if (info.event.extendedProps.source === 'outlook') {
         moveAppointment(info);
@@ -294,6 +304,10 @@ function planDroppedFocusItem(info: EventReceiveInfo): void {
     });
 }
 
+/**
+ * Show the calendar from the given day (YYYY-MM-DD), or from today without one. A sideways scroll that is
+ * still settling is dropped.
+ */
 function showPage(date?: string): void {
     dayScroll.cancel();
     pendingStart = null;

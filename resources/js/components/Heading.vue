@@ -18,8 +18,13 @@
 
 <script setup lang="ts">
 type Props = {
+    /** The heading text. */
     title: string;
+    /** A line of muted text under the heading. */
     description?: string;
+    /**
+     * `small` for a section within a page, `default` (larger, with more space below) for the page itself.
+     */
     variant?: 'default' | 'small';
 };
 

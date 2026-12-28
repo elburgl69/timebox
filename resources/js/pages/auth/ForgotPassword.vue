@@ -33,6 +33,7 @@ defineOptions({
 });
 
 defineProps<{
+    /** A message from the server, such as that the reset link was sent. */
     status?: string;
 }>();
 
@@ -40,6 +41,7 @@ const form = useForm({
     email: '',
 });
 
+/** Ask for a password reset link for the email address typed. */
 function submit(): void {
     form.submit(email());
 }

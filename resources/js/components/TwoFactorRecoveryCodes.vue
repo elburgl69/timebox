@@ -29,6 +29,10 @@ const recoveryCodeSectionRef = useTemplateRef('recoveryCodeSectionRef');
 
 const regenerateForm = useForm({});
 
+/**
+ * Show or hide the recovery codes. They are fetched first if they haven't been, and scrolled into view when
+ * shown.
+ */
 const toggleRecoveryCodesVisibility = async () => {
     if (!isRecoveryCodesVisible.value && !recoveryCodesList.value.length) {
         await fetchRecoveryCodes();
@@ -42,6 +46,7 @@ const toggleRecoveryCodesVisibility = async () => {
     }
 };
 
+/** Replace the recovery codes with new ones, and show those. */
 function regenerate(): void {
     regenerateForm.submit(regenerateRecoveryCodes(), {
         preserveScroll: true,

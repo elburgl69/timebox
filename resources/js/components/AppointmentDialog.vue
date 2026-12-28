@@ -30,6 +30,7 @@ const props = defineProps<{
     appointment: Appointment | null;
 }>();
 
+/** Whether the dialog is open (v-model). */
 const isOpen = defineModel<boolean>({ required: true });
 
 const isConfirmOpen = ref(false);
@@ -74,6 +75,11 @@ const confirmText = computed(() => {
         : __('Delete ":title" from Outlook?', { title });
 });
 
+/**
+ * Delete the appointment from Outlook, or decline it when someone else organised it (the server decides from
+ * Outlook, not from this page), and close the dialog. A refusal, for instance because the appointment changed
+ * in Outlook since the page showed it, is shown in a toast and the appointments reload.
+ */
 function deleteAppointment(): void {
     if (!props.appointment) {
         return;

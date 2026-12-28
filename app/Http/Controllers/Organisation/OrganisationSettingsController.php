@@ -32,6 +32,9 @@ use Inertia\Response;
  */
 class OrganisationSettingsController extends OrganisationAdminController
 {
+    /**
+     * Show the organisation's settings page.
+     */
     public function edit(Organisation $organisation): Response
     {
         return Inertia::render('organisation/Settings', [
@@ -44,6 +47,9 @@ class OrganisationSettingsController extends OrganisationAdminController
         ]);
     }
 
+    /**
+     * Save the organisation's name and the rights new members start with, and go back to the settings page.
+     */
     public function update(Request $request, Organisation $organisation): RedirectResponse
     {
         $organisation->update($request->validate([

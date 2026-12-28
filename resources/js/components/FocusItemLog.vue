@@ -31,6 +31,7 @@ import type { FocusLog, FocusLogEntry } from '@/types';
  * item is assigned to, above its entries, newest first. The user who delegated it sees only the entries.
  */
 const props = defineProps<{
+    /** The focus item whose log is shown; the entries load again when it changes. */
     focusItemId: number;
     /** The length of the time box the dialog was opened from, for the default text; null without one. */
     timeboxMinutes: number | null;
@@ -67,6 +68,7 @@ function resetForm(): void {
     form.clearErrors();
 }
 
+/** Tell the user that a request failed. */
 function failed(): void {
     Notify.create({
         type: 'negative',
@@ -95,6 +97,10 @@ watch(
     { immediate: true },
 );
 
+/**
+ * Save the form as a new log entry, show it at the top of the list and empty the form for the next one. The
+ * dialog stays open.
+ */
 function addEntry(): void {
     form.submit(store(props.focusItemId), {
         onSuccess: (response) => {

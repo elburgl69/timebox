@@ -37,12 +37,18 @@ defineOptions({
 });
 
 const props = defineProps<{
+    /**
+     * Outlook: whether this server has the Microsoft app set up, the user's connected account, and the admin consent
+     * link when their organisation has to allow Timebox first.
+     */
     microsoft: {
         /** Whether the Microsoft app is set up on this server. */
         configured: boolean;
+        /** The user's connected Microsoft account; null when they haven't connected one. */
         connection: {
             accountEmail: string | null;
             accountName: string | null;
+            /** Microsoft refused to refresh the access token, so the user has to connect again. */
             needsReconnect: boolean;
         } | null;
         /** Set after Microsoft said the user's organisation has to allow Timebox first. */
@@ -53,6 +59,9 @@ const props = defineProps<{
 const $q = useQuasar();
 const isDisconnecting = ref(false);
 
+/**
+ * Copy the admin consent link (for the user's IT administrator) to the clipboard, and say whether that worked.
+ */
 async function copyAdminConsentUrl(): Promise<void> {
     try {
         await copyToClipboard(props.microsoft.adminConsentUrl ?? '');
@@ -67,6 +76,9 @@ async function copyAdminConsentUrl(): Promise<void> {
     }
 }
 
+/**
+ * Ask before disconnecting the Microsoft account, then disconnect it. Nothing changes in Outlook.
+ */
 function disconnect(): void {
     $q.dialog({
         title: __('Disconnect Outlook'),

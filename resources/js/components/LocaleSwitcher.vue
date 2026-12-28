@@ -35,6 +35,10 @@ const current = computed(
         page.props.locales[0],
 );
 
+/**
+ * Switch to the chosen language; the server stores it for the user and in a cookie. Choosing the current
+ * language does nothing.
+ */
 function choose(code: LocaleCode): void {
     if (code !== page.props.locale) {
         router.put(

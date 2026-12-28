@@ -39,8 +39,11 @@ const translations: Record<LocaleCode, Record<string, string>> = {
 export const locale = ref<LocaleCode>('nl');
 
 /**
- * Translate an English text into the current language, replacing `:name`
- * placeholders as Laravel's __() does.
+ * Translate an English text into the current language, replacing `:name` placeholders as Laravel's __() does.
+ *
+ * @param key - The English text, which is also its key in lang/nl.json.
+ * @param replacements - Values for the placeholders, by name without the colon.
+ * @returns The translation, or the English text when there is none.
  */
 export function __(
     key: string,
@@ -58,20 +61,31 @@ export function __(
 }
 
 /**
- * Mark an English text for translation where it can't be translated yet, such
- * as static layout props in defineOptions(); whoever shows it calls __() on it.
- * TranslationsTest checks these keys like those passed to __().
+ * Mark an English text for translation where it can't be translated yet, such as static layout props in
+ * defineOptions(); whoever shows it calls __() on it. TranslationsTest checks these keys like those passed to __().
+ *
+ * @param key - The English text.
+ * @returns The same text.
  */
 export function translatable(key: string): string {
     return key;
 }
 
-/** The BCP 47 tag for date and number formatting in the current language. */
+/**
+ * The BCP 47 tag for formatting dates and numbers in the current language.
+ *
+ * @returns "nl-NL" in Dutch, "en-GB" in English.
+ */
 export function dateLocale(): string {
     return locale.value === 'nl' ? 'nl-NL' : 'en-GB';
 }
 
-/** A date ("YYYY-MM-DD") written out in the current language, e.g. "25 december 2026". */
+/**
+ * A date written out in the current language.
+ *
+ * @param date - The date as YYYY-MM-DD.
+ * @returns The date, like "25 december 2026" in Dutch.
+ */
 export function formatDate(date: string): string {
     return new Date(`${date}T00:00:00Z`).toLocaleDateString(dateLocale(), {
         day: 'numeric',
@@ -81,6 +95,11 @@ export function formatDate(date: string): string {
     });
 }
 
+/**
+ * Switch the app's language: the texts of __(), Quasar's own texts, and the page's `lang` attribute.
+ *
+ * @param code - The page's `locale` prop; anything but "en" means Dutch.
+ */
 function setLocale(code: unknown): void {
     const next: LocaleCode = code === 'en' ? 'en' : 'nl';
 
@@ -95,8 +114,10 @@ function setLocale(code: unknown): void {
 }
 
 /**
- * Start in the page's language and follow it on every visit (the server
- * decides it: SetLocale middleware, shared as the `locale` prop).
+ * Start in the page's language and follow it on every visit. The server decides it (the SetLocale middleware)
+ * and shares it as the `locale` prop.
+ *
+ * @param initial - The first page's `locale` prop.
  */
 export function initializeLocale(initial: unknown): void {
     setLocale(initial);

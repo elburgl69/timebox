@@ -39,7 +39,11 @@ const props = defineProps<{
     target: FocusItemDialogTarget | null;
     /** The user's focus items as a tree, offered as parents. */
     focusItems: FocusItemSummary[];
+    /**
+     * The users the focus item can be assigned to: the user and the members of their groups and organisations.
+     */
     assignees: Assignee[];
+    /** The focus item statuses to choose from, with their names in the current language. */
     statuses: FocusStatusOption[];
 }>();
 
@@ -48,6 +52,7 @@ const emit = defineEmits<{
     hide: [];
 }>();
 
+/** Whether the dialog is open (v-model). */
 const isOpen = defineModel<boolean>({ required: true });
 
 const page = usePage();
@@ -236,6 +241,7 @@ function save(addAnother = false): void {
     });
 }
 
+/** Delete the time box the dialog was opened from, and close the dialog. Its focus item stays. */
 function deleteTimeboxItem(): void {
     if (!timeboxItem.value) {
         return;

@@ -27,6 +27,9 @@ use App\Models\TimeboxItem;
 use App\Models\User;
 
 /**
+ * Valid input for creating or editing a focus item, with some fields changed.
+ *
+ * @param  array<string, mixed>  $overrides
  * @return array<string, mixed>
  */
 function focusItemInput(array $overrides = []): array

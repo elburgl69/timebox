@@ -41,7 +41,13 @@ export type DropTarget = {
     depth: number;
 };
 
-/** The ids of the row and all its sub items, at any depth. */
+/**
+ * The ids of a row and all its sub items, at any depth.
+ *
+ * @param rows - The list, flattened depth first.
+ * @param id - The row.
+ * @returns The ids; empty when the row isn't in the list.
+ */
 export function subtreeIds(rows: TreeRow[], id: number): Set<number> {
     const start = rows.findIndex((row) => row.id === id);
     const ids = new Set<number>();
@@ -63,7 +69,14 @@ export function subtreeIds(rows: TreeRow[], id: number): Set<number> {
     return ids;
 }
 
-/** The sibling just before the row at its level, leaving out the excluded row, or null when it is the first. */
+/**
+ * The sibling just before a row at its level, leaving one row out.
+ *
+ * @param rows - The list, flattened depth first.
+ * @param rowId - The row.
+ * @param exclude - A row to skip, such as the one being dragged.
+ * @returns The sibling's id, or null when the row comes first.
+ */
 function previousSiblingId(
     rows: TreeRow[],
     rowId: number,
@@ -85,7 +98,14 @@ function previousSiblingId(
     return null;
 }
 
-/** The last sub item of the row, leaving out the excluded row, or null without one. */
+/**
+ * The last sub item of a row, leaving one row out.
+ *
+ * @param rows - The list, flattened depth first.
+ * @param rowId - The row.
+ * @param exclude - A row to skip, such as the one being dragged.
+ * @returns The sub item's id, or null when the row has none.
+ */
 function lastChildId(
     rows: TreeRow[],
     rowId: number,
@@ -99,10 +119,16 @@ function lastChildId(
 }
 
 /**
- * Where the dragged item lands when dropped on the row, with the pointer at `fraction` of the row's height
- * (0 at its top): the top quarter puts it before the row, the bottom quarter after it, and the middle makes it
- * the row's last sub item. After a row whose sub items show, it becomes the first of those. Null when the drop
- * wouldn't move it, or would put it inside itself.
+ * Where a dragged item lands when it is dropped on a row: the top quarter of the row puts it before the row,
+ * the bottom quarter after it, and the middle makes it the row's last sub item. After a row whose sub items
+ * show, it becomes the first of those.
+ *
+ * @param rows - The list, flattened depth first.
+ * @param rowId - The row it is dropped on.
+ * @param fraction - How far down the row the pointer is, from 0 at its top to 1 at its bottom.
+ * @param draggedId - The item being dragged.
+ * @param isExpanded - Whether a row's sub items show.
+ * @returns The target, or null when the drop wouldn't move the item or would put it inside itself.
  */
 export function dropTarget(
     rows: TreeRow[],
@@ -161,7 +187,13 @@ export function dropTarget(
     return staysPut ? null : target;
 }
 
-/** Dropped below the last row: the end of the top level of the list. */
+/**
+ * Where a dragged item lands when it is dropped below the last row: at the end of the top level.
+ *
+ * @param rows - The list, flattened depth first.
+ * @param draggedId - The item being dragged.
+ * @returns The target, or null when the item is already the last one at the top level.
+ */
 export function dropAtEnd(
     rows: TreeRow[],
     draggedId: number,
@@ -184,8 +216,13 @@ export function dropAtEnd(
 }
 
 /**
- * The rows with the dragged item and its sub items moved to the target, as the server will save it: shown at
- * once, before the server has answered.
+ * The list with the dragged item and its sub items moved to the target, as the server will save it, to show at
+ * once before the server has answered.
+ *
+ * @param rows - The list, flattened depth first.
+ * @param draggedId - The item being moved.
+ * @param target - Where it goes, from dropTarget() or dropAtEnd().
+ * @returns A new list; the rows passed in are left as they are.
  */
 export function moveInTree<Row extends TreeRow>(
     rows: Row[],

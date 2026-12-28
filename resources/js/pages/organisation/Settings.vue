@@ -23,12 +23,15 @@ import { update } from '@/routes/organisation-settings';
 import type { OrganisationReference, OrganisationSettings } from '@/types';
 
 const props = defineProps<{
+    /** The organisation whose settings these are. */
     organisation: OrganisationReference;
+    /** Its name, and the rights new members start with. */
     settings: OrganisationSettings;
 }>();
 
 const form = useForm<OrganisationSettings>({ ...props.settings });
 
+/** Save the organisation's settings. */
 function submit(): void {
     form.submit(update(props.organisation.id), { preserveScroll: true });
 }

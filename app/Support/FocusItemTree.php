@@ -32,6 +32,10 @@ use Illuminate\Support\Collection;
 final readonly class FocusItemTree
 {
     /**
+     * A tree of these rows, in the order the list shows them; for() builds a user's. Each row has the item, its depth
+     * (0 at the top level), the id of the item it's shown under (null at the top level), and whether it has sub items
+     * in the tree.
+     *
      * @param  list<array{item: FocusItem, depth: int, treeParentId: int|null, hasChildren: bool}>  $rows
      */
     private function __construct(private array $rows) {}

@@ -26,8 +26,13 @@ import { useTwoFactorAuth } from '@/composables/useTwoFactorAuth';
 import { disable, enable } from '@/routes/two-factor';
 
 export type Props = {
+    /** Whether Fortify's two-factor feature is on; without it the section isn't shown. */
     canManageTwoFactor?: boolean;
+    /**
+     * Whether a code from the authenticator app has to confirm two-factor authentication before it is on.
+     */
     requiresConfirmation?: boolean;
+    /** Whether the user has two-factor authentication on. */
     twoFactorEnabled?: boolean;
 };
 
@@ -43,6 +48,7 @@ const showSetupModal = ref<boolean>(false);
 const enableForm = useForm({});
 const disableForm = useForm({});
 
+/** Turn two-factor authentication on, and open the dialog with the QR code and setup key. */
 function enableTwoFactor(): void {
     enableForm.submit(enable(), {
         onSuccess: () => {
@@ -51,6 +57,7 @@ function enableTwoFactor(): void {
     });
 }
 
+/** Turn two-factor authentication off. */
 function disableTwoFactor(): void {
     disableForm.submit(disable());
 }

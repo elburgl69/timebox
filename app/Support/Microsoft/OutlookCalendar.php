@@ -49,8 +49,17 @@ class OutlookCalendar
     /** Refresh the access token when it expires within this many seconds. */
     private const int REFRESH_MARGIN_SECONDS = 300;
 
+    /**
+     * The default calendar of the Microsoft account behind this connection.
+     *
+     * @param  CalendarConnection  $connection  The user's connection, whose tokens the requests use and refresh.
+     */
     public function __construct(private readonly CalendarConnection $connection) {}
 
+    /**
+     * The default calendar of the Microsoft account behind this connection, as in
+     * `OutlookCalendar::for($user->calendarConnection)`.
+     */
     public static function for(CalendarConnection $connection): self
     {
         return new self($connection);
@@ -127,6 +136,9 @@ class OutlookCalendar
         $this->send(fn (PendingRequest $request) => $request->post($this->eventUrl($id).'/decline', ['sendResponse' => true]));
     }
 
+    /**
+     * The Graph address of one of the user's events. The id is encoded, because Graph ids contain `/`, `+` and `=`.
+     */
     private function eventUrl(string $id): string
     {
         return self::GRAPH_URL.'/me/events/'.rawurlencode($id);
@@ -221,6 +233,10 @@ class OutlookCalendar
         ]);
     }
 
+    /**
+     * The token endpoint of the Microsoft identity platform for the configured tenant (`common` by default), where the
+     * access token is refreshed.
+     */
     private function tokenUrl(): string
     {
         return 'https://login.microsoftonline.com/'.config('services.microsoft.tenant', 'common').'/oauth2/v2.0/token';

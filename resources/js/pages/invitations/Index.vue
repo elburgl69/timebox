@@ -24,6 +24,7 @@ import { accept, decline, index } from '@/routes/invitations';
 import type { ReceivedInvitation } from '@/types';
 
 defineProps<{
+    /** The user's open invitations to organisations and groups. */
     invitations: ReceivedInvitation[];
 }>();
 
@@ -34,10 +35,14 @@ defineOptions({
 });
 
 /** One form for answering, so the buttons show which invitation is being answered. */
-/** No fields: the server reports an `invitation` error when the user can't accept. */
+/**
+ * One form for answering, so the buttons show which invitation is being answered. It has no fields: the server
+ * reports an `invitation` error when the user can't accept.
+ */
 const answering = useForm<{ invitation?: string }>({});
 let answeringId: number | null = null;
 
+/** Accept or decline an invitation. */
 function answer(invitation: ReceivedInvitation, accepting: boolean): void {
     answeringId = invitation.id;
     answering.submit(
@@ -48,6 +53,7 @@ function answer(invitation: ReceivedInvitation, accepting: boolean): void {
     );
 }
 
+/** Whether the answer to this invitation is being saved, so only its buttons show that. */
 function isAnswering(invitation: ReceivedInvitation): boolean {
     return answering.processing && answeringId === invitation.id;
 }

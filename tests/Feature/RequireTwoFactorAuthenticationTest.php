@@ -21,6 +21,9 @@
 use App\Models\ApplicationSetting;
 use App\Models\User;
 
+/**
+ * Make two-factor authentication mandatory for every user (spec 1.3), or optional again with false.
+ */
 function requireTwoFactor(bool $required = true): void
 {
     ApplicationSetting::current()->update(['require_two_factor' => $required]);

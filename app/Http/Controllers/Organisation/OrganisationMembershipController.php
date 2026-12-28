@@ -34,6 +34,10 @@ use Inertia\Inertia;
  */
 class OrganisationMembershipController extends Controller
 {
+    /**
+     * Leave this organisation and go back to the profile. Someone who isn't a member gets a 404, and the last
+     * administrator a validation error.
+     */
     public function destroy(Request $request, Organisation $organisation): RedirectResponse
     {
         /** @var User $user */

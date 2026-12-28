@@ -20,10 +20,18 @@ export type UseInitialsReturn = {
     getInitials: (fullName?: string) => string;
 };
 
+/** The first character of a word, counting an emoji or an accented letter as one. */
 function getInitial(name: string): string {
     return Array.from(name)[0] ?? '';
 }
 
+/**
+ * The initials for an avatar: the first letters of the first and the last word of a name, or the first letter
+ * of a name of one word, in capitals.
+ *
+ * @param fullName - The person's name.
+ * @returns The initials, like "SV" for "Sanne de Vries"; empty for an empty or missing name.
+ */
 export function getInitials(fullName?: string): string {
     if (!fullName) {
         return '';
@@ -42,6 +50,7 @@ export function getInitials(fullName?: string): string {
     return `${getInitial(names[0])}${getInitial(names[names.length - 1])}`.toUpperCase();
 }
 
+/** getInitials(), the composable way. */
 export function useInitials(): UseInitialsReturn {
     return { getInitials };
 }
