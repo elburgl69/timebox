@@ -49,3 +49,11 @@ test('the database seeder starts the user without focus items or time boxes', fu
         ->and($user->timeboxCalendar)->not->toBeNull()
         ->and($user->settings)->not->toBeNull();
 });
+
+test('the seed data uses neutral demo names, because the repository is public', function () {
+    $this->seed();
+
+    expect(User::sole()->only(['name', 'email']))->toBe(['name' => 'Demo User', 'email' => 'leo@example.com'])
+        ->and(Organisation::sole()->name)->toBe('Example Organisation')
+        ->and(Group::sole()->name)->toBe('Example Group');
+});

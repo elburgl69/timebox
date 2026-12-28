@@ -41,14 +41,14 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $user = User::factory()->administrator()->create([
-            'name' => 'Leo van Elburg',
+            'name' => 'Demo User',
             'email' => 'leo@example.com',
         ]);
 
         UserSetting::factory()->for($user)->create();
         Subscription::factory()->for($user)->create(['type' => SubscriptionType::Personal, 'trial' => true]);
-        Group::factory()->for($user, 'owner')->create(['name' => 'Family'])->members()->attach($user, ['is_admin' => true]);
-        Organisation::factory()->create(['name' => 'Fietsgoed'])->members()->attach($user, ['is_admin' => true]);
+        Group::factory()->for($user, 'owner')->create(['name' => 'Example Group'])->members()->attach($user, ['is_admin' => true]);
+        Organisation::factory()->create(['name' => 'Example Organisation'])->members()->attach($user, ['is_admin' => true]);
 
         TimeboxCalendar::factory()->for($user)->create();
     }
