@@ -136,6 +136,23 @@ export type FocusItemSummary = FocusItemDetails & {
     canEdit: boolean;
     /** Only the user who created a focus item may delete it. */
     canDelete: boolean;
+    /** Delegated by the user to someone who hasn't accepted it yet. */
+    isAwaitingAcceptance: boolean;
+    /** Who declined it or gave it back, until the user assigns it again or closes it. */
+    declinedByName: string | null;
+    /** Delegated to the user, who may give it back to its creator. */
+    canGiveBack: boolean;
+};
+
+/** A focus item delegated to the user that waits for them to accept or decline it. */
+export type DelegatedFocusItem = {
+    id: number;
+    title: string;
+    description: string | null;
+    /** "YYYY-MM-DD HH:mm", or null. */
+    dueAt: string | null;
+    parentTitle: string | null;
+    creatorName: string;
 };
 
 /** A user a focus item can be assigned to. */

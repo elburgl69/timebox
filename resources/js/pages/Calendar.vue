@@ -28,6 +28,7 @@ import { hasStarted, visitCalendarDate } from '@/lib/calendar';
 import { __, translatable } from '@/lib/i18n';
 import { calendar as calendarPage } from '@/routes';
 import {
+    decline as declineFocusItem,
     destroy as destroyFocusItem,
     status as updateFocusItemStatus,
 } from '@/routes/focus-items';
@@ -187,6 +188,46 @@ function confirmDelete(focusItem: FocusItemSummary): void {
         });
     });
 }
+
+/**
+ * Give back a focus item someone delegated to the user, with an optional reason for its log (requirement 2.4):
+ * it returns to its creator, and the user's time boxes for it are deleted.
+ */
+function confirmGiveBack(focusItem: FocusItemSummary): void {
+    $q.dialog({
+        title: __('Give back focus item'),
+        message: __(
+            'Give ":title" back to the person who delegated it to you? The time boxes you planned for it are deleted.',
+            { title: focusItem.title },
+        ),
+        prompt: {
+            model: '',
+            type: 'textarea',
+            outlined: true,
+            autogrow: true,
+            label: __('Reason (optional)'),
+        },
+        cancel: { flat: true, noCaps: true, label: __('Cancel') },
+        ok: {
+            unelevated: true,
+            noCaps: true,
+            color: 'negative',
+            label: __('Give back'),
+        },
+    }).onOk((reason: string) => {
+        router.visit(declineFocusItem(focusItem.id), {
+            data: { reason },
+            only: ['auth', 'focusItems', 'timeboxItems'],
+            preserveScroll: true,
+            preserveState: true,
+            onError: () =>
+                Notify.create({
+                    type: 'negative',
+                    message: __('The focus item could not be given back.'),
+                }),
+        });
+    });
+}
 </script>
 
 <template>
@@ -249,6 +290,7 @@ function confirmDelete(focusItem: FocusItemSummary): void {
                     @add-sub-item="addSubItem"
                     @set-closed="setClosed"
                     @delete="confirmDelete"
+                    @give-back="confirmGiveBack"
                 />
 
                 <div

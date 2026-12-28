@@ -65,6 +65,7 @@ class HandleInertiaRequests extends Middleware
                 'canManageApplication' => $request->user()?->can('manage-application') ?? false,
                 'canManageOrganisation' => $request->user()?->isOrganisationAdmin() ?? false,
                 'pendingInvitationCount' => $request->user()?->pendingInvitations()->count() ?? 0,
+                'pendingFocusItemCount' => $request->user()?->pendingFocusItems()->count() ?? 0,
             ],
             'locale' => app()->getLocale(),
             'locales' => Locale::options(),

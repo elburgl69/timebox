@@ -203,7 +203,7 @@ test('the focus item panel lists the user\'s focus items as a tree, closed ones 
     $soon = FocusItem::factory()->for($later, 'parent')->create(['creating_user_id' => $user->id, 'title' => 'Soon', 'description' => null, 'is_group' => true, 'due_at' => '2027-01-08 12:30:00', 'status' => FocusStatus::OnHold]);
     $delegated = FocusItem::factory()->for($later, 'parent')->create(['creating_user_id' => $user->id, 'user_id' => $colleague->id, 'title' => 'Delegated', 'description' => null]);
     $finished = FocusItem::factory()->create(['creating_user_id' => $user->id, 'title' => 'Finished', 'description' => null, 'status' => FocusStatus::Closed]);
-    $assigned = FocusItem::factory()->create(['creating_user_id' => $colleague->id, 'user_id' => $user->id, 'title' => 'Assigned to me', 'description' => null]);
+    $assigned = FocusItem::factory()->accepted()->create(['creating_user_id' => $colleague->id, 'user_id' => $user->id, 'title' => 'Assigned to me', 'description' => null]);
     FocusItem::factory()->create();
 
     $details = fn (FocusItem $item, array $fields): array => [
@@ -223,6 +223,9 @@ test('the focus item panel lists the user\'s focus items as a tree, closed ones 
         'isAssignedToMe' => true,
         'canEdit' => true,
         'canDelete' => true,
+        'isAwaitingAcceptance' => false,
+        'declinedByName' => null,
+        'canGiveBack' => false,
         ...$fields,
     ];
 
@@ -232,9 +235,9 @@ test('the focus item panel lists the user\'s focus items as a tree, closed ones 
             ->where('focusItems', [
                 $details($later->refresh(), ['dueAt' => '2027-02-01 12:00', 'hasChildren' => true]),
                 $details($soon->refresh(), ['parentId' => $later->id, 'parentTitle' => 'Later', 'dueAt' => '2027-01-08 12:30', 'depth' => 1, 'treeParentId' => $later->id]),
-                $details($delegated->refresh(), ['parentId' => $later->id, 'parentTitle' => 'Later', 'depth' => 1, 'treeParentId' => $later->id, 'userId' => $colleague->id, 'assigneeName' => 'Anna', 'isAssignedToMe' => false]),
+                $details($delegated->refresh(), ['parentId' => $later->id, 'parentTitle' => 'Later', 'depth' => 1, 'treeParentId' => $later->id, 'userId' => $colleague->id, 'assigneeName' => 'Anna', 'isAssignedToMe' => false, 'isAwaitingAcceptance' => true]),
                 $details($finished->refresh(), []),
-                $details($assigned->refresh(), ['canDelete' => false]),
+                $details($assigned->refresh(), ['canDelete' => false, 'canGiveBack' => true]),
             ]),
         );
 });

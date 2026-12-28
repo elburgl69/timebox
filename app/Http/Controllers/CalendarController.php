@@ -102,6 +102,9 @@ class CalendarController extends Controller
                 'isAssignedToMe' => $row['item']->user_id === $user->id,
                 'canEdit' => $user->can('update', $row['item']),
                 'canDelete' => $user->can('delete', $row['item']),
+                'isAwaitingAcceptance' => $row['item']->isPending(),
+                'declinedByName' => $row['item']->declinedBy?->name,
+                'canGiveBack' => $user->can('decline', $row['item']),
             ], FocusItemTree::for($user)->rows()),
             'assignees' => fn (): array => $user->assignableUsers()
                 ->orderBy('name')

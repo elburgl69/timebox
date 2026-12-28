@@ -44,6 +44,7 @@ const emit = defineEmits<{
     addSubItem: [focusItem: FocusItemSummary];
     setClosed: [focusItem: FocusItemSummary, closed: boolean];
     delete: [focusItem: FocusItemSummary];
+    giveBack: [focusItem: FocusItemSummary];
 }>();
 
 /**
@@ -338,12 +339,36 @@ function dropClasses(focusItem: FocusItemSummary): Record<string, boolean> {
                         >{{ focusItem.title }}</q-item-label
                     >
                     <q-item-label
-                        v-if="focusItem.dueAt || !focusItem.isAssignedToMe"
+                        v-if="
+                            focusItem.dueAt ||
+                            !focusItem.isAssignedToMe ||
+                            focusItem.declinedByName
+                        "
                         caption
                     >
                         <span v-if="!focusItem.isAssignedToMe" class="q-mr-sm">
                             <q-icon name="person_outline" />
                             {{ focusItem.assigneeName }}
+                        </span>
+                        <span
+                            v-if="focusItem.isAwaitingAcceptance"
+                            class="q-mr-sm"
+                            data-test="focus-item-awaiting-acceptance"
+                        >
+                            <q-icon name="hourglass_empty" />
+                            {{ __('Awaiting acceptance') }}
+                        </span>
+                        <span
+                            v-if="focusItem.declinedByName"
+                            class="q-mr-sm text-negative"
+                            data-test="focus-item-declined"
+                        >
+                            <q-icon name="undo" />
+                            {{
+                                __('Declined by :name', {
+                                    name: focusItem.declinedByName,
+                                })
+                            }}
                         </span>
                         <span v-if="focusItem.dueAt">{{
                             __('Due :date', {
@@ -458,6 +483,20 @@ function dropClasses(focusItem: FocusItemSummary): Record<string, boolean> {
                             </q-item-section>
                             <q-item-section>{{
                                 __('Move up a level')
+                            }}</q-item-section>
+                        </q-item>
+                        <q-item
+                            v-if="focusItem.canGiveBack"
+                            v-close-popup
+                            clickable
+                            data-test="focus-item-give-back"
+                            @click="emit('giveBack', focusItem)"
+                        >
+                            <q-item-section avatar>
+                                <q-icon name="undo" />
+                            </q-item-section>
+                            <q-item-section>{{
+                                __('Give back')
                             }}</q-item-section>
                         </q-item>
                         <template v-if="focusItem.canDelete">

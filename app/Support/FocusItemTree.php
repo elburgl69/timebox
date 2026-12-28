@@ -41,7 +41,7 @@ final readonly class FocusItemTree
      */
     public static function for(User $user): self
     {
-        $items = $user->visibleFocusItems()->with(['parent', 'user:id,name'])->get()->keyBy('id');
+        $items = $user->visibleFocusItems()->with(['parent', 'user:id,name', 'declinedBy:id,name'])->get()->keyBy('id');
         $listPositions = $user->focusItemListPositions()->pluck('position', 'focus_item_id');
 
         /** @var array<int, list<FocusItem>> $children */

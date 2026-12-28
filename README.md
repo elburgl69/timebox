@@ -104,14 +104,13 @@ Every focus item has a log. It shows what was done and when, and it stays with t
 
 You can assign a focus item to yourself or to anyone who shares a group or organisation with you.
 
-- The list shows the assignee's name under items you've delegated.
-- Only the assignee can plan the item in their own calendar. You keep it in your list, so you can keep track of it.
-- The assignee sees it in their own list and can plan it there.
-- You can follow their progress in the focus item's **Log** tab.
+- The list shows the assignee's name under items you've delegated, marked *Awaiting acceptance* until they accept it.
+- The assignee finds it under the badge next to the envelope in the header (on the calendar the popup opens by itself) and **accepts** or **declines** it. Accepting puts it in their own list, where they can plan it. Declining, with an optional reason, gives it back to you.
+- Later they can still give an accepted item back, with **Give back** in its menu. The time boxes they planned for it are then deleted.
+- An item that comes back to you is marked *Declined by* with their name, and the reason is in its **Log** tab. The mark goes once you assign it again or close it.
+- Only the assignee can plan the item in their own calendar. You keep it in your list, so you can keep track of it, and you can follow their progress in the focus item's **Log** tab.
 
 ![Editing a focus item that is assigned to a team member](documentation/screenshots/focus-item-dialog.png)
-
-> Assigned focus items can't be accepted or declined yet; that is planned.
 
 ### Outlook appointments
 

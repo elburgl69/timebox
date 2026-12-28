@@ -20,6 +20,7 @@
 
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\CalendarController;
+use App\Http\Controllers\DelegatedFocusItemController;
 use App\Http\Controllers\FocusItemController;
 use App\Http\Controllers\FocusLogEntryController;
 use App\Http\Controllers\LocaleController;
@@ -45,6 +46,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('focus-items/{focusItem}/move', [FocusItemController::class, 'move'])->name('focus-items.move');
     Route::patch('focus-items/{focusItem}/status', [FocusItemController::class, 'updateStatus'])->name('focus-items.status');
     Route::delete('focus-items/{focusItem}', [FocusItemController::class, 'destroy'])->name('focus-items.destroy');
+    Route::get('delegated-focus-items', [DelegatedFocusItemController::class, 'index'])->name('delegated-focus-items.index');
+    Route::post('focus-items/{focusItem}/accept', [DelegatedFocusItemController::class, 'accept'])->name('focus-items.accept');
+    Route::post('focus-items/{focusItem}/decline', [DelegatedFocusItemController::class, 'decline'])->name('focus-items.decline');
     Route::get('focus-items/{focusItem}/log-entries', [FocusLogEntryController::class, 'index'])->name('focus-log-entries.index');
     Route::post('focus-items/{focusItem}/log-entries', [FocusLogEntryController::class, 'store'])->name('focus-log-entries.store');
 
