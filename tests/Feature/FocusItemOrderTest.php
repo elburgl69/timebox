@@ -86,7 +86,7 @@ test('the list shows the user\'s assigned and created focus items as a tree, top
     $report = FocusItem::factory()->create(['creating_user_id' => $user->id]);
     // Assigned to the user, under a parent they can't see: a top-level item in their list.
     $foreign = FocusItem::factory()->for(FocusItem::factory()->create(['creating_user_id' => $colleague->id]), 'parent')
-        ->create(['creating_user_id' => $colleague->id, 'user_id' => $user->id]);
+        ->accepted()->create(['creating_user_id' => $colleague->id, 'user_id' => $user->id]);
     $new = FocusItem::factory()->create(['creating_user_id' => $user->id]);
     FocusItem::factory()->create();
 
@@ -161,7 +161,7 @@ test('reordering a focus item whose parent the user can\'t see keeps it under th
     $colleague = User::factory()->create();
     $own = FocusItem::factory()->create(['creating_user_id' => $user->id]);
     $parent = FocusItem::factory()->create(['creating_user_id' => $colleague->id]);
-    $delegated = FocusItem::factory()->for($parent, 'parent')->create(['creating_user_id' => $colleague->id, 'user_id' => $user->id]);
+    $delegated = FocusItem::factory()->for($parent, 'parent')->accepted()->create(['creating_user_id' => $colleague->id, 'user_id' => $user->id]);
 
     $this->actingAs($user)
         ->patch(route('focus-items.move', $delegated), ['parent_id' => null, 'after_id' => $own->id])

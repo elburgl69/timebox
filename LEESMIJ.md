@@ -106,14 +106,13 @@ Elk focusitem heeft een logboek. Het laat zien wat er wanneer is gedaan, en het 
 
 Je kunt een focusitem aan jezelf toewijzen, of aan iedereen met wie je een groep of organisatie deelt.
 
-- Onder items die je hebt gedelegeerd, toont de lijst de naam van wie het heeft.
-- Alleen die persoon kan het item in de eigen agenda plannen. Jij houdt het in je lijst, zodat je het kunt volgen.
-- Degene aan wie het is toegewezen, ziet het in de eigen lijst en kan het daar plannen.
-- Je volgt de voortgang op het tabblad **Logboek** van het focusitem.
+- Onder items die je hebt gedelegeerd, toont de lijst de naam van wie het heeft, met *Wacht op acceptatie* tot die het accepteert.
+- Degene aan wie je het toewijst, vindt het onder de badge naast de envelop in de kopbalk (in de agenda opent de pop-up vanzelf) en kan het **accepteren** of **afwijzen**. Na accepteren staat het in de eigen lijst en kan het daar gepland worden. Afwijzen, met een optionele reden, geeft het aan jou terug.
+- Een geaccepteerd item kan later nog worden teruggegeven, met **Teruggeven** in het menu. De tijdblokken die ervoor waren ingepland, worden dan verwijderd.
+- Een item dat bij jou terugkomt, krijgt het label *Afgewezen door* met de naam, en de reden staat op het tabblad **Logboek**. Het label verdwijnt zodra je het opnieuw toewijst of sluit.
+- Alleen degene aan wie het is toegewezen, kan het item in de eigen agenda plannen. Jij houdt het in je lijst, zodat je het kunt volgen, en je volgt de voortgang op het tabblad **Logboek** van het focusitem.
 
 ![Een focusitem bewerken dat aan een teamlid is toegewezen](documentation/screenshots/focus-item-dialog.png)
-
-> Toegewezen focusitems kunnen nog niet worden geaccepteerd of geweigerd; dat staat gepland.
 
 ### Outlook-afspraken
 

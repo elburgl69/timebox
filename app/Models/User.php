@@ -107,13 +107,27 @@ class User extends Authenticatable implements PasskeyUser
     }
 
     /**
-     * The focus items this user is assigned to or created: the items in their focus item list.
+     * The focus items this user created or accepted: the items in their focus item list. Items delegated to
+     * them that they haven't accepted yet aren't in it.
      *
      * @return Builder<FocusItem>
      */
     public function visibleFocusItems(): Builder
     {
-        return FocusItem::query()->where(fn (Builder $query) => $query->where('user_id', $this->id)->orWhere('creating_user_id', $this->id));
+        return FocusItem::query()->where(fn (Builder $query) => $query
+            ->where('creating_user_id', $this->id)
+            ->orWhere(fn (Builder $query) => $query->where('user_id', $this->id)->whereNotNull('accepted_at')));
+    }
+
+    /**
+     * The focus items delegated to this user that wait for them to accept or decline them (requirements 2.3
+     * and 2.4).
+     *
+     * @return Builder<FocusItem>
+     */
+    public function pendingFocusItems(): Builder
+    {
+        return FocusItem::query()->pendingFor($this);
     }
 
     /**

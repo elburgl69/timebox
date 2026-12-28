@@ -21,6 +21,7 @@ import { router, usePage } from '@inertiajs/vue3';
 import { useQuasar } from 'quasar';
 import { computed, ref, watch } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
+import DelegatedFocusItemsDialog from '@/components/DelegatedFocusItemsDialog.vue';
 import LocaleSwitcher from '@/components/LocaleSwitcher.vue';
 import UserInfo from '@/components/UserInfo.vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
@@ -74,6 +75,32 @@ function isActive(item: NavItem): boolean {
 
 const pendingInvitationCount = computed(
     () => page.props.auth.pendingInvitationCount,
+);
+
+/**
+ * Focus items others delegated to the user wait in a popup until they accept or decline them. The badge opens
+ * it; on the calendar it opens by itself when more are waiting than when it last did (kept for the browser
+ * session), so closing it doesn't bring it back on every visit, but a new delegation does.
+ */
+const pendingFocusItemCount = computed(
+    () => page.props.auth.pendingFocusItemCount,
+);
+const isDelegatedDialogOpen = ref(false);
+const DELEGATIONS_SEEN_KEY = 'delegated-focus-items-seen';
+
+watch(
+    [pendingFocusItemCount, () => page.component],
+    ([count, component]) => {
+        const seen = Number(sessionStorage.getItem(DELEGATIONS_SEEN_KEY) ?? 0);
+
+        if (count < seen) {
+            sessionStorage.setItem(DELEGATIONS_SEEN_KEY, String(count));
+        } else if (count > seen && component === 'Calendar') {
+            sessionStorage.setItem(DELEGATIONS_SEEN_KEY, String(count));
+            isDelegatedDialogOpen.value = true;
+        }
+    },
+    { immediate: true },
 );
 
 /**
@@ -211,6 +238,26 @@ function handleLogout(): void {
                 <q-space />
 
                 <q-btn
+                    v-if="pendingFocusItemCount > 0"
+                    flat
+                    round
+                    dense
+                    icon="assignment_ind"
+                    class="q-mr-xs"
+                    :aria-label="
+                        __('Delegated to you: :count', {
+                            count: pendingFocusItemCount,
+                        })
+                    "
+                    data-test="delegated-focus-items-badge"
+                    @click="isDelegatedDialogOpen = true"
+                >
+                    <q-badge color="negative" floating>{{
+                        pendingFocusItemCount
+                    }}</q-badge>
+                    <q-tooltip>{{ __('Delegated to you') }}</q-tooltip>
+                </q-btn>
+                <q-btn
                     v-if="pendingInvitationCount > 0"
                     flat
                     round
@@ -318,6 +365,8 @@ function handleLogout(): void {
                 <slot />
             </q-page>
         </q-page-container>
+
+        <DelegatedFocusItemsDialog v-model="isDelegatedDialogOpen" />
     </q-layout>
 </template>
 

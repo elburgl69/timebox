@@ -51,6 +51,23 @@ class FocusItemPolicy
     }
 
     /**
+     * The user a focus item is delegated to accepts it while it waits for their answer (requirement 2.3).
+     */
+    public function accept(User $user, FocusItem $focusItem): bool
+    {
+        return $focusItem->user_id === $user->id && $focusItem->isPending();
+    }
+
+    /**
+     * The user a focus item is delegated to may decline it, or give it back once accepted, which returns it to
+     * its creator (requirement 2.4). Its creator has no one to give it back to.
+     */
+    public function decline(User $user, FocusItem $focusItem): bool
+    {
+        return $focusItem->user_id === $user->id && $focusItem->creating_user_id !== $user->id;
+    }
+
+    /**
      * Only the user who created a focus item may delete it; the user it is assigned to may not.
      */
     public function delete(User $user, FocusItem $focusItem): bool

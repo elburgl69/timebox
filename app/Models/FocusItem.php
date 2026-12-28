@@ -23,6 +23,8 @@ namespace App\Models;
 use App\Enums\FocusStatus;
 use Database\Factories\FocusItemFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -40,6 +42,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $due_at
  * @property FocusStatus $status
  * @property int $position Position among its parent's sub items, from 1.
+ * @property Carbon|null $accepted_at When the assignee accepted it; null while a delegated item waits for an answer.
+ * @property int|null $declined_by_id Who declined it or gave it back, until it is assigned again or closed.
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -55,6 +59,9 @@ class FocusItem extends Model
     /**
      * A new sub item, or one given another parent, goes to the end of its parent's sub items. Top-level items
      * are ordered per user in `focus_item_list_positions`.
+     *
+     * Assigning an item to someone else makes it wait for their answer again, and the marker of who declined it
+     * goes once it is assigned again or closed.
      */
     protected static function booted(): void
     {
@@ -68,6 +75,16 @@ class FocusItem extends Model
             if ($focusItem->isDirty('parent_id') && ! $focusItem->isDirty('position')) {
                 $focusItem->position = $focusItem->parent_id === null ? 0 : self::nextPosition($focusItem->parent_id);
             }
+
+            if ($focusItem->isDirty('user_id') && ! $focusItem->isDirty('accepted_at')) {
+                $focusItem->accepted_at = null;
+            }
+
+            $isClosing = $focusItem->isDirty('status') && $focusItem->status === FocusStatus::Closed;
+
+            if (($focusItem->isDirty('user_id') || $isClosing) && ! $focusItem->isDirty('declined_by_id')) {
+                $focusItem->declined_by_id = null;
+            }
         });
     }
 
@@ -77,6 +94,27 @@ class FocusItem extends Model
     public static function nextPosition(int $parentId): int
     {
         return (int) self::query()->where('parent_id', $parentId)->max('position') + 1;
+    }
+
+    /**
+     * Whether the item is delegated to someone other than its creator who hasn't accepted it yet.
+     */
+    public function isPending(): bool
+    {
+        return $this->user_id !== $this->creating_user_id && $this->accepted_at === null;
+    }
+
+    /**
+     * The items delegated to the user that wait for their answer.
+     *
+     * @param  Builder<FocusItem>  $query
+     */
+    #[Scope]
+    protected function pendingFor(Builder $query, User $user): void
+    {
+        $query->where('user_id', $user->id)
+            ->whereColumn('creating_user_id', '<>', 'user_id')
+            ->whereNull('accepted_at');
     }
 
     /**
@@ -90,6 +128,7 @@ class FocusItem extends Model
             'is_group' => 'boolean',
             'position' => 'integer',
             'due_at' => 'datetime',
+            'accepted_at' => 'datetime',
             'status' => FocusStatus::class,
         ];
     }
@@ -152,5 +191,15 @@ class FocusItem extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * The user who declined this focus item or gave it back, shown to its creator.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function declinedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'declined_by_id');
     }
 }

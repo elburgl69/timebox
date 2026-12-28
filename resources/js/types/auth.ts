@@ -44,6 +44,8 @@ export type Auth = {
     canManageOrganisation: boolean;
     /** Open invitations for the user's email address. */
     pendingInvitationCount: number;
+    /** Focus items delegated to the user that wait for them to accept or decline them. */
+    pendingFocusItemCount: number;
 };
 
 export type Passkey = {
