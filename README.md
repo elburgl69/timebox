@@ -37,7 +37,7 @@ Managers face more demands than any calendar can hold. Without a plan, the day f
 2. **Box the important work first.** Before the week fills up, put your two or three most important focus items in the calendar, ideally in the hours when you think best.
 3. **Box recurring management work.** One-on-ones, reviewing and approving, and keeping up with the team get their own boxes, so they don't spread across the whole day.
 4. **Leave slack.** Don't fill every hour. Unplanned things will happen, and a calendar with no free space breaks at the first escalation.
-5. **Review daily (5 minutes).** Was a box enough? Move what didn't fit to a new slot right away, instead of leaving it as a vague "later".
+5. **Review daily (5 minutes).** Was a box enough? Write a line in the focus item's log about what you got done. Move what didn't fit to a new slot right away, instead of leaving it as a vague "later".
 6. **Keep boxes realistic.** 60 to 90 minutes is a good length for focused work. Split larger items into sub items and box those separately.
 
 Timebox is built around this routine. The sections below show how.
@@ -87,6 +87,19 @@ Focus items appear as a tree in the side panel, below the month calendar. You se
 
 ![The menu of a focus item: add sub item, edit, move up a level, delete](documentation/screenshots/focus-item-menu.png)
 
+### The log: recording progress
+
+Every focus item has a log. It shows what was done and when, and it stays with the focus item. Double-click a focus item or one of its time boxes, and open the **Log** tab next to the **Focus item** tab.
+
+- **Writing an entry:** the form is ready to use.
+  - The moment is now.
+  - The text starts with "Just spent 1 hour 30 minutes on:", using the length of the time box you opened, or of your most recent time box for the item.
+  - Finish the sentence and click **Add to log**.
+- **History:** previous entries are listed below the form, newest first, with who wrote them and when.
+- **Delegated work:** only the person a focus item is assigned to writes in its log. If you delegated it, the Log tab shows you the history, so you can follow progress without asking for updates.
+
+![The Log tab of a focus item: a new entry with the default text, above the earlier entries](documentation/screenshots/focus-item-log.png)
+
 ### Delegating
 
 You can assign a focus item to yourself or to anyone who shares a group or organisation with you.
@@ -94,6 +107,7 @@ You can assign a focus item to yourself or to anyone who shares a group or organ
 - The list shows the assignee's name under items you've delegated.
 - Only the assignee can plan the item in their own calendar. You keep it in your list, so you can keep track of it.
 - The assignee sees it in their own list and can plan it there.
+- You can follow their progress in the focus item's **Log** tab.
 
 ![Editing a focus item that is assigned to a team member](documentation/screenshots/focus-item-dialog.png)
 
@@ -150,6 +164,7 @@ Groups are for teams that cut across an organisation, like a project team or a w
 | --- | --- |
 | Plan your own week | Your focus items and the calendar |
 | Hand work to a team member | Assign the focus item to them |
+| Follow progress on delegated work | The focus item's Log tab |
 | Organise a project team | A group, with the team as members |
 | Manage who works in Timebox at your company | User admin (organisation administrator) |
 | See meetings next to your plan | Connect Outlook under Settings → Connected calendars |

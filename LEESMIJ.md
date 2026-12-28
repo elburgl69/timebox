@@ -39,7 +39,7 @@ Er komt op een manager meer af dan in een agenda past. Zonder plan vult de dag z
 2. **Plan eerst het belangrijke werk.** Zet je twee of drie belangrijkste focusitems in de agenda voordat de week volloopt, het liefst op de uren waarop je het best nadenkt.
 3. **Plan terugkerend managementwerk in blokken.** Een-op-eengesprekken, beoordelen en goedkeuren, en bijblijven bij het team krijgen hun eigen blokken, zodat ze zich niet over de hele dag verspreiden.
 4. **Laat ruimte vrij.** Vul niet elk uur. Er gebeurt altijd iets onverwachts, en een agenda zonder vrije ruimte loopt bij de eerste escalatie vast.
-5. **Kijk elke dag terug (5 minuten).** Was een blok genoeg? Zet wat niet paste meteen op een nieuw moment, in plaats van het als een vaag "later" te laten liggen.
+5. **Kijk elke dag terug (5 minuten).** Was een blok genoeg? Schrijf in het logboek van het focusitem wat je hebt gedaan. Zet wat niet paste meteen op een nieuw moment, in plaats van het als een vaag "later" te laten liggen.
 6. **Houd blokken realistisch.** 60 tot 90 minuten is een goede lengte voor geconcentreerd werk. Splits grotere focusitems op in subitems en plan die apart.
 
 Timebox is rond dit ritme gebouwd. De volgende hoofdstukken laten zien hoe.
@@ -89,6 +89,19 @@ Focusitems staan als boom in het zijpaneel, onder de maandkalender. Je ziet de f
 
 ![Het menu van een focusitem: subitem toevoegen, bewerken, een niveau hoger, verwijderen](documentation/screenshots/focus-item-menu.png)
 
+### Het logboek: voortgang vastleggen
+
+Elk focusitem heeft een logboek. Het laat zien wat er wanneer is gedaan, en het blijft bij het focusitem. Dubbelklik op een focusitem of op een van zijn tijdblokken, en open het tabblad **Logboek** (Log) naast het tabblad **Focusitem** (Focus item).
+
+- **Een regel schrijven:** het formulier staat klaar.
+  - Het moment is nu.
+  - De tekst begint met "Zojuist 1 uur 30 minuten besteed aan:", met de duur van het tijdblok dat je opende, of van je laatste tijdblok voor het item.
+  - Maak de zin af en klik op **Toevoegen aan logboek** (Add to log).
+- **Geschiedenis:** eerdere regels staan onder het formulier, de nieuwste bovenaan, met wie ze schreef en wanneer.
+- **Gedelegeerd werk:** alleen degene aan wie een focusitem is toegewezen, schrijft in het logboek. Heb jij het gedelegeerd, dan toont het tabblad Logboek je de geschiedenis, zodat je de voortgang volgt zonder om updates te hoeven vragen.
+
+![Het tabblad Logboek van een focusitem: een nieuwe regel met de standaardtekst, boven de eerdere regels](documentation/screenshots/focus-item-log.png)
+
 ### Delegeren
 
 Je kunt een focusitem aan jezelf toewijzen, of aan iedereen met wie je een groep of organisatie deelt.
@@ -96,6 +109,7 @@ Je kunt een focusitem aan jezelf toewijzen, of aan iedereen met wie je een groep
 - Onder items die je hebt gedelegeerd, toont de lijst de naam van wie het heeft.
 - Alleen die persoon kan het item in de eigen agenda plannen. Jij houdt het in je lijst, zodat je het kunt volgen.
 - Degene aan wie het is toegewezen, ziet het in de eigen lijst en kan het daar plannen.
+- Je volgt de voortgang op het tabblad **Logboek** van het focusitem.
 
 ![Een focusitem bewerken dat aan een teamlid is toegewezen](documentation/screenshots/focus-item-dialog.png)
 
@@ -152,6 +166,7 @@ Groepen zijn voor teams die dwars door een organisatie lopen, zoals een projectt
 | --- | --- |
 | Je eigen week plannen | Je focusitems en de agenda |
 | Werk overdragen aan een teamlid | Wijs het focusitem aan hem of haar toe |
+| De voortgang van gedelegeerd werk volgen | Het tabblad Logboek van het focusitem |
 | Een projectteam organiseren | Een groep, met het team als leden |
 | Beheren wie in je bedrijf Timebox gebruikt | Gebruikersbeheer (beheerder van de organisatie) |
 | Vergaderingen naast je planning zien | Koppel Outlook onder Instellingen → Gekoppelde agenda's |

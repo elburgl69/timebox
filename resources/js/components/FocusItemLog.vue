@@ -1,0 +1,189 @@
+<script setup lang="ts">
+import { useHttp } from '@inertiajs/vue3';
+import { date, Notify } from 'quasar';
+import { computed, ref, watch } from 'vue';
+import DateTimeInput from '@/components/DateTimeInput.vue';
+import { formatDuration, formatMoment } from '@/lib/calendar';
+import { __ } from '@/lib/i18n';
+import { index, store } from '@/routes/focus-log-entries';
+import type { FocusLog, FocusLogEntry } from '@/types';
+
+/**
+ * The Log tab of the focus item dialog (requirements 2.5 and 3.2): a form for a new entry, for the user the focus
+ * item is assigned to, above its entries, newest first. The user who delegated it sees only the entries.
+ */
+const props = defineProps<{
+    focusItemId: number;
+    /** The length of the time box the dialog was opened from, for the default text; null without one. */
+    timeboxMinutes: number | null;
+}>();
+
+const log = ref<FocusLog | null>(null);
+const loader = useHttp();
+
+const form = useHttp({
+    logged_at: '' as string | null,
+    log: '',
+});
+
+/** "Just spent 1 hour 30 minutes on: ", with the planned time when there is one. */
+const defaultText = computed(() => {
+    const minutes = props.timeboxMinutes ?? log.value?.plannedMinutes ?? null;
+
+    return `${
+        minutes
+            ? __('Just spent :duration on:', {
+                  duration: formatDuration(minutes),
+              })
+            : __('Just worked on:')
+    } `;
+});
+
+/** An empty form for the next entry: now, and the default text. */
+function resetForm(): void {
+    form.defaults({
+        logged_at: date.formatDate(new Date(), 'YYYY-MM-DD HH:mm'),
+        log: defaultText.value,
+    });
+    form.reset();
+    form.clearErrors();
+}
+
+function failed(): void {
+    Notify.create({
+        type: 'negative',
+        message: __('Something went wrong.'),
+    });
+}
+
+watch(
+    () => props.focusItemId,
+    (id) => {
+        log.value = null;
+        loader
+            .submit(index(id), {
+                onSuccess: (response) => {
+                    log.value = response as FocusLog;
+                    resetForm();
+                },
+                onHttpException: () => {
+                    failed();
+
+                    return false;
+                },
+            })
+            .catch(() => {});
+    },
+    { immediate: true },
+);
+
+function addEntry(): void {
+    form.submit(store(props.focusItemId), {
+        onSuccess: (response) => {
+            log.value?.entries.unshift(response as FocusLogEntry);
+            resetForm();
+        },
+        onHttpException: () => {
+            failed();
+
+            return false;
+        },
+    }).catch(() => {});
+}
+</script>
+
+<template>
+    <div class="q-gutter-y-md" data-test="focus-item-log">
+        <div v-if="!log" class="q-gutter-y-sm">
+            <q-skeleton type="QInput" />
+            <q-skeleton type="text" />
+            <q-skeleton type="text" />
+        </div>
+
+        <template v-else>
+            <q-form
+                v-if="log.canLog"
+                class="q-gutter-y-sm"
+                data-test="focus-log-form"
+                @submit="addEntry"
+            >
+                <DateTimeInput
+                    v-model="form.logged_at"
+                    :label="__('Moment')"
+                    data-test="focus-log-logged-at"
+                    :error="!!form.errors.logged_at"
+                    :error-message="form.errors.logged_at"
+                />
+                <q-input
+                    v-model="form.log"
+                    outlined
+                    autogrow
+                    autofocus
+                    type="textarea"
+                    :label="__('Log entry')"
+                    input-style="min-height: 4.5em"
+                    data-test="focus-log-text"
+                    :error="!!form.errors.log"
+                    :error-message="form.errors.log"
+                />
+                <div class="row justify-end">
+                    <q-btn
+                        type="submit"
+                        unelevated
+                        no-caps
+                        color="primary"
+                        icon="add"
+                        :label="__('Add to log')"
+                        data-test="focus-log-add"
+                        :loading="form.processing"
+                    />
+                </div>
+            </q-form>
+            <div v-else class="text-body2 text-muted">
+                {{
+                    __(
+                        'Only the person this focus item is assigned to adds to its log.',
+                    )
+                }}
+            </div>
+
+            <q-list
+                v-if="log.entries.length"
+                bordered
+                separator
+                class="rounded-borders focus-log__history"
+                data-test="focus-log-entries"
+            >
+                <q-item v-for="entry in log.entries" :key="entry.id">
+                    <q-item-section>
+                        <q-item-label caption>
+                            {{ formatMoment(entry.loggedAt) }} ·
+                            {{ entry.userName }}
+                        </q-item-label>
+                        <q-item-label class="focus-log__text">
+                            {{ entry.log }}
+                        </q-item-label>
+                    </q-item-section>
+                </q-item>
+            </q-list>
+            <div
+                v-else
+                class="text-body2 text-muted"
+                data-test="focus-log-empty"
+            >
+                {{ __('No log entries yet.') }}
+            </div>
+        </template>
+    </div>
+</template>
+
+<style scoped lang="scss">
+.focus-log__history {
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.focus-log__text {
+    white-space: pre-line;
+}
+</style>
