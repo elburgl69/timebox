@@ -155,7 +155,7 @@ class CalendarController extends Controller
     /**
      * A focus item as the focus item dialog edits it; load its parent first.
      *
-     * @return array{id: int, title: string, description: string|null, status: string, isGroup: bool, parentId: int|null, parentTitle: string|null, userId: int, dueAt: string|null}
+     * @return array{id: int, title: string, description: string|null, status: string, parentId: int|null, parentTitle: string|null, userId: int, dueAt: string|null}
      */
     private static function focusItemDetails(FocusItem $focusItem): array
     {
@@ -164,7 +164,6 @@ class CalendarController extends Controller
             'title' => $focusItem->title,
             'description' => $focusItem->description,
             'status' => $focusItem->status->value,
-            'isGroup' => $focusItem->is_group,
             'parentId' => $focusItem->parent_id,
             'parentTitle' => $focusItem->parent?->title,
             'userId' => $focusItem->user_id,

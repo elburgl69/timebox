@@ -82,7 +82,6 @@ const form = useForm({
     description: '' as string | null,
     due_at: null as string | null,
     status: 'open' as FocusStatus,
-    is_group: false,
     user_id: 0,
     parent_id: null as number | null,
 });
@@ -126,7 +125,6 @@ watch(
                 item?.description ?? timeboxItem.value?.description ?? '',
             due_at: item?.dueAt ?? null,
             status: item?.status ?? 'open',
-            is_group: item?.isGroup ?? false,
             user_id: item?.userId ?? page.props.auth.user.id,
             parent_id: item?.parentId ?? parent.value?.id ?? null,
         });
@@ -231,7 +229,6 @@ function save(addAnother = false): void {
                 description: '',
                 due_at: null,
                 status: 'open',
-                is_group: false,
             });
             form.reset();
             nextTick(() => titleInput.value?.focus());
@@ -395,11 +392,6 @@ function deleteTimeboxItem(): void {
                         </div>
                     </div>
 
-                    <q-toggle
-                        v-model="form.is_group"
-                        :label="__('Group focus item')"
-                        data-test="focus-item-is-group"
-                    />
                     <div v-if="timeboxError" class="text-caption text-negative">
                         {{ timeboxError }}
                     </div>

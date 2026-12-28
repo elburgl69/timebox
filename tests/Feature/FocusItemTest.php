@@ -35,13 +35,12 @@ test('a focus item belongs to its creator and the user it is assigned to', funct
         ->and($focusItem->user->is($assignee))->toBeTrue();
 });
 
-test('a new focus item is open, not a group item and has no parent', function () {
+test('a new focus item is open and has no parent', function () {
     $focusItem = FocusItem::factory()->create();
 
     $focusItem->refresh();
 
     expect($focusItem->status)->toBe(FocusStatus::Open)
-        ->and($focusItem->is_group)->toBeFalse()
         ->and($focusItem->parent_id)->toBeNull();
 });
 

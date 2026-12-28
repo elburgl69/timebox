@@ -47,27 +47,32 @@ const user = computed(() => page.props.auth.user);
 const { isCurrentOrParentUrl } = useCurrentUrl();
 
 /**
- * The main navigation, in the header: user admin only for organisation administrators. The
- * calendar has no tab of its own: the logo leads there.
+ * The main navigation, in the header: user admin only for organisation administrators, opening the first
+ * organisation they administer (its layout switches to the others). The calendar has no tab of its own: the
+ * logo leads there.
  */
-const navItems = computed<NavItem[]>(() => [
-    {
-        title: translatable('Groups'),
-        href: groups(),
-        icon: 'groups',
-        section: '/groups',
-    },
-    ...(page.props.auth.canManageOrganisation
-        ? [
-              {
-                  title: translatable('User admin'),
-                  href: organisationUsers(),
-                  icon: 'manage_accounts',
-                  section: '/organisation',
-              },
-          ]
-        : []),
-]);
+const navItems = computed<NavItem[]>(() => {
+    const [firstAdministered] = page.props.auth.administeredOrganisations;
+
+    return [
+        {
+            title: translatable('Groups'),
+            href: groups(),
+            icon: 'groups',
+            section: '/groups',
+        },
+        ...(firstAdministered
+            ? [
+                  {
+                      title: translatable('User admin'),
+                      href: organisationUsers(firstAdministered.id),
+                      icon: 'manage_accounts',
+                      section: '/organisations/',
+                  },
+              ]
+            : []),
+    ];
+});
 
 function isActive(item: NavItem): boolean {
     return isCurrentOrParentUrl(item.section ?? item.href);

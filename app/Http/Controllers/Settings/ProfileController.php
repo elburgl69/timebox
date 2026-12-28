@@ -23,6 +23,8 @@ namespace App\Http\Controllers\Settings;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileDeleteRequest;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
+use App\Models\Organisation;
+use App\Models\OrganisationMembership;
 use App\Models\User;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
@@ -40,17 +42,26 @@ class ProfileController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
-        $organisation = $user->organisation();
 
         return Inertia::render('settings/Profile', [
             'mustVerifyEmail' => $user instanceof MustVerifyEmail,
             'status' => $request->session()->get('status'),
-            // The organisation the user belongs to; the last administrator can't leave it (requirement 1.9).
-            'organisation' => $organisation === null ? null : [
-                'name' => $organisation->name,
-                'isAdmin' => $user->isOrganisationAdmin(),
-                'canLeave' => ! $organisation->isLastAdmin($user),
-            ],
+            // The organisations the user belongs to; the last administrator can't leave one (requirement 1.9).
+            'organisations' => $user->organisations()
+                ->orderBy('name')
+                ->get()
+                ->map(function (Organisation $organisation) use ($user): array {
+                    /** @var OrganisationMembership $membership */
+                    $membership = $organisation->getRelation('pivot');
+
+                    return [
+                        'id' => $organisation->id,
+                        'name' => $organisation->name,
+                        'isAdmin' => $membership->is_admin,
+                        'canLeave' => ! $organisation->isLastAdmin($user),
+                    ];
+                })
+                ->all(),
         ]);
     }
 

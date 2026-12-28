@@ -49,7 +49,7 @@ test('someone without an account sees the invitation with a form to choose a pas
 
 test('a new user registers through the invitation and joins the organisation', function () {
     $invitation = invitationTo(attributes: ['is_admin' => true]);
-    $invitation->invitable->update(['members_can_create_groups' => true]);
+    $invitation->invitable->update(['members_can_create_groups' => true, 'members_can_invite_outsiders' => true]);
     ApplicationSetting::current()->update(['registration_open' => false, 'default_calendar_days' => 3]);
 
     $this->post(route('invitations.register', 'secret-token'), [
@@ -68,6 +68,7 @@ test('a new user registers through the invitation and joins the organisation', f
         ->and($user->settings->calendar_days)->toBe(3)
         ->and($pivot->is_admin)->toBeTrue()
         ->and($pivot->can_create_groups)->toBeTrue()
+        ->and($pivot->can_invite_outsiders)->toBeTrue()
         ->and($invitation->fresh()->accepted_at)->not->toBeNull();
 });
 
@@ -153,7 +154,12 @@ test('an existing user accepts an invitation and joins the organisation', functi
         ->post(route('invitations.accept', $invitation))
         ->assertRedirect(route('calendar'));
 
-    expect($user->organisation()?->is($invitation->invitable))->toBeTrue()
+    $pivot = $user->organisations()->sole()->pivot;
+
+    expect($user->organisations()->sole()->is($invitation->invitable))->toBeTrue()
+        ->and($pivot->is_admin)->toBeFalse()
+        ->and($pivot->can_create_groups)->toBeFalse()
+        ->and($pivot->can_invite_outsiders)->toBeFalse()
         ->and($invitation->fresh()->accepted_at)->not->toBeNull();
 });
 
@@ -165,20 +171,40 @@ test('an existing user declines an invitation', function () {
         ->post(route('invitations.decline', $invitation))
         ->assertRedirect(route('invitations.index'));
 
-    expect($user->organisation())->toBeNull()
+    expect($user->organisations()->exists())->toBeFalse()
         ->and($invitation->fresh()->declined_at)->not->toBeNull();
 });
 
-test('a member of another organisation has to leave it before accepting', function () {
+test('a member of another organisation accepts and belongs to both', function () {
     $user = User::factory()->create(['email' => 'new@example.com']);
-    Organisation::factory()->create()->members()->attach($user);
+    $current = Organisation::factory()->create();
+    $current->members()->attach($user);
     $invitation = invitationTo();
 
     $this->actingAs($user)
         ->post(route('invitations.accept', $invitation))
-        ->assertSessionHasErrors(['invitation' => 'Leave your current organisation before joining another one.']);
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('calendar'));
 
-    expect($invitation->fresh()->accepted_at)->toBeNull();
+    expect($user->organisations()->pluck('organisations.id')->sort()->values()->all())
+        ->toBe(collect([$current->id, $invitation->invitable_id])->sort()->values()->all())
+        ->and($invitation->fresh()->accepted_at)->not->toBeNull();
+});
+
+test('accepting an invitation to an organisation the user already belongs to keeps their membership as it is', function () {
+    $user = User::factory()->create(['email' => 'new@example.com']);
+    $invitation = invitationTo(attributes: ['is_admin' => true]);
+    $invitation->invitable->members()->attach($user, ['can_create_groups' => true]);
+
+    $this->actingAs($user)
+        ->post(route('invitations.accept', $invitation))
+        ->assertRedirect(route('calendar'));
+
+    $pivot = $user->organisations()->sole()->pivot;
+
+    expect($pivot->is_admin)->toBeFalse()
+        ->and($pivot->can_create_groups)->toBeTrue()
+        ->and($invitation->fresh()->accepted_at)->not->toBeNull();
 });
 
 test('only the invited person can answer an invitation', function () {
@@ -242,7 +268,7 @@ test('a new user registers through a group invitation as a personal user in the 
 
     $user = User::where('email', 'new@example.com')->sole();
 
-    expect($user->organisation())->toBeNull()
+    expect($user->organisations()->exists())->toBeFalse()
         ->and($user->groups()->sole()->is($invitation->invitable))->toBeTrue()
         ->and($user->groups()->sole()->pivot->is_admin)->toBeTrue()
         ->and($invitation->fresh()->accepted_at)->not->toBeNull();

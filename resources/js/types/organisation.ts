@@ -16,6 +16,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+/** An organisation by id and name, as the User admin switcher lists it. */
+export type OrganisationReference = {
+    id: number;
+    name: string;
+};
+
 /** The organisation on the user admin page, with its seats (requirement 1.8). */
 export type OrganisationSummary = {
     id: number;
@@ -33,6 +39,8 @@ export type OrganisationMember = {
     isAdmin: boolean;
     /** Requirement 1.12. */
     canCreateGroups: boolean;
+    /** May invite people outside the organisation to groups (requirement 1.13). */
+    canInviteOutsiders: boolean;
     /** The signed-in administrator. */
     isMe: boolean;
     /** YYYY-MM-DD. */
@@ -63,9 +71,36 @@ export type ReceivedInvitation = {
     expiresAt: string;
 };
 
+/** An organisation the user belongs to, as their profile lists it. */
+export type UserOrganisation = OrganisationReference & {
+    isAdmin: boolean;
+    /** The last administrator can't leave (requirement 1.9). */
+    canLeave: boolean;
+};
+
 /** The organisation settings an administrator edits. */
 export type OrganisationSettings = {
     name: string;
     members_can_create_groups: boolean;
     members_can_invite_outsiders: boolean;
+};
+
+/** An organisation as the application administrator's Organisations page lists it. */
+export type OrganisationOverview = {
+    id: number;
+    name: string;
+    /** Null is unlimited (requirement 1.8). */
+    seatLimit: number | null;
+    /** Members plus invitations that can still be accepted. */
+    seatsUsed: number;
+    memberCount: number;
+    /** The administrators' names. */
+    administrators: string[];
+    /** Open invitations to become one of its administrators. */
+    administratorInvitations: {
+        id: number;
+        email: string;
+        /** YYYY-MM-DD. */
+        expiresAt: string;
+    }[];
 };

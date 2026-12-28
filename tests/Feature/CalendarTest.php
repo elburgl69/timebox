@@ -184,7 +184,6 @@ test('the calendar shows only the user\'s own time boxes inside the window', fun
                         'title' => 'Report',
                         'description' => null,
                         'status' => 'closed',
-                        'isGroup' => false,
                         'parentId' => null,
                         'parentTitle' => null,
                         'userId' => $user->id,
@@ -200,7 +199,7 @@ test('the focus item panel lists the user\'s focus items as a tree, closed ones 
     $colleague = User::factory()->create(['name' => 'Anna']);
 
     $later = FocusItem::factory()->create(['creating_user_id' => $user->id, 'title' => 'Later', 'description' => 'Some day', 'due_at' => '2027-02-01 12:00:00']);
-    $soon = FocusItem::factory()->for($later, 'parent')->create(['creating_user_id' => $user->id, 'title' => 'Soon', 'description' => null, 'is_group' => true, 'due_at' => '2027-01-08 12:30:00', 'status' => FocusStatus::OnHold]);
+    $soon = FocusItem::factory()->for($later, 'parent')->create(['creating_user_id' => $user->id, 'title' => 'Soon', 'description' => null, 'due_at' => '2027-01-08 12:30:00', 'status' => FocusStatus::OnHold]);
     $delegated = FocusItem::factory()->for($later, 'parent')->create(['creating_user_id' => $user->id, 'user_id' => $colleague->id, 'title' => 'Delegated', 'description' => null]);
     $finished = FocusItem::factory()->create(['creating_user_id' => $user->id, 'title' => 'Finished', 'description' => null, 'status' => FocusStatus::Closed]);
     $assigned = FocusItem::factory()->accepted()->create(['creating_user_id' => $colleague->id, 'user_id' => $user->id, 'title' => 'Assigned to me', 'description' => null]);
@@ -211,7 +210,6 @@ test('the focus item panel lists the user\'s focus items as a tree, closed ones 
         'title' => $item->title,
         'description' => $item->description,
         'status' => $item->status->value,
-        'isGroup' => $item->is_group,
         'parentId' => null,
         'parentTitle' => null,
         'userId' => $user->id,

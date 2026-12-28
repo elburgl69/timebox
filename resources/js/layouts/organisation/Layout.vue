@@ -17,27 +17,46 @@
 -->
 
 <script setup lang="ts">
+import { router, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import Heading from '@/components/Heading.vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { translatable } from '@/lib/i18n';
 import { toUrl, visitLink } from '@/lib/utils';
 import { edit as editOrganisationSettings } from '@/routes/organisation-settings';
 import { index as organisationUsers } from '@/routes/organisation-users';
-import type { NavItem } from '@/types';
+import type { NavItem, OrganisationReference } from '@/types';
 
-/** User admin, for organisation administrators: the members, and the organisation's settings. */
-const navItems: NavItem[] = [
+/**
+ * User admin, for organisation administrators: the members, and the organisation's settings. Someone who
+ * administers several organisations switches between them here; the pages say which one they show.
+ */
+const page = usePage<{ organisation: OrganisationReference }>();
+
+const organisationId = computed(() => page.props.organisation.id);
+const administered = computed(() => page.props.auth.administeredOrganisations);
+
+const navItems = computed<NavItem[]>(() => [
     {
         title: translatable('Users'),
-        href: organisationUsers(),
+        href: organisationUsers(organisationId.value),
         icon: 'group',
     },
     {
         title: translatable('Organisation settings'),
-        href: editOrganisationSettings(),
+        href: editOrganisationSettings(organisationId.value),
         icon: 'tune',
     },
-];
+]);
+
+/** Open the same page for another organisation the user administers. */
+function switchOrganisation(id: number): void {
+    router.visit(
+        page.component === 'organisation/Settings'
+            ? editOrganisationSettings(id)
+            : organisationUsers(id),
+    );
+}
 
 const { isCurrentOrParentUrl } = useCurrentUrl();
 </script>
@@ -51,6 +70,23 @@ const { isCurrentOrParentUrl } = useCurrentUrl();
                     'Manage who belongs to your organisation and what they may do',
                 )
             "
+        />
+
+        <q-select
+            v-if="administered.length > 1"
+            :model-value="organisationId"
+            :options="administered"
+            option-value="id"
+            option-label="name"
+            emit-value
+            map-options
+            outlined
+            dense
+            :label="__('Organisation')"
+            class="q-mb-lg"
+            style="max-width: 360px"
+            data-test="organisation-switcher"
+            @update:model-value="switchOrganisation"
         />
 
         <div class="row q-col-gutter-xl">

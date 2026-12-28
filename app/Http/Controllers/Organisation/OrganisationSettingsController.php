@@ -20,22 +20,22 @@
 
 namespace App\Http\Controllers\Organisation;
 
+use App\Models\Organisation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The organisation's own settings, for its administrators: its name, and what members may do
- * with groups (requirements 1.12 and 1.13; groups use them once they exist).
+ * The organisation's own settings, for its administrators: its name, and what new members may do with groups
+ * (requirements 1.12 and 1.13). Each member's own rights are set on the Users page.
  */
 class OrganisationSettingsController extends OrganisationAdminController
 {
-    public function edit(Request $request): Response
+    public function edit(Organisation $organisation): Response
     {
-        $organisation = $this->managedOrganisation($request);
-
         return Inertia::render('organisation/Settings', [
+            'organisation' => ['id' => $organisation->id, 'name' => $organisation->name],
             'settings' => [
                 'name' => $organisation->name,
                 'members_can_create_groups' => $organisation->members_can_create_groups,
@@ -44,10 +44,8 @@ class OrganisationSettingsController extends OrganisationAdminController
         ]);
     }
 
-    public function update(Request $request): RedirectResponse
+    public function update(Request $request, Organisation $organisation): RedirectResponse
     {
-        $organisation = $this->managedOrganisation($request);
-
         $organisation->update($request->validate([
             'name' => ['required', 'string', 'max:255'],
             'members_can_create_groups' => ['required', 'boolean'],
@@ -56,6 +54,6 @@ class OrganisationSettingsController extends OrganisationAdminController
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Organisation settings updated.')]);
 
-        return to_route('organisation-settings.edit');
+        return to_route('organisation-settings.edit', $organisation);
     }
 }

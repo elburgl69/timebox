@@ -22,10 +22,11 @@ import { computed } from 'vue';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import DeleteUser from '@/components/DeleteUser.vue';
 import Heading from '@/components/Heading.vue';
-import OrganisationMembership from '@/components/OrganisationMembership.vue';
+import OrganisationMemberships from '@/components/OrganisationMemberships.vue';
 import { translatable } from '@/lib/i18n';
 import { edit } from '@/routes/profile';
 import { send } from '@/routes/verification';
+import type { UserOrganisation } from '@/types';
 
 defineOptions({
     layout: {
@@ -39,8 +40,8 @@ defineOptions({
 });
 
 defineProps<{
-    /** The user's organisation, if they belong to one. */
-    organisation: { name: string; isAdmin: boolean; canLeave: boolean } | null;
+    /** The organisations the user belongs to, by name. */
+    organisations: UserOrganisation[];
 }>();
 
 const page = usePage();
@@ -249,7 +250,10 @@ function submit(): void {
         </q-form>
     </div>
 
-    <OrganisationMembership v-if="organisation" :organisation="organisation" />
+    <OrganisationMemberships
+        v-if="organisations.length > 0"
+        :organisations="organisations"
+    />
 
     <DeleteUser />
 </template>

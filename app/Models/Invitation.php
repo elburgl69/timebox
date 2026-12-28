@@ -20,6 +20,8 @@
 
 namespace App\Models;
 
+use App\Notifications\GroupInvitation;
+use App\Notifications\OrganisationInvitation;
 use Carbon\CarbonInterface;
 use Database\Factories\InvitationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -30,11 +32,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use LogicException;
 
 /**
- * An invitation to join an organisation (and later a group), sent by email. Only a hash of its
+ * An invitation to join an organisation or a group, sent by email. Only a hash of its
  * secret token is stored: the token itself is in the link the invitee gets, and nowhere else.
  *
  * @property int $id
@@ -93,6 +96,18 @@ class Invitation extends Model
         $invitation->invitable()->associate($invitable)->save();
 
         return [$invitation, $token];
+    }
+
+    /**
+     * Email the invitation with the link that carries its token, in the language of whoever sends it.
+     */
+    public function send(string $token): void
+    {
+        $mail = $this->target() instanceof Group
+            ? new GroupInvitation($this, $token)
+            : new OrganisationInvitation($this, $token);
+
+        Notification::route('mail', $this->email)->notify($mail->locale(app()->getLocale()));
     }
 
     /**

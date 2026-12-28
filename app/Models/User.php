@@ -218,37 +218,37 @@ class User extends Authenticatable implements PasskeyUser
     }
 
     /**
-     * Whether this user may create groups: anyone on their own (requirement 1.4), and in an
-     * organisation its administrators and the members it gave the right (requirement 1.12).
+     * Whether this user may create groups: anyone on their own (requirement 1.4), and a member of organisations
+     * only when every one of them allows it: they administer it, or it gave them the right (requirement 1.12).
      */
     public function canCreateGroups(): bool
     {
-        $organisation = $this->organisation();
+        return $this->organisations()->get()->every(function (Organisation $organisation): bool {
+            /** @var OrganisationMembership $membership */
+            $membership = $organisation->getRelation('pivot');
 
-        if ($organisation === null) {
-            return true;
-        }
-
-        /** @var OrganisationMembership $membership */
-        $membership = $organisation->getRelation('pivot');
-
-        return $membership->is_admin || $membership->can_create_groups;
+            return $membership->is_admin || $membership->can_create_groups;
+        });
     }
 
     /**
-     * The organisation this user belongs to, if any: a user belongs to at most one.
+     * The first of this user's organisations that doesn't let them invite this email address to a group, or null
+     * when they all do (requirement 1.13). An organisation lets its administrators, and the members it gave the
+     * right, invite anyone; its other members only people who belong to it too.
      */
-    public function organisation(): ?Organisation
+    public function organisationRefusingGroupInvitationOf(string $email): ?Organisation
     {
-        return $this->organisations()->first();
-    }
+        return $this->organisations()
+            ->orderBy('name')
+            ->get()
+            ->first(function (Organisation $organisation) use ($email): bool {
+                /** @var OrganisationMembership $membership */
+                $membership = $organisation->getRelation('pivot');
 
-    /**
-     * Whether this user is an administrator of their organisation.
-     */
-    public function isOrganisationAdmin(): bool
-    {
-        return $this->organisations()->wherePivot('is_admin', true)->exists();
+                return ! $membership->is_admin
+                    && ! $membership->can_invite_outsiders
+                    && ! $organisation->members()->where('email', $email)->exists();
+            });
     }
 
     /**
@@ -262,7 +262,7 @@ class User extends Authenticatable implements PasskeyUser
     }
 
     /**
-     * The organisations this user belongs to (at most one); the pivot's is_admin marks administrators.
+     * The organisations this user belongs to; the pivot's is_admin marks the ones they administer.
      *
      * @return BelongsToMany<Organisation, $this, OrganisationMembership>
      */
@@ -270,8 +270,18 @@ class User extends Authenticatable implements PasskeyUser
     {
         return $this->belongsToMany(Organisation::class)
             ->using(OrganisationMembership::class)
-            ->withPivot('is_admin', 'can_create_groups')
+            ->withPivot('is_admin', 'can_create_groups', 'can_invite_outsiders')
             ->withTimestamps();
+    }
+
+    /**
+     * The organisations this user administers, whose User admin they open.
+     *
+     * @return BelongsToMany<Organisation, $this, OrganisationMembership>
+     */
+    public function administeredOrganisations(): BelongsToMany
+    {
+        return $this->organisations()->wherePivot('is_admin', true);
     }
 
     /**

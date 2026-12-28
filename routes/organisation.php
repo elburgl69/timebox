@@ -26,23 +26,25 @@ use App\Http\Controllers\Organisation\OrganisationUserController;
 use Illuminate\Support\Facades\Route;
 
 /*
- * User admin, for organisation administrators: the controllers check that the user administers
- * an organisation and work only on that one.
+ * User admin, for the administrators of an organisation: a user may administer several, so the organisation is
+ * part of the address, and only its administrators get in (OrganisationPolicy::manageMembers).
  */
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('organisation/users', [OrganisationUserController::class, 'index'])->name('organisation-users.index');
-    Route::patch('organisation/users/{user}', [OrganisationUserController::class, 'update'])->name('organisation-users.update');
-    Route::delete('organisation/users/{user}', [OrganisationUserController::class, 'destroy'])->name('organisation-users.destroy');
+    Route::middleware('can:manageMembers,organisation')->group(function () {
+        Route::get('organisations/{organisation}/users', [OrganisationUserController::class, 'index'])->name('organisation-users.index');
+        Route::patch('organisations/{organisation}/users/{user}', [OrganisationUserController::class, 'update'])->name('organisation-users.update');
+        Route::delete('organisations/{organisation}/users/{user}', [OrganisationUserController::class, 'destroy'])->name('organisation-users.destroy');
 
-    Route::post('organisation/invitations', [OrganisationInvitationController::class, 'store'])->name('organisation-invitations.store');
-    Route::post('organisation/invitations/{invitation}/resend', [OrganisationInvitationController::class, 'resend'])->name('organisation-invitations.resend');
-    Route::delete('organisation/invitations/{invitation}', [OrganisationInvitationController::class, 'destroy'])->name('organisation-invitations.destroy');
+        Route::post('organisations/{organisation}/invitations', [OrganisationInvitationController::class, 'store'])->name('organisation-invitations.store');
+        Route::post('organisations/{organisation}/invitations/{invitation}/resend', [OrganisationInvitationController::class, 'resend'])->name('organisation-invitations.resend');
+        Route::delete('organisations/{organisation}/invitations/{invitation}', [OrganisationInvitationController::class, 'destroy'])->name('organisation-invitations.destroy');
 
-    Route::get('organisation/settings', [OrganisationSettingsController::class, 'edit'])->name('organisation-settings.edit');
-    Route::patch('organisation/settings', [OrganisationSettingsController::class, 'update'])->name('organisation-settings.update');
+        Route::get('organisations/{organisation}/settings', [OrganisationSettingsController::class, 'edit'])->name('organisation-settings.edit');
+        Route::patch('organisations/{organisation}/settings', [OrganisationSettingsController::class, 'update'])->name('organisation-settings.update');
+    });
 
-    // Any member may leave their organisation.
-    Route::delete('organisation/membership', [OrganisationMembershipController::class, 'destroy'])->name('organisation-membership.destroy');
+    // Any member may leave an organisation.
+    Route::delete('organisations/{organisation}/membership', [OrganisationMembershipController::class, 'destroy'])->name('organisation-membership.destroy');
 
     Route::get('invitations', [InvitationController::class, 'index'])->name('invitations.index');
     Route::post('invitations/{invitation}/accept', [InvitationController::class, 'accept'])->name('invitations.accept');

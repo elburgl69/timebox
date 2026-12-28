@@ -36,7 +36,6 @@ function focusItemInput(array $overrides = []): array
         'description' => 'Quarterly numbers',
         'due_at' => '2027-01-15 17:00',
         'status' => FocusStatus::Open->value,
-        'is_group' => false,
         'parent_id' => null,
         ...$overrides,
     ];
@@ -58,7 +57,6 @@ test('a selected block in the calendar creates a focus item with a time box for 
         ->post(route('focus-items.store'), focusItemInput([
             'user_id' => $user->id,
             'parent_id' => $parent->id,
-            'is_group' => true,
             'status' => FocusStatus::OnHold->value,
             'starts_at' => '2027-01-06T09:00:00',
             'ends_at' => '2027-01-06T10:30:00',
@@ -73,7 +71,6 @@ test('a selected block in the calendar creates a focus item with a time box for 
         ->and($focusItem->user_id)->toBe($user->id)
         ->and($focusItem->parent_id)->toBe($parent->id)
         ->and($focusItem->description)->toBe('Quarterly numbers')
-        ->and($focusItem->is_group)->toBeTrue()
         ->and($focusItem->status)->toBe(FocusStatus::OnHold)
         ->and($focusItem->due_at?->format('Y-m-d H:i'))->toBe('2027-01-15 17:00');
 

@@ -16,6 +16,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import type { OrganisationReference } from './organisation';
+
 export type User = {
     id: number;
     name: string;
@@ -40,8 +42,8 @@ export type User = {
 export type Auth = {
     user: User;
     canManageApplication: boolean;
-    /** Whether the user administers their organisation: shows User admin. */
-    canManageOrganisation: boolean;
+    /** The organisations the user administers, by name: User admin opens the first, with a switcher for more. */
+    administeredOrganisations: OrganisationReference[];
     /** Open invitations for the user's email address. */
     pendingInvitationCount: number;
     /** Focus items delegated to the user that wait for them to accept or decline them. */

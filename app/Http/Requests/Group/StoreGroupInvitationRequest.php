@@ -28,9 +28,9 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 
 /**
- * A group administrator invites someone: an email address that isn't a member and has no open
- * invitation to this group yet. An administrator in an organisation that keeps groups to its own
- * members (requirement 1.13) can only invite those members.
+ * A group administrator invites someone: an email address that isn't a member and has no open invitation to this
+ * group yet. An administrator who is in organisations invites people from outside one of them only if that
+ * organisation lets them (requirement 1.13): otherwise only its own members.
  */
 class StoreGroupInvitationRequest extends FormRequest
 {
@@ -61,8 +61,8 @@ class StoreGroupInvitationRequest extends FormRequest
                     $fail(__('This person has already been invited.'));
                 } elseif ($group->members()->where('email', $email)->exists()) {
                     $fail(__('This person is already a member of the group.'));
-                } elseif (! $this->mayInvite($email)) {
-                    $fail(__('Your organisation only lets you invite its own members to groups.'));
+                } elseif (($organisation = $this->inviter()->organisationRefusingGroupInvitationOf($email)) !== null) {
+                    $fail(__(':organisation only lets you invite its own members to groups.', ['organisation' => $organisation->name]));
                 }
             }],
             'is_admin' => ['required', 'boolean'],
@@ -84,18 +84,11 @@ class StoreGroupInvitationRequest extends FormRequest
     }
 
     /**
-     * Whether the inviter's organisation, if they have one, lets them invite this address (requirement 1.13).
+     * The group administrator who invites.
      */
-    private function mayInvite(string $email): bool
+    private function inviter(): User
     {
-        /** @var User $inviter */
-        $inviter = $this->user();
-        $organisation = $inviter->organisation();
-
-        if ($organisation === null || $organisation->members_can_invite_outsiders) {
-            return true;
-        }
-
-        return $organisation->members()->where('email', $email)->exists();
+        /** @var User */
+        return $this->user();
     }
 }

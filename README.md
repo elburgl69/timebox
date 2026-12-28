@@ -127,12 +127,12 @@ Under **Settings → Connected calendars** you can connect a Microsoft 365, Exch
 
 ### Organisations
 
-An organisation is your company or department in Timebox. Each person can belong to one organisation.
+An organisation is your company or department in Timebox. A person can belong to more than one, like a consultant who works for several clients. Their profile lists their organisations, and they can leave one there.
 
-**Administrators.** Organisation administrators see an extra **User admin** tab. An administrator is also an ordinary user with their own calendar and focus items. On the User admin page they can:
+**Administrators.** Organisation administrators see an extra **User admin** tab. An administrator is also an ordinary user with their own calendar and focus items. Someone who administers several organisations picks one at the top of the page. On the User admin page they can:
 
-- **invite people by email.** The invitee gets a link, chooses a name and password if they're new, or accepts with their existing account. Invitations expire after a set number of days and can be resent or revoked.
-- **make members administrator**, or let them create groups;
+- **invite people by email.** The invitee gets a link, chooses a name and password if they're new, or accepts with their existing account. Members of other organisations can be invited too. Invitations expire after a set number of days and can be resent or revoked.
+- **make members administrator**, and decide for each member whether they **may create groups** and whether they **may invite outsiders**, people from outside the organisation, to groups;
 - **remove members.** Their account stays; they just leave the organisation.
 
 **Seats.** An organisation can have a seat limit. Members and open invitations both count towards it.
@@ -145,15 +145,30 @@ Under **Organisation settings** administrators can:
 
 - change the organisation's name;
 - decide whether new members may create groups;
-- decide whether members may invite people from outside the organisation to their groups.
+- decide whether new members may invite people from outside the organisation to groups.
+
+These two are only starting values: in User admin, administrators change them for each member.
+
+**On a shared server.** Someone who signs up with the organisation membership gets an organisation straight away. The server's application administrator can also set one up, under Settings → **Organisations**: they enter its name, its number of seats and the email address of its first administrator, who gets an invitation. That page lists every organisation with its seats and administrators. There the application administrator renames an organisation, changes its seats or invites another administrator, but they don't see the members.
 
 ### Groups
 
 Groups are for teams that cut across an organisation, like a project team or a working group. They can also include people outside it, or have no organisation behind them at all, like a family or a club.
 
-- **Membership:** you can be in any number of groups. Members of a group can assign focus items to each other.
+- **Membership:** you can be in any number of groups, and you only see the groups you're in. Members of a group can assign focus items to each other.
+- **Creating:** anyone without an organisation can create groups. In an organisation, its administrators can, and the members it allows. Someone in several organisations needs each of them to allow it.
 - **Administrators:** whoever creates a group becomes its administrator. A group can have several administrators. They rename or delete the group, invite people by email, make members administrator and remove them.
-- **Joining:** people join only by accepting an emailed invitation. Pending invitations also show up under the envelope icon in the header.
+- **Joining:** people join only by accepting an emailed invitation. Someone without an account creates one through the link. Pending invitations also show up under the envelope icon in the header.
+- **People from outside:** if your organisation doesn't let you invite outsiders, you can only invite its own members to a group. If you're in several organisations, that applies to each one that restricts you.
+
+For example, a project group with a freelancer:
+
+1. Anna works at Acme. In User admin, Acme's administrator has switched on **May create groups** and **May invite outsiders** for her.
+2. Under **Groups** she creates the group "Website relaunch" and invites her colleague Bram and the freelancer Carla by email.
+3. Bram already has an account, so he accepts from the link or from the envelope icon. Carla doesn't: through the link she chooses a name and password and joins as a personal user.
+4. Carla sees this group, but nothing else of Acme. Anna can now assign focus items to her, which Carla accepts or declines.
+
+Without **May invite outsiders**, Timebox would refuse Carla's address, because Acme only lets Anna invite its own members.
 
 ![A group with its members, administrators and an open invitation](documentation/screenshots/group.png)
 
@@ -166,6 +181,7 @@ Groups are for teams that cut across an organisation, like a project team or a w
 | Follow progress on delegated work | The focus item's Log tab |
 | Organise a project team | A group, with the team as members |
 | Manage who works in Timebox at your company | User admin (organisation administrator) |
+| Set up organisations on a shared server | Settings → Organisations (application administrator) |
 | See meetings next to your plan | Connect Outlook under Settings → Connected calendars |
 
 ---
@@ -177,7 +193,7 @@ Groups are for teams that cut across an organisation, like a project team or a w
   - **Profile:** your name, email and optional personal details.
   - **Security:** your password, two-factor authentication with an authenticator app, and passkeys.
   - **Appearance:** light, dark or follow the system.
-- **Application administrators:** this role is separate from organisation administrators. It can make two-factor authentication mandatory, close public registration, and set the defaults for new users and organisations.
+- **Application administrators:** this role is separate from organisation administrators. It can make two-factor authentication mandatory, close public registration, set the defaults for new users and organisations, and set up the organisations on the server.
 
 ---
 

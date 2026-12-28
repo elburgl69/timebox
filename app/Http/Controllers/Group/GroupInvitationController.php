@@ -25,10 +25,8 @@ use App\Http\Requests\Group\StoreGroupInvitationRequest;
 use App\Models\Group;
 use App\Models\Invitation;
 use App\Models\User;
-use App\Notifications\GroupInvitation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Notification;
 use Inertia\Inertia;
 
 /**
@@ -45,7 +43,7 @@ class GroupInvitationController extends Controller
         $inviter = $request->user();
         [$invitation, $token] = Invitation::issue($group, $request->email(), $inviter, $request->boolean('is_admin'));
 
-        $this->send($invitation, $token);
+        $invitation->send($token);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('An invitation has been sent to :email.', ['email' => $invitation->email])]);
 
@@ -61,7 +59,7 @@ class GroupInvitationController extends Controller
         $this->ensureInvitationOf($group, $invitation);
         abort_if($invitation->accepted_at !== null || $invitation->declined_at !== null, 404);
 
-        $this->send($invitation, $invitation->renew());
+        $invitation->send($invitation->renew());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('An invitation has been sent to :email.', ['email' => $invitation->email])]);
 
@@ -89,14 +87,5 @@ class GroupInvitationController extends Controller
     private function ensureInvitationOf(Group $group, Invitation $invitation): void
     {
         abort_unless($invitation->invitable_type === $group->getMorphClass() && $invitation->invitable_id === $group->id, 404);
-    }
-
-    /**
-     * Email the invitation, in the language the administrator uses.
-     */
-    private function send(Invitation $invitation, string $token): void
-    {
-        Notification::route('mail', $invitation->email)
-            ->notify((new GroupInvitation($invitation, $token))->locale(app()->getLocale()));
     }
 }

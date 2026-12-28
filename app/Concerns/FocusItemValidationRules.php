@@ -43,7 +43,6 @@ trait FocusItemValidationRules
             'description' => ['nullable', 'string'],
             'due_at' => ['nullable', 'date_format:'.FocusItem::DUE_AT_FORMAT],
             'status' => ['required', Rule::enum(FocusStatus::class)],
-            'is_group' => ['required', 'boolean'],
             'user_id' => ['required', 'integer', Rule::in($user->assignableUsers()->pluck('id')->all())],
             'parent_id' => $this->parentRules($user, $focusItem),
         ];

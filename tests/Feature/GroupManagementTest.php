@@ -59,6 +59,20 @@ function organisationMember(Organisation $organisation, array $pivot = []): User
     return $user;
 }
 
+/**
+ * A user in a new organisation for each of the given memberships.
+ */
+function memberOfOrganisations(array ...$pivots): User
+{
+    $user = User::factory()->create();
+
+    foreach ($pivots as $pivot) {
+        Organisation::factory()->create()->members()->attach($user, $pivot);
+    }
+
+    return $user;
+}
+
 test('the groups page lists the groups the user belongs to', function () {
     [$group, $admin] = groupWithAdmin(['name' => 'Book club']);
     addGroupMember($group);
@@ -119,6 +133,8 @@ test('who may create groups', function (Closure $makeUser, bool $allowed) {
     'an organisation member with the right (1.12)' => [fn () => organisationMember(Organisation::factory()->create(), ['can_create_groups' => true]), true],
     'an organisation member without it' => [fn () => organisationMember(Organisation::factory()->create()), false],
     'an organisation administrator' => [fn () => organisationMember(Organisation::factory()->create(), ['is_admin' => true]), true],
+    'a member of two organisations that both allow it' => [fn () => memberOfOrganisations(['can_create_groups' => true], ['is_admin' => true]), true],
+    'a member of two organisations, one of which doesn\'t allow it' => [fn () => memberOfOrganisations(['is_admin' => true], []), false],
 ]);
 
 test('members see the group, administrators also its invitations', function () {
@@ -314,10 +330,11 @@ test('an invitation to another group or organisation does not count', function (
         ->assertSessionHasNoErrors();
 });
 
-test('an organisation decides whether its members invite outsiders to groups (1.13)', function (bool $outsidersAllowed, bool $inviteeInOrganisation, bool $allowed) {
+test('an organisation member invites people from outside it to groups only with the right to (1.13)', function (array $membership, bool $inviteeInOrganisation, bool $allowed) {
     Notification::fake();
-    $organisation = Organisation::factory()->create(['members_can_invite_outsiders' => $outsidersAllowed]);
-    $inviter = organisationMember($organisation, ['can_create_groups' => true]);
+    // The organisation-wide switch is only the default for new members: the member's own right decides.
+    $organisation = Organisation::factory()->create(['name' => 'Acme', 'members_can_invite_outsiders' => true]);
+    $inviter = organisationMember($organisation, ['can_create_groups' => true, ...$membership]);
     $group = Group::factory()->for($inviter, 'owner')->create();
     $group->members()->attach($inviter, ['is_admin' => true]);
 
@@ -330,12 +347,35 @@ test('an organisation decides whether its members invite outsiders to groups (1.
 
     $allowed
         ? $response->assertSessionHasNoErrors()
-        : $response->assertSessionHasErrors(['email' => 'Your organisation only lets you invite its own members to groups.']);
+        : $response->assertSessionHasErrors(['email' => 'Acme only lets you invite its own members to groups.']);
 })->with([
-    'outsider, not allowed' => [false, false, false],
-    'colleague, not allowed' => [false, true, true],
-    'outsider, allowed' => [true, false, true],
+    'outsider, without the right' => [[], false, false],
+    'colleague, without the right' => [[], true, true],
+    'outsider, with the right' => [['can_invite_outsiders' => true], false, true],
+    'outsider, by an organisation administrator' => [['is_admin' => true], false, true],
 ]);
+
+test('a member of several organisations invites only people who belong to each one that restricts them', function () {
+    Notification::fake();
+    $acme = Organisation::factory()->create(['name' => 'Acme']);
+    $beta = Organisation::factory()->create(['name' => 'Beta']);
+    $inviter = organisationMember($acme, ['can_create_groups' => true]);
+    $beta->members()->attach($inviter, ['can_create_groups' => true, 'can_invite_outsiders' => true]);
+    $acme->members()->attach(User::factory()->create(['email' => 'acme@example.com']));
+    $beta->members()->attach(User::factory()->create(['email' => 'beta@example.com']));
+    $group = Group::factory()->for($inviter, 'owner')->create();
+    $group->members()->attach($inviter, ['is_admin' => true]);
+
+    $this->actingAs($inviter)
+        ->post(route('group-invitations.store', $group), ['email' => 'beta@example.com', 'is_admin' => false])
+        ->assertSessionHasErrors(['email' => 'Acme only lets you invite its own members to groups.']);
+
+    $this->actingAs($inviter)
+        ->post(route('group-invitations.store', $group), ['email' => 'acme@example.com', 'is_admin' => false])
+        ->assertSessionHasNoErrors();
+
+    Notification::assertSentOnDemandTimes(GroupInvitation::class, 1);
+});
 
 test('an administrator resends and revokes an invitation', function () {
     Notification::fake();
