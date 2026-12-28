@@ -91,7 +91,7 @@ Focusitems staan als boom in het zijpaneel, onder de maandkalender. Je ziet de f
 
 ### Het logboek: voortgang vastleggen
 
-Elk focusitem heeft een logboek. Het laat zien wat er wanneer is gedaan, en het blijft bij het focusitem. Dubbelklik op een focusitem of op een van zijn tijdblokken, en open het tabblad **Logboek** (Log) naast het tabblad **Focusitem** (Focus item).
+Elk focusitem heeft een logboek. Het laat zien wat er wanneer is gedaan, en het blijft bij het focusitem. Dubbelklik op een focusitem of op een van zijn tijdblokken, en open het tabblad **Logboek** (Log) naast het tabblad **Focusitem** (Focus item). Een tijdblok dat is begonnen of al voorbij is, opent meteen op het tabblad Logboek.
 
 - **Een regel schrijven:** het formulier staat klaar.
   - Het moment is nu.

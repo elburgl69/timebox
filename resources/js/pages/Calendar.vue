@@ -6,7 +6,7 @@ import AppointmentDialog from '@/components/AppointmentDialog.vue';
 import FocusItemDialog from '@/components/FocusItemDialog.vue';
 import FocusItemTree from '@/components/FocusItemTree.vue';
 import TimeboxCalendar from '@/components/TimeboxCalendar.vue';
-import { visitCalendarDate } from '@/lib/calendar';
+import { hasStarted, visitCalendarDate } from '@/lib/calendar';
 import { __, translatable } from '@/lib/i18n';
 import { calendar as calendarPage } from '@/routes';
 import {
@@ -79,8 +79,18 @@ function createForSelection(selection: CalendarSelection): void {
     openDialog({ selection });
 }
 
+/**
+ * A double-clicked time box opens its focus item; one that has started (running or over) opens on the Log tab,
+ * because that is when there is progress to note.
+ */
 function openTimeboxItem(timeboxItem: TimeboxItem): void {
-    openDialog({ timeboxItem });
+    openDialog({
+        timeboxItem,
+        tab:
+            timeboxItem.focusItem && hasStarted(timeboxItem.start)
+                ? 'log'
+                : 'details',
+    });
 }
 
 function openFocusItem(focusItem: FocusItemSummary): void {
