@@ -103,6 +103,10 @@ Conventions that differ from the Inertia defaults in `AGENTS.md`:
 - Quasar items and buttons that navigate use `tag="a"` (or `:href` on `q-btn`) with `:href="toUrl(route)"` and `@click="(e) => visitLink(e, route)"` from `lib/utils.ts`, so the visit goes through Inertia and ctrl/cmd-click still opens a new tab. Inertia's `<Link>` is fine for inline text links (`TextLink.vue`).
 - Pages render inside Quasar layouts: `layouts/AppLayout.vue` (`q-layout` with the header navigation, a drawer for the page's own panel, and `q-page`) and `layouts/AuthLayout.vue`. A page provides only its content, not another `q-layout` or `q-page` (except `Welcome.vue`, which has no layout).
 
+## License
+
+Timebox is licensed AGPL-3.0-or-later (`LICENSE`, the user's choice, 2026-12-28); `NOTICE.md` keeps the MIT notice of the Laravel skeleton and starter kit it started from. Every source file (PHP, Blade, TypeScript, JavaScript, Vue, SCSS/Sass) starts with the full GNU notice naming "Leo van Elburg, assisted by Claude (Anthropic)": copy it from a sibling file into every new file, in that file type's comment syntax (after `<?php` in PHP, `<!-- -->` above `<script>` in Vue, `{{-- --}}` in Blade, `//` in Sass). Generated Wayfinder files get none. This is the standard for all new source files (the user's choice, 2026-12-28): `tests/Unit/LicenseHeaderTest.php` fails CI for any source file without the notice.
+
 ## Workflow: test-driven development
 
 Use TDD for all behaviour changes in this project (new features and bug fixes):

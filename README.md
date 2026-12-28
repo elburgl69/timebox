@@ -197,3 +197,13 @@ The app then runs at <http://localhost:8000>. The seeded account is `leo@example
 - **Checks:** `vendor/bin/sail composer ci:check` runs everything CI runs: ESLint, Prettier, vue-tsc, Pint, PHPStan and the Pest tests.
 - **Conventions and architecture:** see [CLAUDE.md](CLAUDE.md). It also explains how to set up the Microsoft app for the Outlook connection.
 - **Functional specification:** in [documentation/requirements/](documentation/requirements/), mostly in Dutch.
+
+---
+
+## License
+
+Copyright (C) 2026 Leo van Elburg, assisted by Claude (Anthropic).
+
+Timebox is free software: you can redistribute it and/or modify it under the terms of the [GNU Affero General Public License](LICENSE), version 3 or (at your option) any later version. Because it is the *Affero* GPL, anyone who runs a modified version of Timebox as a service for others must also offer those users its source code.
+
+Timebox is distributed without any warranty. Parts of it come from the MIT-licensed Laravel skeleton and Laravel Vue starter kit; see [NOTICE.md](NOTICE.md).
