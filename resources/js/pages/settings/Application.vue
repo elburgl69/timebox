@@ -20,6 +20,7 @@
 import { Head, useForm } from '@inertiajs/vue3';
 import ApplicationSettingsController from '@/actions/App/Http/Controllers/Settings/ApplicationSettingsController';
 import Heading from '@/components/Heading.vue';
+import SeatLimitInput from '@/components/SeatLimitInput.vue';
 import TimeboxSettingsFields from '@/components/TimeboxSettingsFields.vue';
 import { translatable } from '@/lib/i18n';
 import { useTimeboxSettings } from '@/lib/timeboxSettings';
@@ -156,26 +157,14 @@ function submit(): void {
                     />
                 </div>
                 <div class="col-12 col-sm-6">
-                    <q-input
-                        :model-value="form.default_organisation_seat_limit"
-                        outlined
-                        clearable
-                        type="number"
-                        min="1"
+                    <SeatLimitInput
+                        v-model="form.default_organisation_seat_limit"
                         :label="__('Seats for new organisations')"
-                        :hint="__('Leave empty for no limit')"
                         :error="!!form.errors.default_organisation_seat_limit"
                         :error-message="
                             form.errors.default_organisation_seat_limit
                         "
                         data-test="default-organisation-seat-limit"
-                        @update:model-value="
-                            (value: string | number | null) =>
-                                (form.default_organisation_seat_limit =
-                                    value === null || value === ''
-                                        ? null
-                                        : Number(value))
-                        "
                     />
                 </div>
             </div>

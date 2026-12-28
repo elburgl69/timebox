@@ -19,26 +19,18 @@
 <script setup lang="ts">
 import { Head, useForm } from '@inertiajs/vue3';
 import Heading from '@/components/Heading.vue';
-import { translatable } from '@/lib/i18n';
-import { edit, update } from '@/routes/organisation-settings';
-import type { OrganisationSettings } from '@/types';
-
-defineOptions({
-    layout: {
-        breadcrumbs: [
-            { title: translatable('Organisation settings'), href: edit() },
-        ],
-    },
-});
+import { update } from '@/routes/organisation-settings';
+import type { OrganisationReference, OrganisationSettings } from '@/types';
 
 const props = defineProps<{
+    organisation: OrganisationReference;
     settings: OrganisationSettings;
 }>();
 
 const form = useForm<OrganisationSettings>({ ...props.settings });
 
 function submit(): void {
-    form.submit(update(), { preserveScroll: true });
+    form.submit(update(props.organisation.id), { preserveScroll: true });
 }
 </script>
 
@@ -72,7 +64,7 @@ function submit(): void {
                 :title="__('Groups')"
                 :description="
                     __(
-                        'What members may do with groups; administrators may always create them',
+                        'What members may do with groups; administrators may always create them and invite anyone',
                     )
                 "
             />
@@ -101,12 +93,12 @@ function submit(): void {
                     <q-item-section>
                         <q-item-label>{{
                             __(
-                                'Members may invite people outside the organisation to groups',
+                                'New members may invite people outside the organisation to groups',
                             )
                         }}</q-item-label>
                         <q-item-label caption>{{
                             __(
-                                'When off, groups only have members of this organisation',
+                                'The starting value for members who join; change it per member in Users. Without it, members only invite people of this organisation',
                             )
                         }}</q-item-label>
                     </q-item-section>

@@ -129,7 +129,7 @@ test('a new organisation gets the application\'s default seat limit', function (
         'organisation_name' => 'Acme',
     ]));
 
-    expect(User::where('email', 'test@example.com')->firstOrFail()->organisation()?->seat_limit)->toBe(10);
+    expect(User::where('email', 'test@example.com')->firstOrFail()->organisations()->sole()->seat_limit)->toBe(10);
 });
 
 test('registration is rejected without a valid membership model', function (array $overrides, string $field) {

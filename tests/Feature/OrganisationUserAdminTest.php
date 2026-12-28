@@ -54,16 +54,18 @@ test('an administrator sees the members, the open invitations and the seats', fu
     Invitation::factory()->for($organisation, 'invitable')->accepted()->create(['email' => 'done@example.com']);
 
     $this->actingAs($admin)
-        ->get(route('organisation-users.index'))
+        ->get(route('organisation-users.index', $organisation))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('organisation/Users')
+            ->where('organisation.id', $organisation->id)
             ->where('organisation.name', $organisation->name)
             ->where('organisation.seatLimit', 5)
             ->where('organisation.seatsUsed', 3)
             ->has('members', 2)
             ->where('members.1.email', $member->email)
             ->where('members.1.canCreateGroups', true)
+            ->where('members.1.canInviteOutsiders', false)
             ->where('members.0.isAdmin', true)
             ->where('members.0.isMe', true)
             ->has('invitations', 1)
@@ -75,16 +77,47 @@ test('an administrator sees the members, the open invitations and the seats', fu
 test('only administrators of the organisation can manage its users', function () {
     [$organisation] = organisationWithAdmin();
     $member = addMember($organisation);
-    [, $otherAdmin] = organisationWithAdmin();
+    [$otherOrganisation, $otherAdmin] = organisationWithAdmin();
 
-    $this->actingAs($member)->get(route('organisation-users.index'))->assertForbidden();
-    $this->actingAs(User::factory()->create())->get(route('organisation-users.index'))->assertForbidden();
-    $this->actingAs($otherAdmin)->patch(route('organisation-users.update', $member), ['is_admin' => true])->assertNotFound();
-    $this->actingAs($otherAdmin)->delete(route('organisation-users.destroy', $member))->assertNotFound();
+    $this->actingAs($member)->get(route('organisation-users.index', $organisation))->assertForbidden();
+    $this->actingAs(User::factory()->create())->get(route('organisation-users.index', $organisation))->assertForbidden();
+    $this->actingAs($otherAdmin)->get(route('organisation-users.index', $organisation))->assertForbidden();
+    $this->actingAs($otherAdmin)->patch(route('organisation-users.update', [$organisation, $member]), ['is_admin' => true])->assertForbidden();
+    $this->actingAs($otherAdmin)->delete(route('organisation-users.destroy', [$organisation, $member]))->assertForbidden();
+    $this->actingAs($otherAdmin)->patch(route('organisation-users.update', [$otherOrganisation, $member]), ['is_admin' => true])->assertNotFound();
+    $this->actingAs($otherAdmin)->delete(route('organisation-users.destroy', [$otherOrganisation, $member]))->assertNotFound();
+
+    expect($organisation->members()->whereKey($member->id)->sole()->pivot->is_admin)->toBeFalse();
+});
+
+test('an administrator of two organisations manages each at its own address', function () {
+    [$alpha, $admin] = organisationWithAdmin(['name' => 'Alpha']);
+    $beta = Organisation::factory()->create(['name' => 'Beta']);
+    $beta->members()->attach($admin, ['is_admin' => true]);
+    $betaMember = addMember($beta);
+
+    $this->actingAs($admin)
+        ->get(route('organisation-users.index', $beta))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('organisation.name', 'Beta')
+            ->has('members', 2)
+            ->where('auth.administeredOrganisations', [
+                ['id' => $alpha->id, 'name' => 'Alpha'],
+                ['id' => $beta->id, 'name' => 'Beta'],
+            ])
+        );
+
+    $this->actingAs($admin)
+        ->patch(route('organisation-users.update', [$beta, $betaMember]), ['can_create_groups' => true])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('organisation-users.index', $beta));
+
+    expect($beta->members()->whereKey($betaMember->id)->sole()->pivot->can_create_groups)->toBeTrue()
+        ->and($alpha->members()->count())->toBe(1);
 });
 
 test('guests are sent to the login page from user admin', function () {
-    $this->get(route('organisation-users.index'))->assertRedirect(route('login'));
+    $this->get(route('organisation-users.index', Organisation::factory()->create()))->assertRedirect(route('login'));
 });
 
 test('an administrator invites someone by email, who gets a link with a one-time token', function () {
@@ -92,9 +125,9 @@ test('an administrator invites someone by email, who gets a link with a one-time
     [$organisation, $admin] = organisationWithAdmin();
 
     $this->actingAs($admin)
-        ->post(route('organisation-invitations.store'), ['email' => 'New.Person@Example.com', 'is_admin' => false])
+        ->post(route('organisation-invitations.store', $organisation), ['email' => 'New.Person@Example.com', 'is_admin' => false])
         ->assertSessionHasNoErrors()
-        ->assertRedirect(route('organisation-users.index'));
+        ->assertRedirect(route('organisation-users.index', $organisation));
 
     $invitation = Invitation::sole();
 
@@ -125,7 +158,7 @@ test('an invitation is refused when', function (Closure $setUp, string $message)
     $setUp($organisation);
 
     $this->actingAs($admin)
-        ->post(route('organisation-invitations.store'), ['email' => 'new@example.com', 'is_admin' => false])
+        ->post(route('organisation-invitations.store', $organisation), ['email' => 'new@example.com', 'is_admin' => false])
         ->assertSessionHasErrors(['email' => $message]);
 
     Notification::assertNothingSent();
@@ -134,9 +167,9 @@ test('an invitation is refused when', function (Closure $setUp, string $message)
         fn (Organisation $organisation) => Invitation::factory()->for($organisation, 'invitable')->create(['email' => 'new@example.com']),
         'This person has already been invited.',
     ],
-    'the person is in an organisation' => [
-        fn () => Organisation::factory()->create()->members()->attach(User::factory()->create(['email' => 'new@example.com'])),
-        'This person is already a member of an organisation.',
+    'the person is already a member' => [
+        fn (Organisation $organisation) => $organisation->members()->attach(User::factory()->create(['email' => 'new@example.com'])),
+        'This person is already a member of this organisation.',
     ],
     'all seats are taken' => [
         function (Organisation $organisation) {
@@ -147,13 +180,25 @@ test('an invitation is refused when', function (Closure $setUp, string $message)
     ],
 ]);
 
+test('someone in another organisation can be invited', function () {
+    Notification::fake();
+    [$organisation, $admin] = organisationWithAdmin();
+    Organisation::factory()->create()->members()->attach(User::factory()->create(['email' => 'new@example.com']));
+
+    $this->actingAs($admin)
+        ->post(route('organisation-invitations.store', $organisation), ['email' => 'new@example.com', 'is_admin' => false])
+        ->assertSessionHasNoErrors();
+
+    Notification::assertSentOnDemandTimes(OrganisationInvitation::class, 1);
+});
+
 test('expired invitations don\'t take a seat', function () {
     Notification::fake();
     [$organisation, $admin] = organisationWithAdmin(['seat_limit' => 2]);
     Invitation::factory()->for($organisation, 'invitable')->expired()->create();
 
     $this->actingAs($admin)
-        ->post(route('organisation-invitations.store'), ['email' => 'new@example.com', 'is_admin' => false])
+        ->post(route('organisation-invitations.store', $organisation), ['email' => 'new@example.com', 'is_admin' => false])
         ->assertSessionHasNoErrors();
 });
 
@@ -163,8 +208,8 @@ test('resending an invitation replaces its token and extends it', function () {
     $invitation = Invitation::factory()->for($organisation, 'invitable')->expired()->withToken('old-token')->create();
 
     $this->actingAs($admin)
-        ->post(route('organisation-invitations.resend', $invitation))
-        ->assertRedirect(route('organisation-users.index'));
+        ->post(route('organisation-invitations.resend', [$organisation, $invitation]))
+        ->assertRedirect(route('organisation-users.index', $organisation));
 
     expect(Invitation::findByToken('old-token'))->toBeNull()
         ->and($invitation->fresh()->expires_at->isFuture())->toBeTrue();
@@ -176,47 +221,52 @@ test('revoking an invitation deletes it and frees its seat', function () {
     $invitation = Invitation::factory()->for($organisation, 'invitable')->create();
 
     $this->actingAs($admin)
-        ->delete(route('organisation-invitations.destroy', $invitation))
-        ->assertRedirect(route('organisation-users.index'));
+        ->delete(route('organisation-invitations.destroy', [$organisation, $invitation]))
+        ->assertRedirect(route('organisation-users.index', $organisation));
 
     expect(Invitation::count())->toBe(0)
         ->and($organisation->seatsUsed())->toBe(1);
 });
 
 test('administrators can\'t touch another organisation\'s invitations', function () {
-    [, $admin] = organisationWithAdmin();
+    [$organisation, $admin] = organisationWithAdmin();
     $invitation = Invitation::factory()->create();
 
-    $this->actingAs($admin)->post(route('organisation-invitations.resend', $invitation))->assertNotFound();
-    $this->actingAs($admin)->delete(route('organisation-invitations.destroy', $invitation))->assertNotFound();
+    $this->actingAs($admin)->post(route('organisation-invitations.resend', [$organisation, $invitation]))->assertNotFound();
+    $this->actingAs($admin)->delete(route('organisation-invitations.destroy', [$organisation, $invitation]))->assertNotFound();
+    $this->actingAs($admin)->post(route('organisation-invitations.resend', [$invitation->invitable, $invitation]))->assertForbidden();
+    $this->actingAs($admin)->delete(route('organisation-invitations.destroy', [$invitation->invitable, $invitation]))->assertForbidden();
+
+    expect(Invitation::count())->toBe(1);
 });
 
-test('an administrator changes a member\'s role and group right', function () {
+test('an administrator changes a member\'s role and rights', function () {
     [$organisation, $admin] = organisationWithAdmin();
     $member = addMember($organisation);
 
     $this->actingAs($admin)
-        ->patch(route('organisation-users.update', $member), ['is_admin' => true, 'can_create_groups' => true])
+        ->patch(route('organisation-users.update', [$organisation, $member]), ['is_admin' => true, 'can_create_groups' => true, 'can_invite_outsiders' => true])
         ->assertSessionHasNoErrors()
-        ->assertRedirect(route('organisation-users.index'));
+        ->assertRedirect(route('organisation-users.index', $organisation));
 
     $pivot = $organisation->members()->whereKey($member->id)->sole()->pivot;
 
     expect($pivot->is_admin)->toBeTrue()
-        ->and($pivot->can_create_groups)->toBeTrue();
+        ->and($pivot->can_create_groups)->toBeTrue()
+        ->and($pivot->can_invite_outsiders)->toBeTrue();
 });
 
 test('the last administrator can\'t be demoted, removed or leave', function () {
     [$organisation, $admin] = organisationWithAdmin();
 
     $this->actingAs($admin)
-        ->patch(route('organisation-users.update', $admin), ['is_admin' => false])
+        ->patch(route('organisation-users.update', [$organisation, $admin]), ['is_admin' => false])
         ->assertSessionHasErrors(['is_admin' => 'An organisation needs at least one administrator.']);
     $this->actingAs($admin)
-        ->delete(route('organisation-users.destroy', $admin))
+        ->delete(route('organisation-users.destroy', [$organisation, $admin]))
         ->assertSessionHasErrors(['user' => 'An organisation needs at least one administrator.']);
     $this->actingAs($admin)
-        ->delete(route('organisation-membership.destroy'))
+        ->delete(route('organisation-membership.destroy', $organisation))
         ->assertSessionHasErrors(['organisation' => 'An organisation needs at least one administrator.']);
 
     expect($organisation->admins()->count())->toBe(1);
@@ -227,8 +277,8 @@ test('removing a member keeps their account', function () {
     $member = addMember($organisation);
 
     $this->actingAs($admin)
-        ->delete(route('organisation-users.destroy', $member))
-        ->assertRedirect(route('organisation-users.index'));
+        ->delete(route('organisation-users.destroy', [$organisation, $member]))
+        ->assertRedirect(route('organisation-users.index', $organisation));
 
     expect($organisation->members()->count())->toBe(1)
         ->and($member->fresh())->not->toBeNull();
@@ -239,20 +289,42 @@ test('a member can leave their organisation', function () {
     $member = addMember($organisation);
 
     $this->actingAs($member)
-        ->delete(route('organisation-membership.destroy'))
+        ->delete(route('organisation-membership.destroy', $organisation))
         ->assertSessionHasNoErrors()
         ->assertRedirect(route('profile.edit'));
 
-    expect($member->organisation())->toBeNull();
+    expect($member->organisations()->exists())->toBeFalse();
+});
+
+test('leaving one organisation keeps the others', function () {
+    [$first] = organisationWithAdmin();
+    [$second] = organisationWithAdmin();
+    $member = addMember($first);
+    $second->members()->attach($member);
+
+    $this->actingAs($member)
+        ->delete(route('organisation-membership.destroy', $first))
+        ->assertSessionHasNoErrors();
+
+    expect($member->organisations()->pluck('organisations.id')->all())->toBe([$second->id]);
+});
+
+test('someone can\'t leave an organisation they don\'t belong to', function () {
+    [$organisation] = organisationWithAdmin();
+
+    $this->actingAs(User::factory()->create())
+        ->delete(route('organisation-membership.destroy', $organisation))
+        ->assertNotFound();
 });
 
 test('an administrator edits the organisation settings', function () {
     [$organisation, $admin] = organisationWithAdmin();
 
     $this->actingAs($admin)
-        ->get(route('organisation-settings.edit'))
+        ->get(route('organisation-settings.edit', $organisation))
         ->assertInertia(fn (Assert $page) => $page
             ->component('organisation/Settings')
+            ->where('organisation', ['id' => $organisation->id, 'name' => $organisation->name])
             ->where('settings', [
                 'name' => $organisation->name,
                 'members_can_create_groups' => false,
@@ -261,13 +333,13 @@ test('an administrator edits the organisation settings', function () {
         );
 
     $this->actingAs($admin)
-        ->patch(route('organisation-settings.update'), [
+        ->patch(route('organisation-settings.update', $organisation), [
             'name' => 'Renamed BV',
             'members_can_create_groups' => true,
             'members_can_invite_outsiders' => true,
         ])
         ->assertSessionHasNoErrors()
-        ->assertRedirect(route('organisation-settings.edit'));
+        ->assertRedirect(route('organisation-settings.edit', $organisation));
 
     $organisation->refresh();
 
@@ -279,10 +351,10 @@ test('an administrator edits the organisation settings', function () {
 test('members can\'t edit the organisation settings', function () {
     [$organisation] = organisationWithAdmin();
 
-    $this->actingAs(addMember($organisation))->get(route('organisation-settings.edit'))->assertForbidden();
+    $this->actingAs(addMember($organisation))->get(route('organisation-settings.edit', $organisation))->assertForbidden();
 });
 
-test('the pages know who manages an organisation and who has invitations waiting', function () {
+test('the pages know which organisations the user manages and whether invitations are waiting', function () {
     [$organisation, $admin] = organisationWithAdmin();
     $member = addMember($organisation);
     $invitee = User::factory()->create(['email' => 'invitee@example.com']);
@@ -290,25 +362,30 @@ test('the pages know who manages an organisation and who has invitations waiting
     Invitation::factory()->expired()->create(['email' => 'invitee@example.com']);
 
     $this->actingAs($admin)->get(route('profile.edit'))
-        ->assertInertia(fn (Assert $page) => $page->where('auth.canManageOrganisation', true)->where('auth.pendingInvitationCount', 0));
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('auth.administeredOrganisations', [['id' => $organisation->id, 'name' => $organisation->name]])
+            ->where('auth.pendingInvitationCount', 0));
     $this->actingAs($member)->get(route('profile.edit'))
-        ->assertInertia(fn (Assert $page) => $page->where('auth.canManageOrganisation', false));
+        ->assertInertia(fn (Assert $page) => $page->where('auth.administeredOrganisations', []));
     $this->actingAs($invitee)->get(route('profile.edit'))
         ->assertInertia(fn (Assert $page) => $page->where('auth.pendingInvitationCount', 1));
 });
 
-test('the profile shows the user\'s organisation, and whether they may leave it', function () {
-    [$organisation, $admin] = organisationWithAdmin();
-    $member = addMember($organisation);
+test('the profile lists the user\'s organisations, and whether they may leave each', function () {
+    [$beta, $admin] = organisationWithAdmin(['name' => 'Beta']);
+    $member = addMember($beta);
+    $alpha = Organisation::factory()->create(['name' => 'Alpha']);
+    $alpha->members()->attach($admin);
 
     $this->actingAs($member)->get(route('profile.edit'))
-        ->assertInertia(fn (Assert $page) => $page->where('organisation', [
-            'name' => $organisation->name,
-            'isAdmin' => false,
-            'canLeave' => true,
+        ->assertInertia(fn (Assert $page) => $page->where('organisations', [
+            ['id' => $beta->id, 'name' => 'Beta', 'isAdmin' => false, 'canLeave' => true],
         ]));
     $this->actingAs($admin)->get(route('profile.edit'))
-        ->assertInertia(fn (Assert $page) => $page->where('organisation.canLeave', false));
+        ->assertInertia(fn (Assert $page) => $page->where('organisations', [
+            ['id' => $alpha->id, 'name' => 'Alpha', 'isAdmin' => false, 'canLeave' => true],
+            ['id' => $beta->id, 'name' => 'Beta', 'isAdmin' => true, 'canLeave' => false],
+        ]));
     $this->actingAs(User::factory()->create())->get(route('profile.edit'))
-        ->assertInertia(fn (Assert $page) => $page->where('organisation', null));
+        ->assertInertia(fn (Assert $page) => $page->where('organisations', []));
 });

@@ -38,7 +38,6 @@ use Illuminate\Support\Carbon;
  * @property int $user_id
  * @property string $title
  * @property string|null $description
- * @property bool $is_group
  * @property Carbon|null $due_at
  * @property FocusStatus $status
  * @property int $position Position among its parent's sub items, from 1.
@@ -47,7 +46,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['parent_id', 'creating_user_id', 'user_id', 'title', 'description', 'is_group', 'due_at', 'status', 'position'])]
+#[Fillable(['parent_id', 'creating_user_id', 'user_id', 'title', 'description', 'due_at', 'status', 'position'])]
 class FocusItem extends Model
 {
     /** @use HasFactory<FocusItemFactory> */
@@ -125,7 +124,6 @@ class FocusItem extends Model
     protected function casts(): array
     {
         return [
-            'is_group' => 'boolean',
             'position' => 'integer',
             'due_at' => 'datetime',
             'accepted_at' => 'datetime',

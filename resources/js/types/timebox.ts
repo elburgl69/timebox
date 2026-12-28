@@ -93,7 +93,6 @@ export type FocusItemDetails = {
     title: string;
     description: string | null;
     status: FocusStatus;
-    isGroup: boolean;
     parentId: number | null;
     parentTitle: string | null;
     /** The user it is assigned to. */

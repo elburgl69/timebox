@@ -22,7 +22,7 @@ import { Notify, useQuasar } from 'quasar';
 import type { QTableColumn } from 'quasar';
 import { computed, ref } from 'vue';
 import Heading from '@/components/Heading.vue';
-import { __, formatDate, translatable } from '@/lib/i18n';
+import { __, formatDate } from '@/lib/i18n';
 import {
     destroy as revokeInvitation,
     resend as resendInvitation,
@@ -30,7 +30,6 @@ import {
 } from '@/routes/organisation-invitations';
 import {
     destroy as removeMember,
-    index,
     update as updateMember,
 } from '@/routes/organisation-users';
 import type {
@@ -44,12 +43,6 @@ const props = defineProps<{
     members: OrganisationMember[];
     invitations: OrganisationInvitation[];
 }>();
-
-defineOptions({
-    layout: {
-        breadcrumbs: [{ title: translatable('User admin'), href: index() }],
-    },
-});
 
 const $q = useQuasar();
 
@@ -98,6 +91,12 @@ const memberColumns = computed<QTableColumn<OrganisationMember>[]>(() => [
         field: 'canCreateGroups',
         align: 'center',
     },
+    {
+        name: 'canInviteOutsiders',
+        label: __('May invite outsiders'),
+        field: 'canInviteOutsiders',
+        align: 'center',
+    },
     { name: 'actions', label: '', field: 'id', align: 'right' },
 ]);
 
@@ -140,12 +139,20 @@ function showErrors(errors: Record<string, string>, fallback: string): void {
     });
 }
 
+function memberRoute(member: OrganisationMember) {
+    return { organisation: props.organisation.id, user: member.id };
+}
+
+function invitationRoute(invitation: OrganisationInvitation) {
+    return { organisation: props.organisation.id, invitation: invitation.id };
+}
+
 function setMember(
     member: OrganisationMember,
-    field: 'is_admin' | 'can_create_groups',
+    field: 'is_admin' | 'can_create_groups' | 'can_invite_outsiders',
     value: boolean,
 ): void {
-    router.visit(updateMember(member.id), {
+    router.visit(updateMember(memberRoute(member)), {
         ...reloadOptions,
         data: { [field]: value },
         onError: (errors) =>
@@ -172,7 +179,7 @@ function confirmRemove(member: OrganisationMember): void {
             label: __('Remove'),
         },
     }).onOk(() => {
-        router.visit(removeMember(member.id), {
+        router.visit(removeMember(memberRoute(member)), {
             preserveScroll: true,
             onError: (errors) =>
                 showErrors(errors, __('The member could not be removed.')),
@@ -191,7 +198,7 @@ function openInvite(): void {
 }
 
 function invite(): void {
-    inviteForm.submit(storeInvitation(), {
+    inviteForm.submit(storeInvitation(props.organisation.id), {
         ...reloadOptions,
         onSuccess: () => {
             isInviteOpen.value = false;
@@ -200,7 +207,7 @@ function invite(): void {
 }
 
 function resend(invitation: OrganisationInvitation): void {
-    router.visit(resendInvitation(invitation.id), {
+    router.visit(resendInvitation(invitationRoute(invitation)), {
         ...reloadOptions,
         onError: (errors) =>
             showErrors(errors, __('The invitation could not be sent.')),
@@ -222,7 +229,10 @@ function confirmRevoke(invitation: OrganisationInvitation): void {
             label: __('Revoke'),
         },
     }).onOk(() => {
-        router.visit(revokeInvitation(invitation.id), reloadOptions);
+        router.visit(
+            revokeInvitation(invitationRoute(invitation)),
+            reloadOptions,
+        );
     });
 }
 </script>
@@ -306,20 +316,63 @@ function confirmRevoke(invitation: OrganisationInvitation): void {
             </template>
             <template #body-cell-canCreateGroups="cell">
                 <q-td :props="cell">
-                    <q-toggle
-                        :model-value="cell.row.canCreateGroups"
-                        color="primary"
-                        :aria-label="
-                            __(':name may create groups', {
-                                name: cell.row.name,
-                            })
-                        "
-                        data-test="member-groups"
-                        @update:model-value="
-                            (value: boolean) =>
-                                setMember(cell.row, 'can_create_groups', value)
-                        "
-                    />
+                    <div class="inline-block">
+                        <q-toggle
+                            :model-value="
+                                cell.row.isAdmin || cell.row.canCreateGroups
+                            "
+                            :disable="cell.row.isAdmin"
+                            color="primary"
+                            :aria-label="
+                                __(':name may create groups', {
+                                    name: cell.row.name,
+                                })
+                            "
+                            data-test="member-groups"
+                            @update:model-value="
+                                (value: boolean) =>
+                                    setMember(
+                                        cell.row,
+                                        'can_create_groups',
+                                        value,
+                                    )
+                            "
+                        />
+                        <q-tooltip v-if="cell.row.isAdmin">{{
+                            __('Administrators may always do this')
+                        }}</q-tooltip>
+                    </div>
+                </q-td>
+            </template>
+            <template #body-cell-canInviteOutsiders="cell">
+                <q-td :props="cell">
+                    <div class="inline-block">
+                        <q-toggle
+                            :model-value="
+                                cell.row.isAdmin || cell.row.canInviteOutsiders
+                            "
+                            :disable="cell.row.isAdmin"
+                            color="primary"
+                            :aria-label="
+                                __(
+                                    ':name may invite people outside the organisation to groups',
+                                    { name: cell.row.name },
+                                )
+                            "
+                            data-test="member-outsiders"
+                            @update:model-value="
+                                (value: boolean) =>
+                                    setMember(
+                                        cell.row,
+                                        'can_invite_outsiders',
+                                        value,
+                                    )
+                            "
+                        />
+                        <q-tooltip v-if="cell.row.isAdmin">{{
+                            __('Administrators may always do this')
+                        }}</q-tooltip>
+                    </div>
                 </q-td>
             </template>
             <template #body-cell-actions="cell">

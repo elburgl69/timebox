@@ -34,7 +34,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
-use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
@@ -135,8 +134,8 @@ class InvitationController extends Controller
     }
 
     /**
-     * The invited person, signed in, accepts and joins the organisation or group. They can't join
-     * an organisation while they are in another one: a user belongs to at most one organisation.
+     * The invited person, signed in, accepts and joins the organisation or group. Someone already in other
+     * organisations joins this one too: a user may belong to several.
      */
     public function accept(Request $request, Invitation $invitation): RedirectResponse
     {
@@ -144,10 +143,6 @@ class InvitationController extends Controller
 
         /** @var User $user */
         $user = $request->user();
-
-        if ($invitation->target() instanceof Organisation && $user->organisation() !== null) {
-            throw ValidationException::withMessages(['invitation' => __('Leave your current organisation before joining another one.')]);
-        }
 
         DB::transaction(fn () => $this->join($user, $invitation));
 
@@ -169,18 +164,21 @@ class InvitationController extends Controller
     }
 
     /**
-     * Make the user a member with the invited role. In an organisation they also get its default
-     * right to create groups.
+     * Make the user a member with the invited role. In an organisation they also get its default rights to
+     * create groups and to invite outsiders to them; someone who is already a member keeps their membership.
      */
     private function join(User $user, Invitation $invitation): void
     {
         $target = $invitation->target();
 
         if ($target instanceof Organisation) {
-            $target->members()->attach($user->id, [
-                'is_admin' => $invitation->is_admin,
-                'can_create_groups' => $target->members_can_create_groups,
-            ]);
+            if (! $target->members()->whereKey($user->id)->exists()) {
+                $target->members()->attach($user->id, [
+                    'is_admin' => $invitation->is_admin,
+                    'can_create_groups' => $target->members_can_create_groups,
+                    'can_invite_outsiders' => $target->members_can_invite_outsiders,
+                ]);
+            }
         } else {
             $target->members()->syncWithoutDetaching([$user->id => ['is_admin' => $invitation->is_admin]]);
         }

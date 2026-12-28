@@ -21,6 +21,7 @@
 namespace App\Http\Controllers\Organisation;
 
 use App\Http\Controllers\Controller;
+use App\Models\Organisation;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,17 +29,17 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 /**
- * A member leaves their organisation; they keep their account. The last administrator can't (requirement 1.9).
+ * A member leaves one of their organisations; they keep their account and their other organisations. The last
+ * administrator can't leave (requirement 1.9).
  */
 class OrganisationMembershipController extends Controller
 {
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request, Organisation $organisation): RedirectResponse
     {
         /** @var User $user */
         $user = $request->user();
-        $organisation = $user->organisation();
 
-        abort_if($organisation === null, 404);
+        abort_unless($organisation->members()->whereKey($user->id)->exists(), 404);
 
         if ($organisation->isLastAdmin($user)) {
             throw ValidationException::withMessages(['organisation' => __('An organisation needs at least one administrator.')]);

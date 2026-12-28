@@ -236,7 +236,6 @@ return [
         'focus_item_id' => 'focusitem',
         'due_at' => 'deadline',
         'status' => 'status',
-        'is_group' => 'groep',
         'user_id' => 'toegewezen aan',
         'parent_id' => 'bovenliggend focusitem',
         'timebox_item_id' => 'tijdblok',

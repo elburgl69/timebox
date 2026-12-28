@@ -22,6 +22,8 @@ namespace App\Models;
 
 use Database\Factories\OrganisationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -35,9 +37,11 @@ use Illuminate\Support\Carbon;
  * @property string $name
  * @property int|null $seat_limit How many members (and open invitations) it may have; null is unlimited (requirement 1.8, without payment yet)
  * @property bool $members_can_create_groups Whether new members may create groups (requirement 1.12)
- * @property bool $members_can_invite_outsiders Whether members may invite people outside the organisation to groups (requirement 1.13)
+ * @property bool $members_can_invite_outsiders Whether new members may invite people outside the organisation to groups (requirement 1.13)
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read int|null $members_count Loaded by withSeatsUsed()
+ * @property-read int|null $open_invitations_count Loaded by withSeatsUsed()
  */
 #[Fillable(['name', 'seat_limit', 'members_can_create_groups', 'members_can_invite_outsiders'])]
 class Organisation extends Model
@@ -68,7 +72,7 @@ class Organisation extends Model
     {
         return $this->belongsToMany(User::class)
             ->using(OrganisationMembership::class)
-            ->withPivot('is_admin', 'can_create_groups')
+            ->withPivot('is_admin', 'can_create_groups', 'can_invite_outsiders')
             ->withTimestamps();
     }
 
@@ -93,11 +97,44 @@ class Organisation extends Model
     }
 
     /**
-     * The seats taken: members, and invitations that can still be accepted.
+     * The invitations that can still be accepted, which take a seat each.
+     *
+     * @return MorphMany<Invitation, $this>
+     */
+    public function openInvitations(): MorphMany
+    {
+        return $this->invitations()->open();
+    }
+
+    /**
+     * The open invitations to become one of its administrators.
+     *
+     * @return MorphMany<Invitation, $this>
+     */
+    public function openAdministratorInvitations(): MorphMany
+    {
+        return $this->openInvitations()->where('is_admin', true);
+    }
+
+    /**
+     * The seats taken: members, and invitations that can still be accepted. Counted when asked, unless the
+     * organisation was loaded withSeatsUsed().
      */
     public function seatsUsed(): int
     {
-        return $this->members()->count() + $this->invitations()->open()->count();
+        return ($this->members_count ?? $this->members()->count())
+            + ($this->open_invitations_count ?? $this->openInvitations()->count());
+    }
+
+    /**
+     * Count the seats in the same query, for a list of organisations.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withSeatsUsed(Builder $query): void
+    {
+        $query->withCount(['members', 'openInvitations']);
     }
 
     public function hasFreeSeat(): bool

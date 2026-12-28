@@ -129,12 +129,12 @@ Onder **Instellingen → Gekoppelde agenda's** koppel je een Microsoft 365-, Exc
 
 ### Organisaties
 
-Een organisatie is je bedrijf of afdeling in Timebox. Iedereen kan bij één organisatie horen.
+Een organisatie is je bedrijf of afdeling in Timebox. Je kunt bij meer dan één organisatie horen, zoals een adviseur die voor meerdere klanten werkt. Je profiel toont je organisaties, en daar kun je er ook een verlaten.
 
-**Beheerders.** Beheerders van een organisatie zien een extra tabblad **Gebruikersbeheer** (User admin). Een beheerder is ook een gewone gebruiker met een eigen agenda en eigen focusitems. Op de pagina Gebruikersbeheer kunnen ze:
+**Beheerders.** Beheerders van een organisatie zien een extra tabblad **Gebruikersbeheer** (User admin). Een beheerder is ook een gewone gebruiker met een eigen agenda en eigen focusitems. Wie meerdere organisaties beheert, kiest bovenaan de pagina welke. Op de pagina Gebruikersbeheer kunnen ze:
 
-- **mensen per e-mail uitnodigen.** De genodigde krijgt een link, kiest een naam en wachtwoord als hij of zij nieuw is, of accepteert met een bestaand account. Uitnodigingen verlopen na een ingesteld aantal dagen en kunnen opnieuw worden verstuurd of ingetrokken.
-- **leden beheerder maken**, of ze groepen laten maken;
+- **mensen per e-mail uitnodigen.** De genodigde krijgt een link, kiest een naam en wachtwoord als hij of zij nieuw is, of accepteert met een bestaand account. Ook leden van andere organisaties kunnen worden uitgenodigd. Uitnodigingen verlopen na een ingesteld aantal dagen en kunnen opnieuw worden verstuurd of ingetrokken.
+- **leden beheerder maken**, en per lid bepalen of die groepen mag maken (**Mag groepen maken**) en mensen van buiten de organisatie voor groepen mag uitnodigen (**Mag buitenstaanders uitnodigen**);
 - **leden verwijderen.** Hun account blijft bestaan; ze verlaten alleen de organisatie.
 
 **Plaatsen.** Een organisatie kan een maximum aantal plaatsen hebben. Leden en openstaande uitnodigingen tellen daar allebei voor mee.
@@ -147,15 +147,30 @@ Onder **Organisatie-instellingen** kunnen beheerders:
 
 - de naam van de organisatie wijzigen;
 - bepalen of nieuwe leden groepen mogen maken;
-- bepalen of leden mensen van buiten de organisatie in hun groepen mogen uitnodigen.
+- bepalen of nieuwe leden mensen van buiten de organisatie voor groepen mogen uitnodigen.
+
+Dit zijn alleen beginwaarden: in Gebruikersbeheer passen beheerders ze per lid aan.
+
+**Op een gedeelde server.** Wie zich aanmeldt met het lidmaatschap organisatie, krijgt meteen een organisatie. De applicatiebeheerder van de server kan er ook een opzetten, onder Instellingen → **Organisaties**: die vult de naam in, het aantal plaatsen en het e-mailadres van de eerste beheerder, die een uitnodiging krijgt. Die pagina toont alle organisaties met hun plaatsen en beheerders. Daar wijzigt de applicatiebeheerder de naam of het aantal plaatsen van een organisatie, of nodigt een extra beheerder uit, maar de leden ziet hij of zij niet.
 
 ### Groepen
 
 Groepen zijn voor teams die dwars door een organisatie lopen, zoals een projectteam of een werkgroep. Ze kunnen ook mensen van buiten de organisatie bevatten, of helemaal geen organisatie achter zich hebben, zoals een gezin of een club.
 
-- **Lidmaatschap:** je kunt in een onbeperkt aantal groepen zitten. Leden van een groep kunnen elkaar focusitems toewijzen.
+- **Lidmaatschap:** je kunt in een onbeperkt aantal groepen zitten, en je ziet alleen de groepen waar je in zit. Leden van een groep kunnen elkaar focusitems toewijzen.
+- **Maken:** iedereen zonder organisatie kan groepen maken. In een organisatie kunnen de beheerders het, en de leden die het mogen. Wie in meerdere organisaties zit, moet het van elk ervan mogen.
 - **Beheerders:** wie een groep maakt, wordt er beheerder van. Een groep kan meerdere beheerders hebben. Zij wijzigen de naam van de groep of verwijderen hem, nodigen mensen per e-mail uit, maken leden beheerder en verwijderen leden.
-- **Lid worden:** dat kan alleen door een uitnodiging per e-mail te accepteren. Openstaande uitnodigingen staan ook onder het envelopje in de kopbalk.
+- **Lid worden:** dat kan alleen door een uitnodiging per e-mail te accepteren. Wie nog geen account heeft, maakt er een aan via de link. Openstaande uitnodigingen staan ook onder het envelopje in de kopbalk.
+- **Mensen van buiten:** als je organisatie je geen buitenstaanders laat uitnodigen, kun je alleen haar eigen leden in een groep uitnodigen. Zit je in meerdere organisaties, dan geldt dat voor elke organisatie die je daarin beperkt.
+
+Een voorbeeld: een projectgroep met een freelancer.
+
+1. Anna werkt bij Acme. In Gebruikersbeheer heeft de beheerder van Acme **Mag groepen maken** en **Mag buitenstaanders uitnodigen** voor haar aangezet.
+2. Onder **Groepen** maakt ze de groep "Nieuwe website" en nodigt ze haar collega Bram en de freelancer Carla per e-mail uit.
+3. Bram heeft al een account, dus hij accepteert via de link of het envelopje. Carla niet: via de link kiest ze een naam en wachtwoord, en ze wordt lid als persoonlijke gebruiker.
+4. Carla ziet deze groep, maar verder niets van Acme. Anna kan haar nu focusitems toewijzen, die Carla accepteert of weigert.
+
+Zonder **Mag buitenstaanders uitnodigen** zou Timebox het adres van Carla weigeren, omdat Anna bij Acme alleen eigen leden mag uitnodigen.
 
 ![Een groep met zijn leden, beheerders en een openstaande uitnodiging](documentation/screenshots/group.png)
 
@@ -168,6 +183,7 @@ Groepen zijn voor teams die dwars door een organisatie lopen, zoals een projectt
 | De voortgang van gedelegeerd werk volgen | Het tabblad Logboek van het focusitem |
 | Een projectteam organiseren | Een groep, met het team als leden |
 | Beheren wie in je bedrijf Timebox gebruikt | Gebruikersbeheer (beheerder van de organisatie) |
+| Organisaties opzetten op een gedeelde server | Instellingen → Organisaties (applicatiebeheerder) |
 | Vergaderingen naast je planning zien | Koppel Outlook onder Instellingen → Gekoppelde agenda's |
 
 ---
@@ -179,7 +195,7 @@ Groepen zijn voor teams die dwars door een organisatie lopen, zoals een projectt
   - **Profiel:** je naam, e-mailadres en optionele persoonsgegevens.
   - **Beveiliging:** je wachtwoord, tweestapsverificatie met een authenticator-app, en passkeys.
   - **Weergave:** licht, donker of volgens het systeem.
-- **Applicatiebeheerders:** deze rol staat los van beheerders van een organisatie. Een applicatiebeheerder kan tweestapsverificatie verplicht maken, openbare registratie sluiten, en de standaardwaarden voor nieuwe gebruikers en organisaties instellen.
+- **Applicatiebeheerders:** deze rol staat los van beheerders van een organisatie. Een applicatiebeheerder kan tweestapsverificatie verplicht maken, openbare registratie sluiten, de standaardwaarden voor nieuwe gebruikers en organisaties instellen, en de organisaties op de server opzetten.
 
 ---
 

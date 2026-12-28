@@ -44,9 +44,14 @@ test('a user can only be a member of an organisation once', function () {
     $organisation->members()->attach($user);
 })->throws(UniqueConstraintViolationException::class);
 
-test('a user can belong to only one organisation', function () {
+test('a user can belong to several organisations, administering some of them', function () {
     $user = User::factory()->create();
+    $first = Organisation::factory()->create();
+    $second = Organisation::factory()->create();
 
-    Organisation::factory()->create()->members()->attach($user);
-    Organisation::factory()->create()->members()->attach($user);
-})->throws(UniqueConstraintViolationException::class);
+    $first->members()->attach($user, ['is_admin' => true]);
+    $second->members()->attach($user);
+
+    expect($user->organisations()->pluck('organisations.id')->sort()->values()->all())->toBe([$first->id, $second->id])
+        ->and($user->administeredOrganisations()->pluck('organisations.id')->all())->toBe([$first->id]);
+});

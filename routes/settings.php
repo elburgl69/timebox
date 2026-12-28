@@ -20,6 +20,7 @@
 
 use App\Http\Controllers\Settings\ApplicationSettingsController;
 use App\Http\Controllers\Settings\CalendarConnectionController;
+use App\Http\Controllers\Settings\OrganisationController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Controllers\Settings\TimeboxSettingsController;
@@ -63,6 +64,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('can:manage-application')->group(function () {
         Route::get('settings/application', [ApplicationSettingsController::class, 'edit'])->name('application-settings.edit');
         Route::patch('settings/application', [ApplicationSettingsController::class, 'update'])->name('application-settings.update');
+
+        Route::get('settings/organisations', [OrganisationController::class, 'index'])->name('organisations.index');
+        Route::post('settings/organisations', [OrganisationController::class, 'store'])->name('organisations.store');
+        Route::patch('settings/organisations/{organisation}', [OrganisationController::class, 'update'])->name('organisations.update');
+        Route::post('settings/organisations/{organisation}/administrators', [OrganisationController::class, 'inviteAdministrator'])->name('organisations.invite-administrator');
     });
 });
 

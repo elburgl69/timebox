@@ -26,6 +26,7 @@ import { toUrl, visitLink } from '@/lib/utils';
 import { edit as editAppearance } from '@/routes/appearance';
 import { edit as editApplication } from '@/routes/application-settings';
 import { edit as editCalendars } from '@/routes/calendar-connections';
+import { index as organisationsIndex } from '@/routes/organisations';
 import { edit as editProfile } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
 import { edit as editTimebox } from '@/routes/timebox-settings';
@@ -65,6 +66,11 @@ const sidebarNavItems = computed<NavItem[]>(() => [
                   title: translatable('Application'),
                   href: editApplication(),
                   icon: 'admin_panel_settings',
+              },
+              {
+                  title: translatable('Organisations'),
+                  href: organisationsIndex(),
+                  icon: 'domain',
               },
           ]
         : []),

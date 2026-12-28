@@ -20,6 +20,7 @@
 
 namespace App\Http\Requests\Organisation;
 
+use App\Concerns\OrganisationInvitationRules;
 use App\Models\Organisation;
 use App\Models\User;
 use Closure;
@@ -28,21 +29,22 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 
 /**
- * An administrator invites someone to their organisation: an email address that has no open
- * invitation yet and doesn't belong to a member of any organisation, while a seat is free.
+ * An administrator invites someone to their organisation: an email address that has no open invitation to it
+ * yet and isn't a member of it, while a seat is free. Members of other organisations may be invited too.
  */
 class StoreOrganisationInvitationRequest extends FormRequest
 {
+    use OrganisationInvitationRules;
+
     /**
-     * Only an administrator of an organisation invites people to it.
+     * Only an administrator of the organisation invites people to it.
      */
     public function authorize(): bool
     {
         /** @var User $user */
         $user = $this->user();
-        $organisation = $user->organisation();
 
-        return $organisation !== null && $user->can('manageMembers', $organisation);
+        return $user->can('manageMembers', $this->organisation());
     }
 
     /**
@@ -53,29 +55,18 @@ class StoreOrganisationInvitationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['required', 'string', 'email', 'max:255', function (string $attribute, mixed $value, Closure $fail): void {
-                $email = Str::lower((string) $value);
-                $organisation = $this->organisation();
-
-                if ($organisation->invitations()->open()->forEmail($email)->exists()) {
-                    $fail(__('This person has already been invited.'));
-                } elseif (User::where('email', $email)->whereHas('organisations')->exists()) {
-                    $fail(__('This person is already a member of an organisation.'));
-                } elseif (! $organisation->hasFreeSeat()) {
-                    $fail(__('All seats of your organisation are taken.'));
-                }
-            }],
+            'email' => $this->organisationInvitationEmailRules($this->organisation(), __('All seats of your organisation are taken.')),
             'is_admin' => ['required', 'boolean'],
         ];
     }
 
+    /**
+     * The organisation in the address.
+     */
     public function organisation(): Organisation
     {
-        /** @var User $user */
-        $user = $this->user();
-
         /** @var Organisation */
-        return $user->organisation();
+        return $this->route('organisation');
     }
 
     /**

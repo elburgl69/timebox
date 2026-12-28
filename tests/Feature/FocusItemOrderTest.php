@@ -65,7 +65,6 @@ test('a focus item given another parent in the dialog goes to the end of its sub
     $this->actingAs($user)->patch(route('focus-items.update', $focusItem), [
         'title' => $focusItem->title,
         'status' => 'open',
-        'is_group' => false,
         'user_id' => $user->id,
         'parent_id' => $parent->id,
     ])->assertSessionHasNoErrors();

@@ -22,6 +22,7 @@ namespace App\Http\Middleware;
 
 use App\Enums\Locale;
 use App\Models\ApplicationSetting;
+use App\Models\Organisation;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use Laravel\Fortify\Features;
@@ -63,7 +64,12 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
                 'canManageApplication' => $request->user()?->can('manage-application') ?? false,
-                'canManageOrganisation' => $request->user()?->isOrganisationAdmin() ?? false,
+                // The organisations whose User admin the user opens, for the header's tab and its switcher.
+                'administeredOrganisations' => $request->user()?->administeredOrganisations()
+                    ->orderBy('name')
+                    ->get(['organisations.id', 'organisations.name'])
+                    ->map(fn (Organisation $organisation): array => ['id' => $organisation->id, 'name' => $organisation->name])
+                    ->all() ?? [],
                 'pendingInvitationCount' => $request->user()?->pendingInvitations()->count() ?? 0,
                 'pendingFocusItemCount' => $request->user()?->pendingFocusItems()->count() ?? 0,
             ],
