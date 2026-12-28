@@ -105,7 +105,7 @@ Conventions that differ from the Inertia defaults in `AGENTS.md`:
 
 ## License
 
-Timebox is licensed AGPL-3.0-or-later (`LICENSE`, the user's choice, 2026-12-28); `NOTICE.md` keeps the MIT notice of the Laravel skeleton and starter kit it started from. Every source file (PHP, Blade, TypeScript, JavaScript, Vue, SCSS/Sass) starts with the full GNU notice naming "Leo van Elburg, assisted by Claude (Anthropic)": copy it from a sibling file into every new file, in that file type's comment syntax (after `<?php` in PHP, `<!-- -->` above `<script>` in Vue, `{{-- --}}` in Blade, `//` in Sass). Generated Wayfinder files get none.
+Timebox is licensed AGPL-3.0-or-later (`LICENSE`, the user's choice, 2026-12-28); `NOTICE.md` keeps the MIT notice of the Laravel skeleton and starter kit it started from. Every source file (PHP, Blade, TypeScript, JavaScript, Vue, SCSS/Sass) starts with the full GNU notice naming "Leo van Elburg, assisted by Claude (Anthropic)": copy it from a sibling file into every new file, in that file type's comment syntax (after `<?php` in PHP, `<!-- -->` above `<script>` in Vue, `{{-- --}}` in Blade, `//` in Sass). Generated Wayfinder files get none. This is the standard for all new source files (the user's choice, 2026-12-28): `tests/Unit/LicenseHeaderTest.php` fails CI for any source file without the notice.
 
 ## Workflow: test-driven development
 
