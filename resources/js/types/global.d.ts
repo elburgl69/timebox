@@ -45,6 +45,11 @@ declare module '@inertiajs/core' {
             /** The current language (App\\Enums\\Locale). */
             locale: LocaleCode;
             locales: { code: LocaleCode; label: string }[];
+            /**
+             * When the server fetched the page's data (ISO 8601, to the millisecond), sent with every answer: the age of a
+             * copy kept offline, and how useOffline tells a copy from the server's own answer.
+             */
+            generatedAt: string;
             [key: string]: unknown;
         };
     }

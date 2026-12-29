@@ -131,7 +131,11 @@ Je kunt Timebox als app installeren op je telefoon, tablet of computer. Hij open
 - **iPhone en iPad:** open in Safari het menu Delen en kies **Zet op beginscherm**. **App installeren** in je gebruikersmenu laat zien hoe.
 - **Mac met Safari:** kies **Archief → Voeg toe aan Dock**.
 
-De app heeft een internetverbinding nodig, omdat hij altijd je actuele agenda toont. Zonder verbinding meldt hij dat je offline bent. Is er een nieuwe versie van Timebox, dan vraagt hij of je wilt herladen.
+Is er een nieuwe versie van Timebox, dan vraagt hij of je wilt herladen.
+
+**Zonder verbinding** kun je je agenda nog lezen. Timebox bewaart de agenda die je onlangs hebt geopend op je apparaat, met de tijdblokken, Outlook-afspraken en focusitems, tot 14 dagen lang. Bovenin staat dan **Offline**, of **Niet actueel** als de server niet bereikbaar is, en hoe oud de gegevens zijn, en je kunt niets wijzigen. Is de verbinding terug, dan haalt de agenda zijn dagen vanzelf opnieuw op. Het logboek van een focusitem en de aan jou gedelegeerde focusitems hebben een verbinding nodig, en andere pagina's melden dat je offline bent.
+
+**Log uit op een gedeeld apparaat.** Uitloggen verwijdert de bewaarde agenda van het apparaat. Hij wordt ook verwijderd zodra Timebox ziet dat iemand anders is ingelogd of dat je sessie is afgelopen, maar tot dan kan iedereen die het apparaat zonder verbinding gebruikt hem lezen.
 
 ---
 
@@ -223,7 +227,7 @@ De app draait dan op <http://localhost:8000>. Het account uit de seeder is `leo@
 
 - **Controles:** `vendor/bin/sail composer ci:check` voert alles uit wat CI uitvoert: ESLint, Prettier, vue-tsc, Pint, PHPStan, de Pest-tests en de browsertests.
 - **Browsertests:** `vendor/bin/sail composer test:browser` bouwt de frontend en voert de tests in `tests/Browser` uit in Chromium, met de browserplugin van Pest en Playwright. Installeer Chromium één keer met `vendor/bin/sail npx playwright install chromium`. `vendor/bin/sail artisan test` slaat ze over.
-- **De app (PWA) uitproberen:** alleen een productiebuild heeft de service worker. Stop `composer run dev`, voer `vendor/bin/sail npm run build` uit (of `npm run build:watch`, dat bij elke wijziging opnieuw bouwt) en open <http://localhost:8000> in Chrome. DevTools → Application toont het manifest, de service worker en zijn cache; Network → Offline toont de offlinepagina. Start daarna de ontwikkelserver weer. Heb je `public/favicon.svg` aangepast, maak de iconen dan opnieuw met `vendor/bin/sail npm run generate-pwa-assets`.
+- **De app (PWA) uitproberen:** alleen een productiebuild heeft de service worker. Stop `composer run dev`, voer `vendor/bin/sail npm run build` uit (of `npm run build:watch`, dat bij elke wijziging opnieuw bouwt) en open <http://localhost:8000> in Chrome. DevTools → Application toont het manifest, de service worker en zijn caches (`timebox-calendar-v1` bevat de agenda die voor offline gebruik is bewaard); Network → Offline toont die agenda alleen-lezen, en voor andere pagina's de offlinepagina. Start daarna de ontwikkelserver weer. Heb je `public/favicon.svg` aangepast, maak de iconen dan opnieuw met `vendor/bin/sail npm run generate-pwa-assets`.
 - **Conventies en architectuur:** zie [CLAUDE.md](CLAUDE.md) (Engels). Daar staat ook hoe je de Microsoft-app voor de Outlook-koppeling instelt.
 - **Functionele specificatie:** in [documentation/requirements/](documentation/requirements/).
 

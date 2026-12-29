@@ -21,6 +21,22 @@ import { AppNetwork, Notify } from 'quasar';
 import { __ } from '@/lib/i18n';
 
 /**
+ * Say that a request couldn't reach the server: the device is offline, or the server can't be reached. For requests
+ * of their own (useHttp), whose failures the toast below doesn't see.
+ */
+export function notifyNetworkError(): void {
+    Notify.create({
+        type: 'warning',
+        icon: AppNetwork.online ? 'cloud_off' : 'wifi_off',
+        message: AppNetwork.online
+            ? __(
+                  "The server can't be reached right now. Try again in a moment.",
+              )
+            : __("You're offline. Check your connection and try again."),
+    });
+}
+
+/**
  * Say so when a visit fails because the server can't be reached, as on a phone without a connection, instead of
  * nothing happening. app.ts calls this once.
  */
@@ -28,15 +44,6 @@ export function initializeNetworkErrorToast(): void {
     router.on('networkError', (event) => {
         // Handled here, so Inertia doesn't report it as an uncaught error as well.
         event.preventDefault();
-
-        Notify.create({
-            type: 'warning',
-            icon: AppNetwork.online ? 'cloud_off' : 'wifi_off',
-            message: AppNetwork.online
-                ? __(
-                      "The server can't be reached right now. Try again in a moment.",
-                  )
-                : __("You're offline. Check your connection and try again."),
-        });
+        notifyNetworkError();
     });
 }

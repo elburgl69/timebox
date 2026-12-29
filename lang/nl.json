@@ -531,5 +531,10 @@
     "Open the Share menu (the square with an arrow pointing up; in newer versions under the ⋯ button) and choose Add to Home Screen.": "Open het menu Delen (het vierkant met een pijl omhoog; in nieuwere versies onder de knop ⋯) en kies Zet op beginscherm.",
     "In Safari, choose File > Add to Dock.": "Kies in Safari Archief > Voeg toe aan Dock.",
     "The server can't be reached right now. Try again in a moment.": "De server is nu niet bereikbaar. Probeer het zo opnieuw.",
-    "You're offline. Check your connection and try again.": "Je bent offline. Controleer je verbinding en probeer het opnieuw."
+    "You're offline. Check your connection and try again.": "Je bent offline. Controleer je verbinding en probeer het opnieuw.",
+    "You're offline. You're seeing your data as of :time, and changes can't be saved.": "Je bent offline. Je ziet je gegevens van :time, en wijzigingen kunnen niet worden opgeslagen.",
+    "The server can't be reached right now. You're seeing your data as of :time, and changes can't be saved.": "De server is nu niet bereikbaar. Je ziet je gegevens van :time, en wijzigingen kunnen niet worden opgeslagen.",
+    "Offline": "Offline",
+    "Not up to date": "Niet actueel",
+    "This can't be loaded without a connection.": "Dit kan niet worden geladen zonder verbinding."
 }

@@ -39,6 +39,7 @@ import { router } from '@inertiajs/vue3';
 import { Notify, useQuasar } from 'quasar';
 import { computed, ref, watch } from 'vue';
 import { useDayScroll } from '@/composables/useDayScroll';
+import { useOffline } from '@/composables/useOffline';
 import {
     addDays,
     availableEnd,
@@ -146,6 +147,9 @@ function toWallClock(date: Date | null): string {
     return date ? date.toISOString().slice(0, 19) : '';
 }
 
+/** Offline, or showing a copy kept for offline use: nothing can be planned, moved or resized. */
+const { isOffline, isReadOnly } = useOffline();
+
 const events = computed<EventInput[]>(() => [
     ...props.timeboxItems.map((item) => ({
         id: String(item.id),
@@ -161,8 +165,8 @@ const events = computed<EventInput[]>(() => [
         start: appointment.start,
         end: appointment.end,
         allDay: appointment.allDay,
-        startEditable: appointment.canMove,
-        durationEditable: appointment.canMove,
+        startEditable: appointment.canMove && !isReadOnly.value,
+        durationEditable: appointment.canMove && !isReadOnly.value,
         color: 'var(--timebox-calendar-appointment)',
         className: [
             'timebox-calendar__appointment',
@@ -388,10 +392,10 @@ const options = computed<CalendarOptions>(() => ({
     dayHeaderFormat: { weekday: 'short', day: 'numeric', month: 'short' },
     slotHeaderFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
     eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
-    editable: true,
-    droppable: true,
+    editable: !isReadOnly.value,
+    droppable: !isReadOnly.value,
     // Selecting a block of free slots opens the focus item dialog for it.
-    selectable: true,
+    selectable: !isReadOnly.value,
     // Keep the block highlighted while the dialog is open; it is cleared when the dialog closes.
     unselectAuto: false,
     events: events.value,
@@ -513,6 +517,7 @@ const options = computed<CalendarOptions>(() => ({
                             dense
                             size="sm"
                             icon="refresh"
+                            :disable="isOffline"
                             :aria-label="__('Refresh Outlook appointments')"
                             data-test="outlook-refresh"
                             @click="reloadAppointments()"

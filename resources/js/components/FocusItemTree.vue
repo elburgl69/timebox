@@ -21,6 +21,7 @@ import { Draggable } from '@fullcalendar/vue3/interaction';
 import { router } from '@inertiajs/vue3';
 import { Notify } from 'quasar';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { useOffline } from '@/composables/useOffline';
 import {
     dropAtEnd,
     dropTarget,
@@ -204,9 +205,11 @@ function dropTargetAt(pointer: DragPointer): DropTarget | null {
 /**
  * The list lives in the drawer (teleported with `defer`), so make its items draggable once the list element
  * exists, and again if it is re-created. One drag does both: dropped on the calendar it plans a time box (the
- * calendar only takes the user's own focus items), dropped in the list it moves the item in the tree.
+ * calendar only takes the user's own focus items), dropped in the list it moves the item in the tree. Offline, or
+ * showing a copy kept for offline use, nothing can be dragged or changed.
  */
 let draggable: Draggable | null = null;
+const { isReadOnly } = useOffline();
 
 /**
  * Follow a drag of the list's items: mark where the dragged focus item would land, and move it there when it is
@@ -235,23 +238,24 @@ function listenForMoves(dragging: Draggable['dragging']): void {
 }
 
 watch(
-    list,
-    (element) => {
+    [list, isReadOnly],
+    ([element, readOnly]) => {
         draggable?.destroy();
-        draggable = element
-            ? new Draggable(element, {
-                  // Finished (closed) focus items can't be planned or moved any more.
-                  itemSelector:
-                      '.focus-draggable:not(.focus-draggable--closed)',
-                  eventData: (item: HTMLElement) => ({
-                      title: item.dataset.focusTitle ?? '',
-                      duration: { minutes: props.newItemMinutes },
-                      extendedProps: {
-                          focusItemId: Number(item.dataset.focusId),
-                      },
-                  }),
-              })
-            : null;
+        draggable =
+            element && !readOnly
+                ? new Draggable(element, {
+                      // Finished (closed) focus items can't be planned or moved any more.
+                      itemSelector:
+                          '.focus-draggable:not(.focus-draggable--closed)',
+                      eventData: (item: HTMLElement) => ({
+                          title: item.dataset.focusTitle ?? '',
+                          duration: { minutes: props.newItemMinutes },
+                          extendedProps: {
+                              focusItemId: Number(item.dataset.focusId),
+                          },
+                      }),
+                  })
+                : null;
 
         if (draggable) {
             listenForMoves(draggable.dragging);
@@ -399,6 +403,7 @@ function dropClasses(focusItem: FocusItemSummary): Record<string, boolean> {
                         <q-checkbox
                             dense
                             size="sm"
+                            :disable="isReadOnly"
                             :model-value="isClosed(focusItem)"
                             :aria-label="__('Finished')"
                             data-test="focus-item-finished"
@@ -417,6 +422,7 @@ function dropClasses(focusItem: FocusItemSummary): Record<string, boolean> {
                             size="sm"
                             icon="delete_outline"
                             class="text-muted q-ml-xs"
+                            :disable="isReadOnly"
                             :aria-label="__('Delete focus item')"
                             data-test="focus-item-delete"
                             @click="emit('delete', focusItem)"
@@ -466,6 +472,7 @@ function dropClasses(focusItem: FocusItemSummary): Record<string, boolean> {
                         <q-item
                             v-close-popup
                             clickable
+                            :disable="isReadOnly"
                             data-test="focus-item-add-sub-item"
                             @click="emit('addSubItem', focusItem)"
                         >
@@ -490,7 +497,9 @@ function dropClasses(focusItem: FocusItemSummary): Record<string, boolean> {
                         <q-item
                             v-close-popup
                             clickable
-                            :disable="focusItem.treeParentId === null"
+                            :disable="
+                                isReadOnly || focusItem.treeParentId === null
+                            "
                             data-test="focus-item-move-up"
                             @click="moveUp(focusItem)"
                         >
@@ -505,6 +514,7 @@ function dropClasses(focusItem: FocusItemSummary): Record<string, boolean> {
                             v-if="focusItem.canGiveBack"
                             v-close-popup
                             clickable
+                            :disable="isReadOnly"
                             data-test="focus-item-give-back"
                             @click="emit('giveBack', focusItem)"
                         >
@@ -520,6 +530,7 @@ function dropClasses(focusItem: FocusItemSummary): Record<string, boolean> {
                             <q-item
                                 v-close-popup
                                 clickable
+                                :disable="isReadOnly"
                                 class="text-negative"
                                 data-test="focus-item-menu-delete"
                                 @click="emit('delete', focusItem)"

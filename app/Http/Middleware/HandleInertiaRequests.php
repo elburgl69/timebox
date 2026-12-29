@@ -24,6 +24,7 @@ use App\Enums\Locale;
 use App\Models\ApplicationSetting;
 use App\Models\Organisation;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Inertia\Middleware;
 use Laravel\Fortify\Features;
 
@@ -78,6 +79,11 @@ class HandleInertiaRequests extends Middleware
             'canRegister' => Features::enabled(Features::registration())
                 && ApplicationSetting::current()->registration_open,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            // When the data was fetched, to the millisecond. The service worker keeps the calendar for offline use,
+            // and a copy from its cache shows its age with this. The app also tells a copy from a fresh answer by it,
+            // so the server's answer from the same second must differ. Partial reloads send it too, because they can
+            // come from the cache as well.
+            'generatedAt' => Inertia::always(fn (): string => now()->toRfc3339String(extended: true)),
         ];
     }
 }

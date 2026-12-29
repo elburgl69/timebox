@@ -20,6 +20,8 @@
 import { router, useHttp } from '@inertiajs/vue3';
 import { Notify } from 'quasar';
 import { ref, watch } from 'vue';
+import ConnectionNeeded from '@/components/ConnectionNeeded.vue';
+import { useOffline } from '@/composables/useOffline';
 import { formatMoment } from '@/lib/calendar';
 import { __ } from '@/lib/i18n';
 import { index } from '@/routes/delegated-focus-items';
@@ -34,6 +36,10 @@ const open = defineModel<boolean>({ required: true });
 
 const focusItems = ref<DelegatedFocusItem[] | null>(null);
 const loader = useHttp();
+/** Whether the focus items couldn't be loaded for want of a connection. */
+const loadFailed = ref(false);
+/** Offline, or showing a copy kept for offline use: nothing can be answered. */
+const { isOffline, isReadOnly } = useOffline();
 
 /** The item whose reason field is shown, and the reason typed so far. */
 const decliningId = ref<number | null>(null);
@@ -49,9 +55,13 @@ function failed(): void {
     });
 }
 
-/** Fetch the focus items waiting for an answer; the list shows skeletons until they arrive. */
+/**
+ * Fetch the focus items waiting for an answer; the list shows skeletons until they arrive. Without a connection,
+ * say so instead.
+ */
 function load(): void {
     focusItems.value = null;
+    loadFailed.value = false;
     loader
         .submit(index(), {
             onSuccess: (response) => {
@@ -62,9 +72,19 @@ function load(): void {
 
                 return false;
             },
+            onNetworkError: () => {
+                loadFailed.value = true;
+            },
         })
         .catch(() => {});
 }
+
+// Back online: load what couldn't be loaded.
+watch(isOffline, (offline) => {
+    if (!offline && open.value && loadFailed.value) {
+        load();
+    }
+});
 
 watch(
     open,
@@ -91,8 +111,15 @@ function answered(id: number): void {
     }
 }
 
-/** Accepting or declining redirects back, which updates the header's badge and the calendar's focus items. */
+/**
+ * Accepting or declining redirects back, which updates the header's badge and the calendar's focus items. Not while
+ * read-only, also when Enter submits the reason.
+ */
 function answer(focusItem: DelegatedFocusItem, isAccepting: boolean): void {
+    if (isReadOnly.value) {
+        return;
+    }
+
     savingId.value = focusItem.id;
     router.visit(isAccepting ? accept(focusItem.id) : decline(focusItem.id), {
         data: isAccepting ? {} : { reason: reason.value },
@@ -135,8 +162,12 @@ function startDeclining(focusItem: DelegatedFocusItem): void {
                 }}
             </q-card-section>
 
+            <q-card-section v-if="loadFailed" class="q-pt-none">
+                <ConnectionNeeded @retry="load" />
+            </q-card-section>
+
             <q-card-section
-                v-if="focusItems === null"
+                v-else-if="focusItems === null"
                 class="q-gutter-md q-pt-none"
             >
                 <div v-for="n in 2" :key="n">
@@ -212,6 +243,7 @@ function startDeclining(focusItem: DelegatedFocusItem): void {
                                     color="negative"
                                     :label="__('Decline')"
                                     :loading="savingId === focusItem.id"
+                                    :disable="isReadOnly"
                                     data-test="decline-confirm"
                                 />
                             </div>
@@ -224,7 +256,7 @@ function startDeclining(focusItem: DelegatedFocusItem): void {
                                 icon="check"
                                 :label="__('Accept')"
                                 :loading="savingId === focusItem.id"
-                                :disable="savingId !== null"
+                                :disable="isReadOnly || savingId !== null"
                                 data-test="delegated-accept"
                                 @click="answer(focusItem, true)"
                             />
@@ -234,7 +266,7 @@ function startDeclining(focusItem: DelegatedFocusItem): void {
                                 color="negative"
                                 icon="close"
                                 :label="__('Decline')"
-                                :disable="savingId !== null"
+                                :disable="isReadOnly || savingId !== null"
                                 data-test="delegated-decline"
                                 @click="startDeclining(focusItem)"
                             />

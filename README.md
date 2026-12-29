@@ -129,7 +129,11 @@ You can install Timebox as an app on your phone, tablet or computer. It then ope
 - **iPhone and iPad:** in Safari, open the Share menu and choose **Add to Home Screen**. **Install app** in your user menu shows how.
 - **Mac with Safari:** choose **File → Add to Dock**.
 
-The app needs an internet connection, because it always shows your current calendar. Without a connection it says you're offline. When a new version of Timebox is available, it asks whether to reload.
+When a new version of Timebox is available, it asks whether to reload.
+
+**Without a connection** you can still read your calendar. Timebox keeps the calendar you opened recently on your device, with its time boxes, Outlook appointments and focus items, for up to 14 days. A chip at the top then says **Offline**, or **Not up to date** when the server can't be reached, and how old the data is, and nothing can be changed. When the connection is back, the calendar fetches its days again by itself. A focus item's log and the focus items delegated to you need a connection, and other pages say you're offline.
+
+**Log out on a shared device.** Logging out removes the kept calendar from the device. It is also removed as soon as Timebox sees that someone else is logged in or that your session has ended, but until then anyone using the device without a connection could read it.
 
 ---
 
@@ -221,7 +225,7 @@ The app then runs at <http://localhost:8000>. The seeded account is `leo@example
 
 - **Checks:** `vendor/bin/sail composer ci:check` runs everything CI runs: ESLint, Prettier, vue-tsc, Pint, PHPStan, the Pest tests and the browser tests.
 - **Browser tests:** `vendor/bin/sail composer test:browser` builds the frontend and runs the tests in `tests/Browser` in Chromium, with Pest's browser plugin and Playwright. Install Chromium once with `vendor/bin/sail npx playwright install chromium`. `vendor/bin/sail artisan test` leaves them out.
-- **Trying the app (PWA):** only a production build has the service worker. Stop `composer run dev`, run `vendor/bin/sail npm run build` (or `npm run build:watch`, which rebuilds on every change), and open <http://localhost:8000> in Chrome. DevTools → Application shows the manifest, the service worker and its cache; Network → Offline shows the offline page. Start the dev server again when you're done. After changing `public/favicon.svg`, regenerate the icons with `vendor/bin/sail npm run generate-pwa-assets`.
+- **Trying the app (PWA):** only a production build has the service worker. Stop `composer run dev`, run `vendor/bin/sail npm run build` (or `npm run build:watch`, which rebuilds on every change), and open <http://localhost:8000> in Chrome. DevTools → Application shows the manifest, the service worker and its caches (`timebox-calendar-v1` holds the calendar kept for offline use); Network → Offline shows that calendar read-only, and the offline page for other pages. Start the dev server again when you're done. After changing `public/favicon.svg`, regenerate the icons with `vendor/bin/sail npm run generate-pwa-assets`.
 - **Conventions and architecture:** see [CLAUDE.md](CLAUDE.md). It also explains how to set up the Microsoft app for the Outlook connection.
 - **Functional specification:** in [documentation/requirements/](documentation/requirements/), mostly in Dutch.
 

@@ -20,7 +20,9 @@
 
 use App\Models\ApplicationSetting;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\File;
+use Inertia\Testing\AssertableInertia as Assert;
 
 /**
  * Give the application a public folder of its own, holding the given files (path => contents), so a test decides
@@ -127,4 +129,14 @@ test('pages link no manifest while the Vite dev server runs, because development
     $this->get(route('login'))
         ->assertOk()
         ->assertDontSee('rel="manifest"', false);
+});
+
+test('every page says to the millisecond when its data was fetched, also when only part of it reloads, so a copy kept offline shows its age and a fresh answer from the same second is not taken for it', function () {
+    $this->travelTo(Carbon::parse('2026-12-29 09:30:00.123'));
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('calendar'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('generatedAt', '2026-12-29T09:30:00.123+00:00')
+            ->reloadOnly('appointments', fn (Assert $reload) => $reload->where('generatedAt', '2026-12-29T09:30:00.123+00:00')));
 });
