@@ -20,6 +20,8 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        {{-- The colour of the status bar and an installed app's title bar: the header's colour (useAppearance keeps it in step) --}}
+        <meta name="theme-color" content="{{ ($appearance ?? 'system') == 'dark' ? '#1D1D1D' : '#ffffff' }}">
 
         {{-- Inline script to detect system dark mode preference and apply it immediately --}}
         <script>
@@ -31,6 +33,7 @@
 
                     if (prefersDark) {
                         document.documentElement.classList.add('dark');
+                        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#1D1D1D');
                     }
                 }
             })();
@@ -50,6 +53,14 @@
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        {{-- The installable app (PWA). The manifest comes with the service worker from `npm run build`, so there is none while the Vite dev server runs --}}
+        @unless (\Illuminate\Support\Facades\Vite::isRunningHot())
+            <link rel="manifest" href="/manifest.webmanifest">
+        @endunless
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="{{ config('app.name') }}">
+        <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
         @vite(['resources/js/app.ts', "resources/js/pages/{$page['component']}.vue"])
         <x-inertia::head>

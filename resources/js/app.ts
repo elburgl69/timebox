@@ -19,16 +19,25 @@
 import { createInertiaApp } from '@inertiajs/vue3';
 import '@quasar/extras/roboto-font/roboto-font.css';
 import '@quasar/extras/material-icons/material-icons.css';
-import { Dark, Dialog, Notify, Quasar } from 'quasar';
+import {
+    AddressbarColor,
+    AppNetwork,
+    Dark,
+    Dialog,
+    Notify,
+    Quasar,
+} from 'quasar';
 import 'quasar/src/css/index.sass';
 import '../css/app.scss';
 import { initializeTheme } from '@/composables/useAppearance';
+import { initializePwa } from '@/composables/usePwa';
 import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import OrganisationLayout from '@/layouts/organisation/Layout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { initializeFlashToast } from '@/lib/flashToast';
 import { __, initializeLocale } from '@/lib/i18n';
+import { initializeNetworkErrorToast } from '@/lib/networkErrorToast';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -59,7 +68,7 @@ createInertiaApp({
      */
     withApp: (app, { page }) => {
         app.use(Quasar, {
-            plugins: { Dark, Dialog, Notify },
+            plugins: { AddressbarColor, AppNetwork, Dark, Dialog, Notify },
             config: {
                 notify: { position: 'top-right', timeout: 4000 },
             },
@@ -79,3 +88,9 @@ createInertiaApp({
 
 // This will listen for flash toast data from the server...
 initializeFlashToast();
+
+// Say so when the server can't be reached, instead of a visit failing silently...
+initializeNetworkErrorToast();
+
+// Make Timebox an installable app in production builds (see resources/js/service-worker)...
+initializePwa();

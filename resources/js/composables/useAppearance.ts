@@ -16,9 +16,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { Dark } from 'quasar';
+import { AddressbarColor, Dark, getCssVar } from 'quasar';
 import type { ComputedRef, Ref } from 'vue';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import type { Appearance, ResolvedAppearance } from '@/types';
 
 export type { Appearance, ResolvedAppearance };
@@ -81,6 +81,16 @@ export function initializeTheme(): void {
 
     // Initialize theme from saved preference or default to system...
     updateTheme(getStoredAppearance() || 'system');
+
+    // Give the address bar, or an installed app's status bar, the header's colour, also when the system switches...
+    watch(
+        () => Dark.isActive,
+        (isDark) =>
+            AddressbarColor.set(
+                isDark ? (getCssVar('dark') ?? '#1D1D1D') : '#ffffff',
+            ),
+        { immediate: true },
+    );
 }
 
 const appearance = ref<Appearance>('system');

@@ -36,6 +36,15 @@ pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->in('Feature');
 
+// Browser tests drive the production build in Chromium (pestphp/pest-plugin-browser); `composer test:browser` runs them.
+pest()->extend(TestCase::class)
+    ->use(RefreshDatabase::class)
+    ->group('browser')
+    ->in('Browser');
+
+// A service worker installing on a slow CI runner can take longer than the plugin's five seconds.
+pest()->browser()->timeout(10000);
+
 /*
 |--------------------------------------------------------------------------
 | Expectations

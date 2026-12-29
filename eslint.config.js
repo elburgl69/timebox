@@ -96,6 +96,7 @@ export default defineConfigWithVueTs(
             'node_modules',
             'public',
             'bootstrap/ssr',
+            'pwa-assets.config.ts',
             'vite.config.ts',
             'resources/js/actions/**',
             'resources/js/routes/**',

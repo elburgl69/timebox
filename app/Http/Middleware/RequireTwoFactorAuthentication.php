@@ -48,6 +48,7 @@ class RequireTwoFactorAuthentication
         'logout',
         'locale.update',
         'invitations.*',
+        'offline',
     ];
 
     /**
