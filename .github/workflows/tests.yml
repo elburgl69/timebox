@@ -25,6 +25,8 @@ jobs:
           php-version: '8.4'
           tools: composer:v2
           coverage: none
+          # The server of the browser tests (pestphp/pest-plugin-browser) needs it.
+          extensions: sockets
 
       - name: Setup Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -34,5 +36,19 @@ jobs:
       - name: Setup Application
         run: composer setup
 
+      - name: Install Chromium for the browser tests
+        run: npx playwright install --with-deps chromium
+
       - name: Run CI Checks
         run: composer ci:check
+
+      - name: Upload the browser tests' screenshots and traces
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-tests
+          path: |
+            tests/Browser/Screenshots
+            tests/Browser/Traces
+          if-no-files-found: ignore
+          retention-days: 7

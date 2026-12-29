@@ -25,6 +25,7 @@ import DelegatedFocusItemsDialog from '@/components/DelegatedFocusItemsDialog.vu
 import LocaleSwitcher from '@/components/LocaleSwitcher.vue';
 import UserInfo from '@/components/UserInfo.vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
+import { usePwa } from '@/composables/usePwa';
 import { translatable } from '@/lib/i18n';
 import { toUrl, visitLink } from '@/lib/utils';
 import { calendar, logout } from '@/routes';
@@ -45,6 +46,7 @@ const $q = useQuasar();
 const page = usePage();
 const user = computed(() => page.props.auth.user);
 const { isCurrentOrParentUrl } = useCurrentUrl();
+const { canInstall, install } = usePwa();
 
 /**
  * The main navigation, in the header: user admin only for organisation administrators, opening the first
@@ -337,6 +339,26 @@ function handleLogout(): void {
                                 </q-item-section>
                                 <q-item-section>{{
                                     __('Source code')
+                                }}</q-item-section>
+                            </q-item>
+                            <q-item
+                                v-if="canInstall"
+                                v-close-popup
+                                clickable
+                                data-test="install-app-menu-item"
+                                @click="install"
+                            >
+                                <q-item-section avatar>
+                                    <q-icon
+                                        :name="
+                                            $q.platform.is.mobile
+                                                ? 'install_mobile'
+                                                : 'install_desktop'
+                                        "
+                                    />
+                                </q-item-section>
+                                <q-item-section>{{
+                                    __('Install app')
                                 }}</q-item-section>
                             </q-item>
                             <q-separator />

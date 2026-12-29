@@ -86,7 +86,7 @@ How Quasar is wired in:
 - Quasar is added to the Inertia app through `@quasar/vite-plugin` in `vite.config.ts`, not the Quasar CLI (which builds a separate app and can't run inside Laravel's Vite setup). Don't add a `quasar.config` file or `@quasar/app-vite`.
 - Inertia SSR is off (`config/inertia.php` and `inertia({ ssr: false })` in `vite.config.ts`). The Quasar Vite plugin loads its browser-only build, which crashes in Node with `window is not defined`. Don't turn SSR back on without making Quasar SSR-aware first.
 - Components are auto-imported in kebab case (`<q-btn>`), so don't import them. Plugins and utilities (`Notify`, `Dialog`, `Dark`, `copyToClipboard`, `useQuasar`) are imported from `'quasar'`.
-- Quasar is installed in `withApp` in `resources/js/app.ts` with the Dark, Dialog and Notify plugins. Register a new Quasar plugin there before using it.
+- Quasar is installed in `withApp` in `resources/js/app.ts` with the AddressbarColor, AppNetwork, Dark, Dialog and Notify plugins. Register a new Quasar plugin there before using it.
 - Dark mode goes through Quasar's `Dark` plugin (`composables/useAppearance.ts`). Flash toasts from the server are shown with `Notify` (`lib/flashToast.ts`).
 
 Languages (Dutch is the default, English the fallback; `App\Enums\Locale`):
@@ -103,6 +103,19 @@ Conventions that differ from the Inertia defaults in `AGENTS.md`:
 - Show loading with the button's `:loading="form.processing"`, not a separate spinner.
 - Quasar items and buttons that navigate use `tag="a"` (or `:href` on `q-btn`) with `:href="toUrl(route)"` and `@click="(e) => visitLink(e, route)"` from `lib/utils.ts`, so the visit goes through Inertia and ctrl/cmd-click still opens a new tab. Inertia's `<Link>` is fine for inline text links (`TextLink.vue`).
 - Pages render inside Quasar layouts: `layouts/AppLayout.vue` (`q-layout` with the header navigation, a drawer for the page's own panel, and `q-page`) and `layouts/AuthLayout.vue`. A page provides only its content, not another `q-layout` or `q-page` (except `Welcome.vue`, which has no layout).
+
+## Installable app (PWA)
+
+Timebox is an installable app (PWA) through `vite-plugin-pwa`, which is built on Workbox like Quasar CLI's PWA mode (that mode needs the Quasar CLI, which this project doesn't use: see Frontend). Only production builds have it: while the Vite dev server runs, pages link no manifest and `usePwa()` unregisters any service worker an earlier build left behind.
+
+- The service worker is `resources/js/service-worker/sw.ts` (`strategies: 'injectManifest'` in `vite.config.ts`). It has its own `tsconfig.json` with the WebWorker types, the root tsconfig leaves the folder out, and `npm run types:check` checks both. `npm run build` writes it to `public/build/sw.js`, with the precache list in place of `self.__WB_MANIFEST`.
+- Laravel serves the built worker at `/sw.js` and the web app manifest at `/manifest.webmanifest` (`PwaController`, routed in `bootstrap/app.php` outside the `web` group, so without session or cookies), with `Cache-Control: no-cache`. From the site root the worker's scope is the whole site without a `Service-Worker-Allowed` header from the web server, so hosts need no configuration, and the plugin's precache entry for the manifest resolves.
+- It precaches the build's JavaScript, CSS and fonts (as `/build/…` URLs through `modifyURLPrefix`), the offline page and the favicons. The offline page (`offline` route, `resources/views/offline.blade.php`) is self-contained, shows no user data and is allowed before mandatory 2FA is set up. Revisions of files outside the build are hashes of what they're made from (`revisionOf()` in `vite.config.ts`): add a file there when the offline page starts to depend on it.
+- Pages always come from the network (with navigation preload), and only when that fails does the worker answer with the offline page. On purpose there is no `navigateFallback` or cached app shell: Laravel renders every page with the user's own data, so a cached page could show stale data or someone else's. A read-only offline calendar is planned as a separate step.
+- `composables/usePwa.ts` registers the worker (`registerType: 'prompt'`) and checks for a new version every hour. A new version waits until the user chooses Reload in the toast (`SKIP_WAITING`), and that page then reloads once the new worker has taken over (`reloadWithNewVersion()`: the plugin itself only reloads pages that already had a worker when they loaded). `onNeedReload` is a no-op, so other open tabs don't reload without their user. The user menu's Install app shows the browser's own prompt (`beforeinstallprompt`), or on Safari explains Add to Home Screen or Add to Dock. The address bar follows light and dark mode (the `theme-color` meta in `app.blade.php`, Quasar's `AddressbarColor` in `useAppearance.ts`). A visit that can't reach the server shows a toast (`lib/networkErrorToast.ts`), which tells offline from server down with Quasar's `AppNetwork`.
+- The manifest is configured in `vite.config.ts`, and takes its name from `APP_NAME` at build time. The icons are generated from `public/favicon.svg` with `npm run generate-pwa-assets` (`pwa-assets.config.ts`) and committed in `public/`.
+- Kill switch: if a broken worker ever ships, set `selfDestroying: true` in `VitePWA()` and deploy. The worker then removes itself and its caches on every device that visits.
+- Browser tests (`tests/Browser`, Pest's browser plugin with Playwright and Chromium) run against the production build. `composer test:browser` builds first and runs the `browser` group, which `phpunit.xml` leaves out of `artisan test`; `ci:check` and CI run both. The tests point `Vite::useHotFile()` at a missing file, so a running dev server can't take over, and skip when there is no build. `playwright` is pinned to ~1.63, the version `pestphp/pest-plugin-browser` 5.3 is built against: in 1.66, `playwright run-server` exits as soon as its stdin closes, which the plugin's Symfony Process does at once. Check this before raising the pin. Sail keeps the browsers in `node_modules`: install Chromium once with `vendor/bin/sail npx playwright install chromium`, and again after Playwright changes version.
 
 ## License
 
@@ -124,8 +137,8 @@ All commands run through Sail (`vendor/bin/sail ...`).
 
 - Start: `vendor/bin/sail up -d`. Dev servers (Vite etc.): `vendor/bin/sail composer run dev` (runs `artisan dev`; see `artisan dev:list`).
 - Fresh database with seed data: `vendor/bin/sail artisan migrate:fresh --seed`
-- Tests: `vendor/bin/sail artisan test --compact`; single test: add a file path or `--filter=name`.
-- Full local check, same as CI: `vendor/bin/sail composer ci:check` (ESLint, Prettier, `vue-tsc`, Pint, PHPStan level 7, tests).
+- Tests: `vendor/bin/sail artisan test --compact`; single test: add a file path or `--filter=name`. Browser tests: `vendor/bin/sail composer test:browser` (builds the frontend first; see Installable app).
+- Full local check, same as CI: `vendor/bin/sail composer ci:check` (ESLint, Prettier, `vue-tsc`, Pint, PHPStan level 7, tests, browser tests).
 - PHP: `composer lint` (Pint), `composer types:check` (PHPStan). Frontend: `npm run lint`, `npm run format`, `npm run types:check`.
 
 ## Environment gotchas
@@ -143,3 +156,214 @@ All commands run through Sail (`vendor/bin/sail ...`).
 - Auth is Fortify. Its views are mapped to Inertia pages in `app/Providers/FortifyServiceProvider.php`, and user creation/password reset logic is in `app/Actions/Fortify/`. Shared validation rules are traits in `app/Concerns/`.
 - Shared Inertia props (`name`, `auth.user`, `sidebarOpen`) come from `app/Http/Middleware/HandleInertiaRequests.php`.
 - `resources/js/actions`, `resources/js/routes` and `resources/js/wayfinder` are generated by the Wayfinder Vite plugin (gitignored). Don't edit them; they regenerate when Vite runs.
+
+===
+
+<laravel-boost-guidelines>
+=== foundation rules ===
+
+# Laravel Boost Guidelines
+
+## Foundational Context
+
+This application is a Laravel application running on PHP 8.5. Always use the APIs that match the installed major version of each package — do not assume a version.
+
+Before relying on a package's API, confirm its installed version:
+- PHP packages: run `vendor/bin/sail composer show --direct` to list direct dependencies with versions, or `vendor/bin/sail composer show <vendor/package>` for a single package.
+- JS packages: check `package.json` for the installed versions.
+
+## Skills Activation
+
+This project has domain-specific skills available in `**/skills/**`. You MUST activate the relevant skill whenever you work in that domain—don't wait until you're stuck.
+
+## Conventions
+
+- You must follow all existing code conventions used in this application. When creating or editing a file, check sibling files for the correct structure, approach, and naming.
+- Use descriptive names for variables and methods. For example, `isRegisteredForDiscounts`, not `discount()`.
+- Check for existing components to reuse before writing a new one.
+
+## Verification Scripts
+
+- Do not create verification scripts or tinker when tests cover that functionality and prove they work. Unit and feature tests are more important.
+
+## Application Structure & Architecture
+
+- Stick to existing directory structure; don't create new base folders without approval.
+- Do not change the application's dependencies without approval.
+
+## Frontend Bundling
+
+- If a frontend change doesn't show in the UI or you get a "Unable to locate file in Vite manifest" error, run `vendor/bin/sail npm run build` or ask the user to run `vendor/bin/sail npm run dev` or `vendor/bin/sail composer run dev`.
+
+## Documentation Files
+
+- You must only create documentation files if explicitly requested by the user.
+
+=== boost rules ===
+
+# Laravel Boost
+
+## Tools
+
+- Laravel Boost is an MCP server with tools designed specifically for this application. Prefer Boost tools over manual alternatives like shell commands or file reads.
+- Use `database-query` to run read-only queries against the database instead of writing raw SQL in tinker.
+- Use `database-schema` to inspect table structure before writing migrations or models.
+- Use `get-absolute-url` to resolve the correct scheme, domain, and port for project URLs. Always use this before sharing a URL with the user.
+- Use `browser-logs` to read browser logs, errors, and exceptions. Only recent logs are useful, ignore old entries.
+
+## Searching Documentation (IMPORTANT)
+
+- Use `search-docs` before changes that depend on Laravel ecosystem APIs, behavior, configuration, or version-specific syntax. Skip it for copy-only edits and other changes where package documentation is irrelevant. Reuse sufficient results already in context instead of searching again.
+- Pass a `packages` array to scope results when you know which packages are relevant.
+- Use multiple broad, topic-based queries: `['rate limiting', 'routing rate limiting', 'routing']`. Expect the most relevant results first.
+- Do not add package names to queries because package info is already shared. Use `test resource table`, not `filament 4 test resource table`.
+
+### Search Syntax
+
+1. Use words for auto-stemmed AND logic: `rate limit` matches both "rate" AND "limit".
+2. Use `"quoted phrases"` for exact position matching: `"infinite scroll"` requires adjacent words in order.
+3. Combine words and phrases for mixed queries: `middleware "rate limit"`.
+4. Use multiple queries for OR logic: `queries=["authentication", "middleware"]`.
+
+## Project Rules
+
+- This project contains committed, area-grouped rules in `.ai/rules` when that directory exists, including path-scoped framework guidelines under `.ai/rules/boost`. Before you enter plan mode or create/edit any file, you MUST first: open @.ai/rules/index.md (it maps file globs to rule files), read every rule file whose globs cover the path(s) in scope, and run `grep -rin 'keyword' .ai/rules` to catch what a path match alone misses. Do not write code until you have read and are following every matching rule. If `.ai/rules` does not exist, continue without it.
+
+## Artisan
+
+- Run Artisan commands directly via the command line (e.g., `vendor/bin/sail artisan route:list`). Use `vendor/bin/sail artisan list` to discover available commands and `vendor/bin/sail artisan [command] --help` to check parameters.
+- Inspect routes with `vendor/bin/sail artisan route:list`. Filter with: `--method=GET`, `--name=users`, `--path=api`, `--except-vendor`, `--only-vendor`.
+- Read configuration values using dot notation: `vendor/bin/sail artisan config:show app.name`, `vendor/bin/sail artisan config:show database.default`. Or read config files directly from the `config/` directory.
+
+## Tinker
+
+- Execute PHP in app context for debugging and testing code. Do not create models without user approval, prefer tests with factories instead. Prefer existing Artisan commands over custom tinker code.
+- Always use single quotes to prevent shell expansion: `vendor/bin/sail artisan tinker --execute 'Your::code();'`
+  - Double quotes for PHP strings inside: `vendor/bin/sail artisan tinker --execute 'User::where("active", true)->count();'`
+
+=== php rules ===
+
+# PHP
+
+- Always use curly braces for control structures, even for single-line bodies.
+- Use PHP 8 constructor property promotion: `public function __construct(public GitHub $github) { }`. Do not leave empty zero-parameter `__construct()` methods unless the constructor is private.
+- Use explicit return type declarations and type hints for all method parameters: `function isAccessible(User $user, ?string $path = null): bool`
+- Use TitleCase for Enum keys: `FavoritePerson`, `BestLake`, `Monthly`.
+- Prefer PHPDoc blocks over inline comments. Only add inline comments for exceptionally complex logic.
+- Use array shape type definitions in PHPDoc blocks.
+
+=== deployments rules ===
+
+# Deployment
+
+- Laravel can be deployed using [Laravel Cloud](https://cloud.laravel.com/), which is the fastest way to deploy and scale production Laravel applications.
+
+=== sail rules ===
+
+# Laravel Sail
+
+- This project runs inside Laravel Sail's Docker containers. You MUST execute all commands through Sail.
+- Start services using `vendor/bin/sail up -d` and stop them with `vendor/bin/sail stop`.
+- Open the application in the browser by running `vendor/bin/sail open`.
+- Always prefix PHP, Artisan, Composer, and Node commands with `vendor/bin/sail`. Examples:
+    - Run Artisan Commands: `vendor/bin/sail artisan migrate`
+    - Install Composer packages: `vendor/bin/sail composer install`
+    - Execute Node commands: `vendor/bin/sail npm run dev`
+    - Execute PHP scripts: `vendor/bin/sail php [script]`
+- View all available Sail commands by running `vendor/bin/sail` without arguments.
+
+=== tests rules ===
+
+# Test Enforcement
+
+- Add or update tests for behavior and logic changes when a test provides meaningful regression coverage.
+- Pure copy, styling, and layout-only changes do not require new or updated tests.
+- When test coverage applies, run the affected tests and ensure they pass.
+- Test the changed behavior and its important failure modes, but do not add tests beyond them.
+- Read the `testing-best-practices` skill before writing tests.
+
+=== inertia-laravel/core rules ===
+
+# Inertia
+
+- Inertia creates fully client-side rendered SPAs without modern SPA complexity, leveraging existing server-side patterns.
+- Components live in `resources/js/pages` (unless specified in `vite.config.js`). Use `Inertia::render()` for server-side routing instead of Blade views.
+- ALWAYS use `search-docs` tool for version-specific Inertia documentation and updated code examples.
+- IMPORTANT: Activate `inertia-vue-development` when working with Inertia Vue client-side patterns.
+
+# Inertia v3
+
+- Use all Inertia features from v1, v2, and v3. Check the documentation before making changes to ensure the correct approach.
+- New v3 features: standalone HTTP requests (`useHttp` hook), optimistic updates with automatic rollback, layout props (`useLayoutProps` hook), instant visits, simplified SSR via `@inertiajs/vite` plugin, custom exception handling for error pages.
+- Carried over from v2: deferred props, infinite scroll, merging props, polling, prefetching, once props, flash data.
+- When using deferred props, add an empty state with a pulsing or animated skeleton.
+- Axios has been removed. Use the built-in XHR client with interceptors, or install Axios separately if needed.
+- `Inertia::lazy()` / `LazyProp` has been removed. Use `Inertia::optional()` instead.
+- Prop types (`Inertia::optional()`, `Inertia::defer()`, `Inertia::merge()`) work inside nested arrays with dot-notation paths.
+- SSR works automatically in Vite dev mode with `@inertiajs/vite` - no separate Node.js server needed during development.
+- Event renames: `invalid` is now `httpException`, `exception` is now `networkError`.
+- `router.cancel()` replaced by `router.cancelAll()`.
+- The `future` configuration namespace has been removed - all v2 future options are now always enabled.
+
+=== laravel/core rules ===
+
+# Do Things the Laravel Way
+
+- Use `vendor/bin/sail artisan make:` commands to create new files (i.e. migrations, controllers, models, etc.). You can list available Artisan commands using `vendor/bin/sail artisan list` and check their parameters with `vendor/bin/sail artisan [command] --help`.
+- If you're creating a generic PHP class, use `vendor/bin/sail artisan make:class`.
+- Pass `--no-interaction` to all Artisan commands to ensure they work without user input. You should also pass the correct `--options` to ensure correct behavior.
+
+### Model Creation
+
+- When creating new models, create useful factories and seeders for them too. Ask the user if they need any other things, using `vendor/bin/sail artisan make:model --help` to check the available options.
+
+## APIs & Eloquent Resources
+
+- For APIs, default to using Eloquent API Resources and API versioning unless existing API routes do not, then you should follow existing application convention.
+
+## URL Generation
+
+- When generating links to other pages, prefer named routes and the `route()` function.
+
+## Testing
+
+- When creating models for tests, use the factories for the models. Check if the factory has custom states that can be used before manually setting up the model.
+- Faker: Use methods such as `$this->faker->word()` or `fake()->randomDigit()`. Follow existing conventions whether to use `$this->faker` or `fake()`.
+- When creating tests, make use of `vendor/bin/sail artisan make:test [options] {name}` to create a feature test, and pass `--unit` to create a unit test. Most tests should be feature tests.
+
+=== wayfinder/core rules ===
+
+# Laravel Wayfinder
+
+Use Wayfinder to generate TypeScript functions for Laravel routes. Import from `@/actions/` (controllers) or `@/routes/` (named routes).
+
+=== pint/core rules ===
+
+# Laravel Pint Code Formatter
+
+- If you have modified any PHP files, you must run `vendor/bin/sail bin pint --dirty --format agent` before finalizing changes to ensure your code matches the project's expected style.
+- Do not run `vendor/bin/sail bin pint --test --format agent`, simply run `vendor/bin/sail bin pint --format agent` to fix any formatting issues.
+
+=== pest/core rules ===
+
+# Pest
+
+- This project uses Pest. Create tests with `vendor/bin/sail artisan make:test --pest {name}`.
+- Do not include the test suite directory in `{name}`. Use `SomeFeatureTest`, not `Feature/SomeFeatureTest`.
+- Read the `testing-best-practices` skill for guidance on coverage, naming, structure, dependency isolation, and review.
+- Do not delete tests or test files without approval. They are part of the application.
+
+## Running Tests
+
+- Run the narrowest set of tests that covers the change. Pass a file path or `--filter=testName` to `vendor/bin/sail artisan test --compact`.
+- Rerun a test after each change to it.
+- Run `vendor/bin/sail bin pest` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
+
+=== inertia-vue/core rules ===
+
+# Inertia + Vue
+
+Vue components must have a single root element.
+- IMPORTANT: Activate `inertia-vue-development` when working with Inertia Vue client-side patterns.
+
+</laravel-boost-guidelines>

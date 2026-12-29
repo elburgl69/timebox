@@ -32,6 +32,9 @@ Route::inertia('/', 'Welcome')->name('home');
 
 Route::put('locale', LocaleController::class)->name('locale.update');
 
+// What the service worker shows when a page can't be loaded without a network (precached; see resources/js/service-worker).
+Route::view('offline', 'offline')->name('offline');
+
 // The calendar page used to be called the dashboard; keep old links and bookmarks working.
 Route::permanentRedirect('dashboard', '/calendar');
 

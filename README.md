@@ -121,6 +121,16 @@ Under **Settings → Connected calendars** you can connect a Microsoft 365, Exch
 - Appointments are read live from Outlook. Timebox doesn't store them.
 - Some organisations require their IT administrator to approve Timebox first. Timebox then shows a link you can pass on to them. For more, see [documentation/connect_agenda's.md](documentation/connect_agenda's.md).
 
+### Timebox as an app
+
+You can install Timebox as an app on your phone, tablet or computer. It then opens from your home screen, dock or start menu in a window of its own, without the browser around it.
+
+- **Chrome or Edge** (Android, Windows, macOS, Linux): choose **Install app** in your user menu (top right), or use the install button in the address bar.
+- **iPhone and iPad:** in Safari, open the Share menu and choose **Add to Home Screen**. **Install app** in your user menu shows how.
+- **Mac with Safari:** choose **File → Add to Dock**.
+
+The app needs an internet connection, because it always shows your current calendar. Without a connection it says you're offline. When a new version of Timebox is available, it asks whether to reload.
+
 ---
 
 ## Teams: organisations and groups
@@ -209,9 +219,31 @@ vendor/bin/sail composer run dev            # Vite and the other dev servers
 
 The app then runs at <http://localhost:8000>. The seeded account is `leo@example.com` with the password `password`.
 
-- **Checks:** `vendor/bin/sail composer ci:check` runs everything CI runs: ESLint, Prettier, vue-tsc, Pint, PHPStan and the Pest tests.
+- **Checks:** `vendor/bin/sail composer ci:check` runs everything CI runs: ESLint, Prettier, vue-tsc, Pint, PHPStan, the Pest tests and the browser tests.
+- **Browser tests:** `vendor/bin/sail composer test:browser` builds the frontend and runs the tests in `tests/Browser` in Chromium, with Pest's browser plugin and Playwright. Install Chromium once with `vendor/bin/sail npx playwright install chromium`. `vendor/bin/sail artisan test` leaves them out.
+- **Trying the app (PWA):** only a production build has the service worker. Stop `composer run dev`, run `vendor/bin/sail npm run build` (or `npm run build:watch`, which rebuilds on every change), and open <http://localhost:8000> in Chrome. DevTools → Application shows the manifest, the service worker and its cache; Network → Offline shows the offline page. Start the dev server again when you're done. After changing `public/favicon.svg`, regenerate the icons with `vendor/bin/sail npm run generate-pwa-assets`.
 - **Conventions and architecture:** see [CLAUDE.md](CLAUDE.md). It also explains how to set up the Microsoft app for the Outlook connection.
 - **Functional specification:** in [documentation/requirements/](documentation/requirements/), mostly in Dutch.
+
+### Running Timebox in production
+
+Timebox doesn't depend on a particular host. Whichever you choose, it needs:
+
+- **HTTPS.** Installing the app, its service worker and passkeys only work over HTTPS. Set `APP_URL` to the `https://` address and keep `FORCE_HTTPS` on (the default in production). Behind a proxy or load balancer that handles TLS, set `TRUSTED_PROXIES`.
+- **The web server's document root** set to `public/`. Laravel itself serves the app's service worker and manifest, so no other web server configuration is needed.
+- **Mail settings** (`MAIL_*`) for invitations and password resets, and `SOURCE_CODE_URL` (see [License](#license)).
+- **These steps for each new version**, with the production `.env` in place (the build reads `APP_NAME` for the app's name):
+
+  ```bash
+  composer install --no-dev --optimize-autoloader
+  npm ci && npm run build
+  php artisan migrate --force
+  php artisan optimize
+  ```
+
+- **Caching:** files under `/build/assets/` may be cached for as long as you like, because their names change with their contents. Don't let a CDN or proxy cache `/sw.js` or `/manifest.webmanifest`: Timebox sends them with `Cache-Control: no-cache`, so browsers notice a new version.
+
+Timebox has no queued jobs or scheduled tasks yet, so it needs no queue worker or scheduler.
 
 ---
 

@@ -30,7 +30,7 @@ function licensedSourceFiles(): array
     $root = dirname(__DIR__, 2);
     $folders = ['app', 'bootstrap', 'config', 'database', 'lang', 'public', 'resources', 'routes', 'stubs', 'tests'];
     $excluded = '#^(bootstrap/cache|public/build|resources/js/(actions|routes|wayfinder))/#';
-    $files = ['artisan', 'eslint.config.js', 'vite.config.ts'];
+    $files = ['artisan', 'eslint.config.js', 'pwa-assets.config.ts', 'vite.config.ts'];
 
     foreach ($folders as $folder) {
         $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator("{$root}/{$folder}", FilesystemIterator::SKIP_DOTS));

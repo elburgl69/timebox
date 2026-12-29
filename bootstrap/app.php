@@ -18,6 +18,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+use App\Http\Controllers\PwaController;
 use App\Http\Middleware\EnsureRegistrationIsOpen;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -29,12 +30,18 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        then: function (): void {
+            // The installable app's files (PWA), outside the web group: they need no session or cookies, and every visitor gets them.
+            Route::get('/sw.js', [PwaController::class, 'serviceWorker'])->name('pwa.service-worker');
+            Route::get('/manifest.webmanifest', [PwaController::class, 'manifest'])->name('pwa.manifest');
+        },
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(RedirectToHttps::class);

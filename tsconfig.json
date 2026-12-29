@@ -39,7 +39,8 @@
         // "rootDirs": [],                                   /* Allow multiple folders to be treated as one when resolving modules. */
         // "typeRoots": [],                                  /* Specify multiple folders that act like './node_modules/@types'. */
         "types": [
-            "vite/client"
+            "vite/client",
+            "vite-plugin-pwa/vue"
         ] /* Specify type package names to be included without being referenced in a source file. */,
         // "allowUmdGlobalAccess": true,                     /* Allow accessing UMD globals from modules. */
         // "moduleSuffixes": [],                             /* List of file name suffixes to search when resolving a module. */
@@ -121,5 +122,7 @@
         "resources/js/**/*.d.ts",
         "resources/js/**/*.tsx", 
         "resources/js/**/*.vue"
-    ]
+    ],
+    /* The service worker has a tsconfig.json of its own, with the WebWorker types instead of the DOM. */
+    "exclude": ["resources/js/service-worker"]
 }

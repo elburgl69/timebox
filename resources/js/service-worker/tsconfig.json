@@ -1,0 +1,16 @@
+{
+    // The service worker runs in a worker, without the DOM: it is type-checked on its own
+    // (npm run types:check), and the root tsconfig.json leaves this folder out.
+    "compilerOptions": {
+        "target": "ESNext",
+        "lib": ["ESNext", "WebWorker"],
+        "module": "ESNext",
+        "moduleResolution": "bundler",
+        "types": [],
+        "isolatedModules": true,
+        "strict": true,
+        "noEmit": true,
+        "skipLibCheck": true
+    },
+    "include": ["./**/*.ts"]
+}

@@ -74,6 +74,13 @@ test('every text the backend translates has a Dutch translation', function () {
     expect(array_diff_key($keys, dutchTranslations()))->toBe([]);
 });
 
+test('every text the Blade views translate has a Dutch translation', function () {
+    $keys = translationKeysIn(File::allFiles(resource_path('views')));
+
+    expect($keys)->not->toBeEmpty()
+        ->and(array_diff_key($keys, dutchTranslations()))->toBe([]);
+});
+
 test('the Dutch translations are filled in', function () {
     expect(array_filter(dutchTranslations(), fn (string $translation): bool => trim($translation) === ''))->toBe([]);
 });
