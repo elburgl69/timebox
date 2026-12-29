@@ -273,12 +273,16 @@ function deleteTimeboxItem(): void {
 </script>
 
 <template>
+    <!-- Full screen on a phone; a card of its own width on larger screens. -->
     <q-dialog
         v-model="isOpen"
+        :maximized="$q.screen.xs"
         data-test="focus-item-dialog"
         @hide="emit('hide')"
     >
-        <q-card style="width: 560px; max-width: 92vw">
+        <q-card
+            :style="$q.screen.xs ? undefined : 'width: 560px; max-width: 92vw'"
+        >
             <q-card-section>
                 <div class="text-h6">
                     {{

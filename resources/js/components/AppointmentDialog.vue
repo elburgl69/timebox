@@ -115,8 +115,16 @@ function deleteAppointment(): void {
 </script>
 
 <template>
-    <q-dialog v-model="isOpen" data-test="appointment-dialog">
-        <q-card v-if="appointment" style="width: 480px; max-width: 92vw">
+    <!-- Full screen on a phone; a card of its own width on larger screens. -->
+    <q-dialog
+        v-model="isOpen"
+        :maximized="$q.screen.xs"
+        data-test="appointment-dialog"
+    >
+        <q-card
+            v-if="appointment"
+            :style="$q.screen.xs ? undefined : 'width: 480px; max-width: 92vw'"
+        >
             <q-card-section class="row items-start no-wrap q-gutter-x-md">
                 <q-icon
                     name="event"

@@ -10,7 +10,7 @@ Timebox helps you turn the things you need to focus on into blocks of time in yo
 - **Time boxes** are the slots in your calendar where you actually work on them. You make one by dragging a focus item onto the calendar.
 - **Your Outlook appointments** can appear next to your time boxes, so you see all your commitments in one place.
 
-Timebox is available in Dutch and English. You switch languages with the flag in the header.
+Timebox is available in Dutch and English. You switch languages with the flag in the header, or on a phone in your user menu.
 
 ---
 
@@ -50,16 +50,16 @@ Timebox is built around this routine. The sections below show how.
 
 The calendar is the home page: the **Timebox** logo in the header always brings you back to it.
 
-- It shows 1 to 7 consecutive days. You set the number of days under Settings → Timebox.
+- It shows 1 to 7 consecutive days. You set the number of days under Settings → Timebox. A smaller screen shows fewer: a phone 1 day, a tablet at most 3.
 - Hours outside your work day, and days that aren't work days, are greyed out. You can still plan in them.
 - **Moving through time:**
   - pick a day in the month calendar in the side panel;
   - use the arrows and **Today** in the toolbar;
   - or scroll sideways or swipe over the calendar to move day by day.
-- **Making a time box:** drag a focus item from the side panel onto the calendar. You can also select a block of free time to create a new focus item with a time box for that block.
+- **Making a time box:** drag a focus item from the side panel onto the calendar. On a phone or tablet the side panel slides over the calendar, and steps aside as soon as you drag a focus item out of it. You can also select a block of free time to create a new focus item with a time box for that block.
 - **Changing a time box:**
   - drag it to move it, or pull its bottom edge to make it longer or shorter;
-  - double-click it to edit its focus item or to delete the time box.
+  - double-click it (on a phone or tablet: tap it) to edit its focus item or to delete the time box.
 
 #### How long a dropped time box lasts
 

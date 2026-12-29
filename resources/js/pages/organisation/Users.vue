@@ -266,7 +266,7 @@ function confirmRevoke(invitation: OrganisationInvitation): void {
         <div class="row items-center q-gutter-sm q-mb-md">
             <Heading
                 variant="small"
-                class="col"
+                class="col-12 col-sm"
                 :title="organisation.name"
                 :description="seatsLabel"
             />
@@ -298,6 +298,7 @@ function confirmRevoke(invitation: OrganisationInvitation): void {
         <q-table
             flat
             bordered
+            class="table-cards-on-phones"
             :title="__('Members')"
             :rows="members"
             :columns="memberColumns"
@@ -306,8 +307,14 @@ function confirmRevoke(invitation: OrganisationInvitation): void {
             hide-pagination
             data-test="members"
         >
+            <!-- The cells without a slot of their own, with their column's name for the cards on a phone. -->
+            <template #body-cell="cell">
+                <q-td :props="cell" :data-label="cell.col.label">
+                    {{ cell.value }}
+                </q-td>
+            </template>
             <template #body-cell-name="cell">
-                <q-td :props="cell">
+                <q-td :props="cell" :data-label="cell.col.label">
                     {{ cell.row.name }}
                     <q-badge
                         v-if="cell.row.isMe"
@@ -319,7 +326,7 @@ function confirmRevoke(invitation: OrganisationInvitation): void {
                 </q-td>
             </template>
             <template #body-cell-isAdmin="cell">
-                <q-td :props="cell">
+                <q-td :props="cell" :data-label="cell.col.label">
                     <q-toggle
                         :model-value="cell.row.isAdmin"
                         color="primary"
@@ -337,7 +344,7 @@ function confirmRevoke(invitation: OrganisationInvitation): void {
                 </q-td>
             </template>
             <template #body-cell-canCreateGroups="cell">
-                <q-td :props="cell">
+                <q-td :props="cell" :data-label="cell.col.label">
                     <div class="inline-block">
                         <q-toggle
                             :model-value="
@@ -367,7 +374,7 @@ function confirmRevoke(invitation: OrganisationInvitation): void {
                 </q-td>
             </template>
             <template #body-cell-canInviteOutsiders="cell">
-                <q-td :props="cell">
+                <q-td :props="cell" :data-label="cell.col.label">
                     <div class="inline-block">
                         <q-toggle
                             :model-value="
@@ -398,7 +405,7 @@ function confirmRevoke(invitation: OrganisationInvitation): void {
                 </q-td>
             </template>
             <template #body-cell-actions="cell">
-                <q-td :props="cell">
+                <q-td :props="cell" :data-label="cell.col.label">
                     <q-btn
                         flat
                         round
@@ -425,7 +432,7 @@ function confirmRevoke(invitation: OrganisationInvitation): void {
             v-if="invitations.length"
             flat
             bordered
-            class="q-mt-lg"
+            class="q-mt-lg table-cards-on-phones"
             :title="__('Invitations')"
             :rows="invitations"
             :columns="invitationColumns"
@@ -434,13 +441,19 @@ function confirmRevoke(invitation: OrganisationInvitation): void {
             hide-pagination
             data-test="invitations"
         >
+            <!-- The cells without a slot of their own, with their column's name for the cards on a phone. -->
+            <template #body-cell="cell">
+                <q-td :props="cell" :data-label="cell.col.label">
+                    {{ cell.value }}
+                </q-td>
+            </template>
             <template #body-cell-role="cell">
-                <q-td :props="cell">
+                <q-td :props="cell" :data-label="cell.col.label">
                     {{ cell.row.isAdmin ? __('Administrator') : __('Member') }}
                 </q-td>
             </template>
             <template #body-cell-expiresAt="cell">
-                <q-td :props="cell">
+                <q-td :props="cell" :data-label="cell.col.label">
                     <q-badge
                         v-if="cell.row.isExpired"
                         color="warning"
@@ -450,7 +463,7 @@ function confirmRevoke(invitation: OrganisationInvitation): void {
                 </q-td>
             </template>
             <template #body-cell-actions="cell">
-                <q-td :props="cell">
+                <q-td :props="cell" :data-label="cell.col.label">
                     <q-btn
                         flat
                         round

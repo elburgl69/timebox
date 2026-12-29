@@ -18,7 +18,11 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+use App\Models\FocusItem;
+use App\Models\TimeboxCalendar;
+use App\Models\TimeboxItem;
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Vite;
 use Pest\Browser\Api\On;
@@ -119,6 +123,31 @@ function logInThroughTheForm(PendingAwaitablePage|On $page, User $user): void
         ->press('@login-button');
 
     expect(waitUntil($page, "location.pathname === '/calendar'"))->toBeTrue();
+}
+
+/**
+ * Plan a time box from ten to eleven on the given day, for a new focus item of the user with the same title.
+ */
+function planTimebox(User $user, string $title, CarbonInterface $day): void
+{
+    $focusItem = FocusItem::factory()->create(['creating_user_id' => $user->id, 'title' => $title]);
+
+    TimeboxItem::factory()
+        ->for(TimeboxCalendar::query()->firstOrCreate(['user_id' => $user->id]))
+        ->create([
+            'focus_item_id' => $focusItem->id,
+            'title' => $title,
+            'starts_at' => $day->copy()->setTime(10, 0),
+            'ends_at' => $day->copy()->setTime(11, 0),
+        ]);
+}
+
+/**
+ * A JavaScript expression: whether the calendar shows the given text.
+ */
+function calendarShows(string $text): string
+{
+    return "document.querySelector('[data-test=calendar-body]')?.innerText.includes(".json_encode($text).')';
 }
 
 /**

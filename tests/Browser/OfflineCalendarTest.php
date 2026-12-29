@@ -18,40 +18,11 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-use App\Models\FocusItem;
-use App\Models\TimeboxCalendar;
-use App\Models\TimeboxItem;
 use App\Models\User;
 use App\Support\CalendarWindow;
-use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\Auth;
 use Pest\Browser\Api\On;
 use Pest\Browser\Api\PendingAwaitablePage;
-
-/**
- * Plan a time box from ten to eleven on the given day, for a new focus item of the user with the same title.
- */
-function planTimebox(User $user, string $title, CarbonInterface $day): void
-{
-    $focusItem = FocusItem::factory()->create(['creating_user_id' => $user->id, 'title' => $title]);
-
-    TimeboxItem::factory()
-        ->for(TimeboxCalendar::query()->firstOrCreate(['user_id' => $user->id]))
-        ->create([
-            'focus_item_id' => $focusItem->id,
-            'title' => $title,
-            'starts_at' => $day->copy()->setTime(10, 0),
-            'ends_at' => $day->copy()->setTime(11, 0),
-        ]);
-}
-
-/**
- * A JavaScript expression: whether the calendar shows the given text.
- */
-function calendarShows(string $text): string
-{
-    return "document.querySelector('[data-test=calendar-body]')?.innerText.includes(".json_encode($text).')';
-}
 
 /**
  * Wait until the service worker runs, then open the calendar once more, through the worker, which keeps the page and
@@ -100,7 +71,7 @@ test('offline, the calendar opened last still shows, marked as offline and witho
 test('days paged to before can be paged to again offline', function () {
     $user = User::factory()->create();
     planTimebox($user, 'Quarterly report', today());
-    planTimebox($user, 'Annual plan', CalendarWindow::from(today(), $user->timeboxSettings())->nextStart());
+    planTimebox($user, 'Annual plan', CalendarWindow::from(today(), $user->timeboxSettings())->end());
 
     $page = visit('/login');
     logInThroughTheForm($page, $user);
@@ -123,7 +94,7 @@ test('days paged to before can be paged to again offline', function () {
 test("when the server can't be reached, days kept from before show, marked as not up to date, until it answers again", function () {
     $user = User::factory()->create();
     planTimebox($user, 'Quarterly report', today());
-    planTimebox($user, 'Annual plan', CalendarWindow::from(today(), $user->timeboxSettings())->nextStart());
+    planTimebox($user, 'Annual plan', CalendarWindow::from(today(), $user->timeboxSettings())->end());
 
     $page = visit('/login');
     logInThroughTheForm($page, $user);

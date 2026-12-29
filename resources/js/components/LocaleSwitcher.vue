@@ -17,15 +17,14 @@
 -->
 
 <script setup lang="ts">
-import { router, usePage } from '@inertiajs/vue3';
+import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
-import LocaleController from '@/actions/App/Http/Controllers/LocaleController';
 import LocaleFlag from '@/components/LocaleFlag.vue';
-import type { LocaleCode } from '@/lib/i18n';
+import LocaleOptions from '@/components/LocaleOptions.vue';
 
 /**
  * The language switcher: shows the current language's flag, and opens a menu
- * with each language's flag and name. The server remembers the choice.
+ * with each language's flag and name (LocaleOptions).
  */
 const page = usePage();
 
@@ -34,20 +33,6 @@ const current = computed(
         page.props.locales.find(({ code }) => code === page.props.locale) ??
         page.props.locales[0],
 );
-
-/**
- * Switch to the chosen language; the server stores it for the user and in a cookie. Choosing the current
- * language does nothing.
- */
-function choose(code: LocaleCode): void {
-    if (code !== page.props.locale) {
-        router.put(
-            LocaleController(),
-            { locale: code },
-            { preserveScroll: true, preserveState: true },
-        );
-    }
-}
 </script>
 
 <template>
@@ -62,26 +47,7 @@ function choose(code: LocaleCode): void {
         <q-tooltip>{{ current.label }}</q-tooltip>
 
         <q-menu anchor="bottom right" self="top right">
-            <q-list style="min-width: 168px">
-                <q-item
-                    v-for="option in page.props.locales"
-                    :key="option.code"
-                    v-close-popup
-                    clickable
-                    :active="option.code === current.code"
-                    active-class="text-primary"
-                    :data-test="`locale-option-${option.code}`"
-                    @click="choose(option.code)"
-                >
-                    <q-item-section avatar style="min-width: 32px">
-                        <LocaleFlag :locale="option.code" />
-                    </q-item-section>
-                    <q-item-section>{{ option.label }}</q-item-section>
-                    <q-item-section v-if="option.code === current.code" side>
-                        <q-icon name="check" color="primary" size="xs" />
-                    </q-item-section>
-                </q-item>
-            </q-list>
+            <LocaleOptions compact style="min-width: 168px" />
         </q-menu>
     </q-btn>
 </template>

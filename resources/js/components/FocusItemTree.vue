@@ -19,8 +19,9 @@
 <script setup lang="ts">
 import { Draggable } from '@fullcalendar/vue3/interaction';
 import { router } from '@inertiajs/vue3';
-import { Notify } from 'quasar';
+import { Notify, useQuasar } from 'quasar';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { useAppDrawer } from '@/composables/useAppDrawer';
 import { useOffline } from '@/composables/useOffline';
 import {
     dropAtEnd,
@@ -210,6 +211,25 @@ function dropTargetAt(pointer: DragPointer): DropTarget | null {
  */
 let draggable: Draggable | null = null;
 const { isReadOnly } = useOffline();
+const $q = useQuasar();
+const { stepAside } = useAppDrawer();
+
+/**
+ * On a narrow screen the drawer slides over the calendar: once a dragged focus item leaves it, the drawer closes, so
+ * the item can be dropped anywhere in the calendar. Within the drawer the drag still moves it in the list.
+ * FullCalendar keeps following the drag, also a touch drag, whose element only moves off the screen.
+ */
+function stepAsideWhenLeavingTheDrawer(pointer: DragPointer): void {
+    const drawer = list.value?.closest('.q-drawer');
+
+    if (
+        $q.screen.lt.md &&
+        drawer &&
+        pointer.pageX - window.scrollX > drawer.getBoundingClientRect().right
+    ) {
+        stepAside();
+    }
+}
 
 /**
  * Follow a drag of the list's items: mark where the dragged focus item would land, and move it there when it is
@@ -221,6 +241,7 @@ function listenForMoves(dragging: Draggable['dragging']): void {
     });
     dragging.emitter.on('dragmove', (pointer: DragPointer) => {
         drop.value = dropTargetAt(pointer);
+        stepAsideWhenLeavingTheDrawer(pointer);
     });
     dragging.emitter.on('pointerup', () => {
         const dragged = rows.value.find((row) => row.id === draggedId);

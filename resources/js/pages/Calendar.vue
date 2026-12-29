@@ -25,7 +25,12 @@ import FocusItemDialog from '@/components/FocusItemDialog.vue';
 import FocusItemTree from '@/components/FocusItemTree.vue';
 import TimeboxCalendar from '@/components/TimeboxCalendar.vue';
 import { useOffline } from '@/composables/useOffline';
-import { hasStarted, visitCalendarDate } from '@/lib/calendar';
+import {
+    daysFrom,
+    daysThatFit,
+    hasStarted,
+    visitCalendarDate,
+} from '@/lib/calendar';
 import { __, translatable } from '@/lib/i18n';
 import { calendar as calendarPage } from '@/routes';
 import {
@@ -64,6 +69,7 @@ const props = defineProps<{
     appointments?: AppointmentsStatus;
 }>();
 
+const $q = useQuasar();
 const { isOffline, isReadOnly } = useOffline();
 
 /**
@@ -100,6 +106,7 @@ defineOptions({
             title: translatable('Calendar'),
             icon: 'calendar_month',
         },
+        fillHeight: true,
     },
 });
 
@@ -151,9 +158,22 @@ function createFocusItem(): void {
     openDialog({});
 }
 
+/**
+ * How many of the loaded days the calendar shows: as many as fit the screen (1 on a phone, 3 on a tablet), never more
+ * than the user's setting. It follows the screen at once, when the window is resized or a phone turned.
+ */
+const visibleDayCount = computed(() =>
+    Math.min(props.calendar.dayCount, daysThatFit($q.screen)),
+);
+
 /** The days the main calendar shows, as YYYY/MM/DD (QDate's event format). */
 const visibleDays = computed(
-    () => new Set(props.calendar.days.map((day) => day.replaceAll('-', '/'))),
+    () =>
+        new Set(
+            daysFrom(props.calendar.start, visibleDayCount.value).map((day) =>
+                day.replaceAll('-', '/'),
+            ),
+        ),
 );
 
 /** Mark the days the main calendar shows in the month calendar. */
@@ -167,8 +187,6 @@ function pickDate(date: string | null): void {
         visitCalendarDate(date);
     }
 }
-
-const $q = useQuasar();
 
 /** The checkbox ticks a focus item as finished (closed), or unticks it, which opens it again. */
 function setClosed(focusItem: FocusItemSummary, closed: boolean): void {
@@ -257,7 +275,7 @@ function confirmGiveBack(focusItem: FocusItemSummary): void {
 
 <template>
     <!-- One root element, so Inertia's shared props can be passed on without a Vue warning. -->
-    <div>
+    <div class="full-height">
         <Head :title="__('Calendar')" />
 
         <Teleport defer to="#app-drawer-panel">
@@ -332,6 +350,7 @@ function confirmGiveBack(focusItem: FocusItemSummary): void {
             <TimeboxCalendar
                 ref="calendarRef"
                 :calendar="calendar"
+                :visible-day-count="visibleDayCount"
                 :timebox-items="timeboxItems"
                 :appointments="appointments"
                 @select="createForSelection"
@@ -371,9 +390,9 @@ function confirmGiveBack(focusItem: FocusItemSummary): void {
     }
 }
 
-/* Fill the page: viewport minus the header (50px toolbar + 1px border) and q-page's 16px padding. */
+/* Fill the page, which is as high as the window below the header (the layout's fillHeight). */
 .calendar-main {
-    height: calc(100vh - 51px - 32px);
+    height: 100%;
     overflow: hidden;
 }
 </style>

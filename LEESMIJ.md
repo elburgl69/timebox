@@ -10,7 +10,7 @@ Met Timebox maak je van de dingen waarop je je wilt richten blokken tijd in je a
 - **Tijdblokken** zijn de momenten in je agenda waarop je er echt aan werkt. Je maakt er een door een focusitem naar de agenda te slepen.
 - **Je Outlook-afspraken** kunnen naast je tijdblokken staan, zodat je al je verplichtingen op één plek ziet.
 
-Timebox is er in het Nederlands en het Engels. Je wisselt van taal met de vlag in de kopbalk.
+Timebox is er in het Nederlands en het Engels. Je wisselt van taal met de vlag in de kopbalk, of op een telefoon in je gebruikersmenu.
 
 De schermafbeeldingen in dit document zijn van de Engelse versie van de app. Tussen haakjes staat steeds de naam die je in het Engels ziet.
 
@@ -52,16 +52,16 @@ Timebox is rond dit ritme gebouwd. De volgende hoofdstukken laten zien hoe.
 
 De agenda is de startpagina: het **Timebox**-logo in de kopbalk brengt je er altijd naar terug.
 
-- Hij toont 1 tot 7 opeenvolgende dagen. Het aantal dagen stel je in onder Instellingen → Timebox.
+- Hij toont 1 tot 7 opeenvolgende dagen. Het aantal dagen stel je in onder Instellingen → Timebox. Een kleiner scherm toont er minder: een telefoon 1 dag, een tablet hooguit 3.
 - Uren buiten je werkdag, en dagen die geen werkdag zijn, zijn grijs. Je kunt er wel in plannen.
 - **Door de tijd bewegen:**
   - kies een dag in de maandkalender in het zijpaneel;
   - gebruik de pijlen en **Vandaag** (Today) in de werkbalk;
   - of scrol zijwaarts of veeg over de agenda om dag voor dag te verschuiven.
-- **Een tijdblok maken:** sleep een focusitem uit het zijpaneel naar de agenda. Je kunt ook een stuk vrije tijd selecteren om een nieuw focusitem te maken met een tijdblok voor dat stuk.
+- **Een tijdblok maken:** sleep een focusitem uit het zijpaneel naar de agenda. Op een telefoon of tablet schuift het zijpaneel over de agenda, en het gaat opzij zodra je een focusitem eruit sleept. Je kunt ook een stuk vrije tijd selecteren om een nieuw focusitem te maken met een tijdblok voor dat stuk.
 - **Een tijdblok wijzigen:**
   - sleep het om het te verplaatsen, of trek aan de onderrand om het langer of korter te maken;
-  - dubbelklik erop om het focusitem te bewerken of het tijdblok te verwijderen.
+  - dubbelklik erop (op een telefoon of tablet: tik erop) om het focusitem te bewerken of het tijdblok te verwijderen.
 
 #### Hoe lang een gesleept tijdblok duurt
 

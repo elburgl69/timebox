@@ -20,9 +20,8 @@
 import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import Heading from '@/components/Heading.vue';
-import { useCurrentUrl } from '@/composables/useCurrentUrl';
+import SectionNav from '@/components/SectionNav.vue';
 import { translatable } from '@/lib/i18n';
-import { toUrl, visitLink } from '@/lib/utils';
 import { edit as editAppearance } from '@/routes/appearance';
 import { edit as editApplication } from '@/routes/application-settings';
 import { edit as editCalendars } from '@/routes/calendar-connections';
@@ -75,8 +74,6 @@ const sidebarNavItems = computed<NavItem[]>(() => [
           ]
         : []),
 ]);
-
-const { isCurrentOrParentUrl } = useCurrentUrl();
 </script>
 
 <template>
@@ -88,27 +85,12 @@ const { isCurrentOrParentUrl } = useCurrentUrl();
             "
         />
 
-        <div class="row q-col-gutter-xl">
-            <nav class="col-12 col-md-auto" :aria-label="__('Settings')">
-                <q-list dense style="min-width: 192px">
-                    <q-item
-                        v-for="item in sidebarNavItems"
-                        :key="toUrl(item.href)"
-                        clickable
-                        tag="a"
-                        :href="toUrl(item.href)"
-                        :active="isCurrentOrParentUrl(item.href)"
-                        active-class="bg-primary text-white"
-                        class="rounded-borders q-mb-xs"
-                        @click="(event: Event) => visitLink(event, item.href)"
-                    >
-                        <q-item-section avatar style="min-width: 36px">
-                            <q-icon :name="item.icon" size="xs" />
-                        </q-item-section>
-                        <q-item-section>{{ __(item.title) }}</q-item-section>
-                    </q-item>
-                </q-list>
-            </nav>
+        <div class="row q-col-gutter-x-xl q-col-gutter-y-md">
+            <SectionNav
+                class="col-12 col-md-auto"
+                :items="sidebarNavItems"
+                :label="__('Settings')"
+            />
 
             <section class="col-12 col-md" style="max-width: 640px">
                 <div class="column q-gutter-y-xl">
