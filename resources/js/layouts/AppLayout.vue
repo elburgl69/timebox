@@ -23,8 +23,10 @@ import { computed, ref, watch } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import DelegatedFocusItemsDialog from '@/components/DelegatedFocusItemsDialog.vue';
 import LocaleSwitcher from '@/components/LocaleSwitcher.vue';
+import OfflineIndicator from '@/components/OfflineIndicator.vue';
 import UserInfo from '@/components/UserInfo.vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
+import { clearOfflineCalendar, useOffline } from '@/composables/useOffline';
 import { usePwa } from '@/composables/usePwa';
 import { translatable } from '@/lib/i18n';
 import { toUrl, visitLink } from '@/lib/utils';
@@ -90,22 +92,24 @@ const pendingInvitationCount = computed(
 /**
  * Focus items others delegated to the user wait in a popup until they accept or decline them. The badge opens
  * it; on the calendar it opens by itself when more are waiting than when it last did (kept for the browser
- * session), so closing it doesn't bring it back on every visit, but a new delegation does.
+ * session), so closing it doesn't bring it back on every visit, but a new delegation does. Not while the app is
+ * read-only offline: it opens once the connection is back.
  */
 const pendingFocusItemCount = computed(
     () => page.props.auth.pendingFocusItemCount,
 );
 const isDelegatedDialogOpen = ref(false);
 const DELEGATIONS_SEEN_KEY = 'delegated-focus-items-seen';
+const { isReadOnly } = useOffline();
 
 watch(
-    [pendingFocusItemCount, () => page.component],
-    ([count, component]) => {
+    [pendingFocusItemCount, () => page.component, isReadOnly],
+    ([count, component, readOnly]) => {
         const seen = Number(sessionStorage.getItem(DELEGATIONS_SEEN_KEY) ?? 0);
 
         if (count < seen) {
             sessionStorage.setItem(DELEGATIONS_SEEN_KEY, String(count));
-        } else if (count > seen && component === 'Calendar') {
+        } else if (count > seen && component === 'Calendar' && !readOnly) {
             sessionStorage.setItem(DELEGATIONS_SEEN_KEY, String(count));
             isDelegatedDialogOpen.value = true;
         }
@@ -147,9 +151,11 @@ function toggleDrawer(): void {
 }
 
 /**
- * Log out, after emptying Inertia's cache of prefetched pages, so none of the user's pages can show afterwards.
+ * Log out, after emptying Inertia's cache of prefetched pages and the calendar kept for offline use, so none of the
+ * user's pages can show afterwards. The calendar is emptied first, so that also happens offline.
  */
 function handleLogout(): void {
+    void clearOfflineCalendar();
     router.flushAll();
     router.visit(logout());
 }
@@ -251,6 +257,7 @@ function handleLogout(): void {
 
                 <q-space />
 
+                <OfflineIndicator class="q-mr-xs" />
                 <q-btn
                     v-if="pendingFocusItemCount > 0"
                     flat

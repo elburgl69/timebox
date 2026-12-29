@@ -22,6 +22,7 @@ import '@quasar/extras/material-icons/material-icons.css';
 import {
     AddressbarColor,
     AppNetwork,
+    AppVisibility,
     Dark,
     Dialog,
     Notify,
@@ -30,6 +31,7 @@ import {
 import 'quasar/src/css/index.sass';
 import '../css/app.scss';
 import { initializeTheme } from '@/composables/useAppearance';
+import { initializeOffline } from '@/composables/useOffline';
 import { initializePwa } from '@/composables/usePwa';
 import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
@@ -68,7 +70,14 @@ createInertiaApp({
      */
     withApp: (app, { page }) => {
         app.use(Quasar, {
-            plugins: { AddressbarColor, AppNetwork, Dark, Dialog, Notify },
+            plugins: {
+                AddressbarColor,
+                AppNetwork,
+                AppVisibility,
+                Dark,
+                Dialog,
+                Notify,
+            },
             config: {
                 notify: { position: 'top-right', timeout: 4000 },
             },
@@ -91,6 +100,9 @@ initializeFlashToast();
 
 // Say so when the server can't be reached, instead of a visit failing silently...
 initializeNetworkErrorToast();
+
+// Read-only offline: whether a page shows a copy the service worker kept, and whose calendar it keeps...
+initializeOffline();
 
 // Make Timebox an installable app in production builds (see resources/js/service-worker)...
 initializePwa();

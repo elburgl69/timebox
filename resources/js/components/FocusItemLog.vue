@@ -20,9 +20,12 @@
 import { useHttp } from '@inertiajs/vue3';
 import { date, Notify } from 'quasar';
 import { computed, ref, watch } from 'vue';
+import ConnectionNeeded from '@/components/ConnectionNeeded.vue';
 import DateTimeInput from '@/components/DateTimeInput.vue';
+import { useOffline } from '@/composables/useOffline';
 import { formatDuration, formatMoment } from '@/lib/calendar';
 import { __ } from '@/lib/i18n';
+import { notifyNetworkError } from '@/lib/networkErrorToast';
 import { index, store } from '@/routes/focus-log-entries';
 import type { FocusLog, FocusLogEntry } from '@/types';
 
@@ -39,6 +42,10 @@ const props = defineProps<{
 
 const log = ref<FocusLog | null>(null);
 const loader = useHttp();
+/** Whether the entries couldn't be loaded for want of a connection. */
+const loadFailed = ref(false);
+/** Offline, or showing a copy kept for offline use: the entries can be read, but none added. */
+const { isOffline, isReadOnly } = useOffline();
 
 const form = useHttp({
     logged_at: '' as string | null,
@@ -76,32 +83,46 @@ function failed(): void {
     });
 }
 
-watch(
-    () => props.focusItemId,
-    (id) => {
-        log.value = null;
-        loader
-            .submit(index(id), {
-                onSuccess: (response) => {
-                    log.value = response as FocusLog;
-                    resetForm();
-                },
-                onHttpException: () => {
-                    failed();
+/** Load the focus item's log; without a connection, say so instead. */
+function load(): void {
+    log.value = null;
+    loadFailed.value = false;
+    loader
+        .submit(index(props.focusItemId), {
+            onSuccess: (response) => {
+                log.value = response as FocusLog;
+                resetForm();
+            },
+            onHttpException: () => {
+                failed();
 
-                    return false;
-                },
-            })
-            .catch(() => {});
-    },
-    { immediate: true },
-);
+                return false;
+            },
+            onNetworkError: () => {
+                loadFailed.value = true;
+            },
+        })
+        .catch(() => {});
+}
+
+watch(() => props.focusItemId, load, { immediate: true });
+
+// Back online: load what couldn't be loaded.
+watch(isOffline, (offline) => {
+    if (!offline && loadFailed.value) {
+        load();
+    }
+});
 
 /**
  * Save the form as a new log entry, show it at the top of the list and empty the form for the next one. The
  * dialog stays open.
  */
 function addEntry(): void {
+    if (isReadOnly.value) {
+        return;
+    }
+
     form.submit(store(props.focusItemId), {
         onSuccess: (response) => {
             log.value?.entries.unshift(response as FocusLogEntry);
@@ -112,13 +133,16 @@ function addEntry(): void {
 
             return false;
         },
+        onNetworkError: notifyNetworkError,
     }).catch(() => {});
 }
 </script>
 
 <template>
     <div class="q-gutter-y-md" data-test="focus-item-log">
-        <div v-if="!log" class="q-gutter-y-sm">
+        <ConnectionNeeded v-if="loadFailed" @retry="load" />
+
+        <div v-else-if="!log" class="q-gutter-y-sm">
             <q-skeleton type="QInput" />
             <q-skeleton type="text" />
             <q-skeleton type="text" />
@@ -159,6 +183,7 @@ function addEntry(): void {
                         icon="add"
                         :label="__('Add to log')"
                         data-test="focus-log-add"
+                        :disable="isReadOnly"
                         :loading="form.processing"
                     />
                 </div>

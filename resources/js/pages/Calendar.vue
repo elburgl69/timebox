@@ -19,11 +19,12 @@
 <script setup lang="ts">
 import { Head, router, usePoll } from '@inertiajs/vue3';
 import { Notify, useQuasar } from 'quasar';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import AppointmentDialog from '@/components/AppointmentDialog.vue';
 import FocusItemDialog from '@/components/FocusItemDialog.vue';
 import FocusItemTree from '@/components/FocusItemTree.vue';
 import TimeboxCalendar from '@/components/TimeboxCalendar.vue';
+import { useOffline } from '@/composables/useOffline';
 import { hasStarted, visitCalendarDate } from '@/lib/calendar';
 import { __, translatable } from '@/lib/i18n';
 import { calendar as calendarPage } from '@/routes';
@@ -63,8 +64,19 @@ const props = defineProps<{
     appointments?: AppointmentsStatus;
 }>();
 
-/** Fetch the Outlook appointments again every 5 minutes, to pick up changes made in Outlook. */
-usePoll(5 * 60 * 1000, { only: ['appointments'] });
+const { isOffline, isReadOnly } = useOffline();
+
+/**
+ * Fetch the Outlook appointments again every 5 minutes, to pick up changes made in Outlook. Not while offline:
+ * the whole page is fetched again when the network is back (useOffline()).
+ */
+const { start: startPolling, stop: stopPolling } = usePoll(
+    5 * 60 * 1000,
+    { only: ['appointments'] },
+    { autoStart: !isOffline.value },
+);
+
+watch(isOffline, (offline) => (offline ? stopPolling() : startPolling()));
 
 /** The Outlook appointment shown in the appointment dialog. */
 const selectedAppointment = ref<Appointment | null>(null);
@@ -277,6 +289,7 @@ function confirmGiveBack(focusItem: FocusItemSummary): void {
                         size="sm"
                         color="primary"
                         icon="add"
+                        :disable="isReadOnly"
                         :aria-label="__('New focus item')"
                         data-test="focus-item-new"
                         @click="createFocusItem"

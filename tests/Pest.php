@@ -18,7 +18,11 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Vite;
+use Pest\Browser\Api\On;
+use Pest\Browser\Api\PendingAwaitablePage;
 use Tests\TestCase;
 
 /*
@@ -40,6 +44,14 @@ pest()->extend(TestCase::class)
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->group('browser')
+    ->beforeEach(function () {
+        if (! is_file(public_path('build/sw.js'))) {
+            $this->markTestSkipped('There is no production build: run `npm run build` first, or `composer test:browser`.');
+        }
+
+        // The service worker only exists in the production build, so use it also while the Vite dev server runs.
+        Vite::useHotFile(storage_path('framework/testing/no-vite-dev-server'));
+    })
     ->in('Browser');
 
 // A service worker installing on a slow CI runner can take longer than the plugin's five seconds.
@@ -70,6 +82,44 @@ expect()->extend('toBeOne', function () {
 | global functions to help you to reduce the number of lines of code in your test files.
 |
 */
+
+/**
+ * Browser tests: evaluate a JavaScript expression in the page until it gives something truthy, for at most nine
+ * seconds (within the browser plugin's limit for a script, ten seconds above), and return that, or null. Inertia's
+ * visits and the service worker's start-up finish after the browser's own load events.
+ */
+function waitUntil(PendingAwaitablePage|On $page, string $expression): mixed
+{
+    return $page->script(<<<JS
+        async () => {
+            const deadline = Date.now() + 9000;
+
+            while (Date.now() < deadline) {
+                const value = await ({$expression});
+
+                if (value) {
+                    return value;
+                }
+
+                await new Promise((resolve) => setTimeout(resolve, 100));
+            }
+
+            return null;
+        }
+        JS);
+}
+
+/**
+ * Browser tests: log in through the login page the browser shows, and wait for the calendar.
+ */
+function logInThroughTheForm(PendingAwaitablePage|On $page, User $user): void
+{
+    $page->fill('input[type=email]', $user->email)
+        ->fill('input[type=password]', 'password')
+        ->press('@login-button');
+
+    expect(waitUntil($page, "location.pathname === '/calendar'"))->toBeTrue();
+}
 
 /**
  * Configure the Microsoft app, so the Outlook integration is switched on.

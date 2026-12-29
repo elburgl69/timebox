@@ -21,6 +21,7 @@ import { Head, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import TextLink from '@/components/TextLink.vue';
+import { clearOfflineCalendar } from '@/composables/useOffline';
 import { __, translatable } from '@/lib/i18n';
 import { calendar, home, logout } from '@/routes';
 import {
@@ -87,10 +88,11 @@ function answer(accepting: boolean): void {
 }
 
 /**
- * Log out, so the user can log in with the invited email address. Inertia's cache of prefetched pages is
- * emptied first.
+ * Log out, so the user can log in with the invited email address. Inertia's cache of prefetched pages and the
+ * calendar kept for offline use are emptied first.
  */
 function signOut(): void {
+    void clearOfflineCalendar();
     router.flushAll();
     router.visit(logout());
 }

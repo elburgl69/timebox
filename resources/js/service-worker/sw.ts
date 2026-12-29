@@ -18,21 +18,31 @@
 
 /**
  * Timebox's service worker, which makes it an installable app (PWA). Vite builds it into public/build/sw.js, with
- * the list of files to precache in place of `self.__WB_MANIFEST`, and Laravel serves it at /sw.js
- * (ServiceWorkerController), so it controls every page of the site. The app registers it in usePwa().
+ * the list of files to precache in place of `self.__WB_MANIFEST`, and Laravel serves it at /sw.js (PwaController),
+ * so it controls every page of the site. The app registers it in usePwa().
  *
  * It precaches the built JavaScript, CSS and fonts, the offline page and the icons, and serves those from the
- * cache. Pages always come from the network: Laravel renders each one with the user's own data, so there is no
- * cached app shell (no `navigateFallback`). Only when the network fails does a page show the offline page.
+ * cache. Pages come from the network: Laravel renders each one with the user's own data, so there is no cached app
+ * shell (no `navigateFallback`). The calendar is the exception: the last answers for it are kept, so it can be
+ * read offline (calendarCache.ts). When the network fails, any other page shows the offline page.
  */
+import { CacheableResponsePlugin } from 'workbox-cacheable-response';
 import { clientsClaim } from 'workbox-core';
+import { ExpirationPlugin } from 'workbox-expiration';
 import {
     cleanupOutdatedCaches,
     matchPrecache,
     precacheAndRoute,
 } from 'workbox-precaching';
 import { NavigationRoute, registerRoute } from 'workbox-routing';
-import { NetworkOnly } from 'workbox-strategies';
+import { NetworkFirst, NetworkOnly } from 'workbox-strategies';
+import {
+    CALENDAR_CACHE,
+    CALENDAR_PATH,
+    COPY_HEADER,
+    COPY_META,
+    calendarCacheKey,
+} from './calendarCache';
 
 declare let self: ServiceWorkerGlobalScope;
 
@@ -48,22 +58,113 @@ self.addEventListener('message', (event) => {
 
 clientsClaim();
 
-// The browser starts loading a page while this worker starts up, instead of after it.
+// The browser starts loading a page while this worker starts up, instead of after it. A new version starts without
+// the calendar kept by the version before it, whose pages refer to that version's files.
 self.addEventListener('activate', (event) => {
     event.waitUntil(
-        self.registration.navigationPreload?.enable() ?? Promise.resolve(),
+        Promise.all([
+            self.registration.navigationPreload?.enable(),
+            caches.delete(CALENDAR_CACHE),
+        ]),
     );
 });
+
+/** The page that says the user is offline, for a page the network can't bring. */
+async function offlinePage(): Promise<Response> {
+    return (await matchPrecache('/offline')) ?? Response.error();
+}
+
+/**
+ * Mark an answer from the calendar cache as a copy, so the app shows it as one and doesn't offer changes
+ * (useOffline()): with a header on an Inertia answer, and with a meta tag in a page, whose headers it can't read.
+ */
+async function markAsCopy(cached: Response): Promise<Response> {
+    const headers = new Headers(cached.headers);
+    const init = {
+        status: cached.status,
+        statusText: cached.statusText,
+        headers,
+    };
+
+    headers.set(COPY_HEADER, 'true');
+
+    if (!headers.get('Content-Type')?.startsWith('text/html')) {
+        return new Response(cached.body, init);
+    }
+
+    // The page changes length.
+    headers.delete('Content-Length');
+
+    return new Response(
+        (await cached.text()).replace(
+            '<head>',
+            `<head><meta name="${COPY_META}" content="true">`,
+        ),
+        init,
+    );
+}
+
+/**
+ * The calendar stays readable offline. Its page and its Inertia visits come from the network, and each answer is
+ * kept for the next time the network fails: then the answer kept last for the same request takes its place, marked
+ * as a copy. Without one, the page shows the offline page and a visit fails, which the app reports.
+ *
+ * There is no time-out: a slow server, or a slow Outlook behind the deferred appointments, is waited for rather
+ * than replaced by an older copy. The app empties the cache when the user logs out (useOffline()).
+ */
+registerRoute(
+    ({ request, url }) =>
+        request.method === 'GET' &&
+        url.origin === self.location.origin &&
+        url.pathname === CALENDAR_PATH,
+    new NetworkFirst({
+        cacheName: CALENDAR_CACHE,
+        // The key tells the variants of an answer apart (calendarCacheKey()), so Inertia's Vary header doesn't apply.
+        matchOptions: { ignoreVary: true },
+        plugins: [
+            {
+                cacheKeyWillBeUsed: async ({ request }) =>
+                    calendarCacheKey(request),
+            },
+            // Only the calendar itself: not an error, Inertia's 409 for a new version, or the login page a redirect
+            // led to after the session ended.
+            new CacheableResponsePlugin({ statuses: [200] }),
+            {
+                cacheWillUpdate: async ({ response }) =>
+                    response.redirected ? null : response,
+            },
+            new ExpirationPlugin({
+                maxEntries: 50,
+                maxAgeSeconds: 14 * 24 * 60 * 60,
+                purgeOnQuotaError: true,
+            }),
+            {
+                cachedResponseWillBeUsed: async ({ cachedResponse }) =>
+                    cachedResponse ? markAsCopy(cachedResponse) : null,
+            },
+            {
+                handlerDidError: async ({ request }) =>
+                    request.headers.get('X-Inertia') === 'true'
+                        ? Response.error()
+                        : offlinePage(),
+            },
+        ],
+    }),
+);
+
+// A page can refer to files of a newer version that is installed, but waits for the user's Reload (usePwa()): its
+// precache already holds them, under their own addresses.
+registerRoute(
+    ({ url }) =>
+        url.origin === self.location.origin &&
+        url.pathname.startsWith('/build/assets/'),
+    async ({ request }) => (await caches.match(request)) ?? fetch(request),
+);
 
 registerRoute(
     new NavigationRoute(
         new NetworkOnly({
-            plugins: [
-                {
-                    handlerDidError: async () =>
-                        (await matchPrecache('/offline')) ?? Response.error(),
-                },
-            ],
+            plugins: [{ handlerDidError: offlinePage }],
         }),
     ),
 );

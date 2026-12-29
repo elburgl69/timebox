@@ -20,56 +20,6 @@
 
 use App\Models\User;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Vite;
-use Pest\Browser\Api\On;
-use Pest\Browser\Api\PendingAwaitablePage;
-
-/**
- * Evaluate a JavaScript expression in the page until it gives something truthy, for at most nine seconds (within the
- * browser plugin's limit for a script, ten seconds in Pest.php), and return that, or null. Inertia's visits and the
- * service worker's start-up finish after the browser's own load events.
- */
-function waitUntil(PendingAwaitablePage|On $page, string $expression): mixed
-{
-    return $page->script(<<<JS
-        async () => {
-            const deadline = Date.now() + 9000;
-
-            while (Date.now() < deadline) {
-                const value = await ({$expression});
-
-                if (value) {
-                    return value;
-                }
-
-                await new Promise((resolve) => setTimeout(resolve, 100));
-            }
-
-            return null;
-        }
-        JS);
-}
-
-/**
- * Log in through the login page the browser shows, and wait for the calendar.
- */
-function logInThroughTheForm(PendingAwaitablePage|On $page, User $user): void
-{
-    $page->fill('input[type=email]', $user->email)
-        ->fill('input[type=password]', 'password')
-        ->press('@login-button');
-
-    expect(waitUntil($page, "location.pathname === '/calendar'"))->toBeTrue();
-}
-
-beforeEach(function () {
-    if (! is_file(public_path('build/sw.js'))) {
-        $this->markTestSkipped('There is no production build: run `npm run build` first, or `composer test:browser`.');
-    }
-
-    // The service worker only exists in the production build, so use it also while the Vite dev server runs.
-    Vite::useHotFile(storage_path('framework/testing/no-vite-dev-server'));
-});
 
 test('the app can be installed: pages link a web app manifest with a name, a start page and icons that load', function () {
     $page = visit('/login');

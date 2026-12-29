@@ -21,6 +21,7 @@ import { router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, nextTick, ref, watch } from 'vue';
 import DateTimeInput from '@/components/DateTimeInput.vue';
 import FocusItemLog from '@/components/FocusItemLog.vue';
+import { useOffline } from '@/composables/useOffline';
 import { formatTimeRange, minutesBetween } from '@/lib/calendar';
 import { subtreeIds } from '@/lib/focusTree';
 import { __ } from '@/lib/i18n';
@@ -54,6 +55,9 @@ const emit = defineEmits<{
 
 /** Whether the dialog is open (v-model). */
 const isOpen = defineModel<boolean>({ required: true });
+
+/** Offline, or showing a copy kept for offline use: the focus item can be read, but not saved. */
+const { isReadOnly } = useOffline();
 
 const page = usePage();
 
@@ -201,9 +205,14 @@ const titleInput = ref<{ focus: () => void } | null>(null);
 
 /**
  * Save the focus item. "Save and add another" keeps the dialog open for the next new focus item, with the same
- * parent and assignee, to split a focus item up or hand out several in a row.
+ * parent and assignee, to split a focus item up or hand out several in a row. Not while read-only, also when Enter
+ * submits the form.
  */
 function save(addAnother = false): void {
+    if (isReadOnly.value) {
+        return;
+    }
+
     const timeboxFields = focusItem.value
         ? {}
         : selection.value
@@ -417,6 +426,7 @@ function deleteTimeboxItem(): void {
                         no-caps
                         color="negative"
                         icon="delete"
+                        :disable="isReadOnly"
                         :label="__('Delete time box')"
                         data-test="timebox-item-delete"
                         @click="isConfirmOpen = true"
@@ -430,6 +440,7 @@ function deleteTimeboxItem(): void {
                         color="primary"
                         :label="__('Save and add another')"
                         data-test="focus-item-save-another"
+                        :disable="isReadOnly"
                         :loading="form.processing"
                         @click="save(true)"
                     />
@@ -440,6 +451,7 @@ function deleteTimeboxItem(): void {
                         color="primary"
                         :label="focusItem ? __('Save') : __('Create')"
                         data-test="focus-item-save"
+                        :disable="isReadOnly"
                         :loading="form.processing"
                     />
                 </q-card-actions>
