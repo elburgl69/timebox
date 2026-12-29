@@ -131,6 +131,15 @@ You can install Timebox as an app on your phone, tablet or computer. It then ope
 
 When a new version of Timebox is available, it asks whether to reload.
 
+**On a phone** Timebox shows one day at a time, and the side panel with the month calendar and your focus items slides over the calendar. Tap a time box to open its focus item, which then fills the screen. Light or dark follows your device, or your choice under Settings → Appearance.
+
+<p>
+  <img src="documentation/screenshots/phone-calendar.png" width="190" alt="The calendar on a phone: one day with two time boxes">
+  <img src="documentation/screenshots/phone-side-panel.png" width="190" alt="The side panel on a phone: the month calendar and the focus item list">
+  <img src="documentation/screenshots/phone-focus-item.png" width="190" alt="A focus item opened with a tap on its time box, filling the screen">
+  <img src="documentation/screenshots/phone-dark-mode.png" width="190" alt="The calendar on a phone in dark mode">
+</p>
+
 **Without a connection** you can still read your calendar. Timebox keeps the calendar you opened recently on your device, with its time boxes, Outlook appointments and focus items, for up to 14 days. A chip at the top then says **Offline**, or **Not up to date** when the server can't be reached, and how old the data is, and nothing can be changed. When the connection is back, the calendar fetches its days again by itself. A focus item's log and the focus items delegated to you need a connection, and other pages say you're offline.
 
 **Log out on a shared device.** Logging out removes the kept calendar from the device. It is also removed as soon as Timebox sees that someone else is logged in or that your session has ended, but until then anyone using the device without a connection could read it.

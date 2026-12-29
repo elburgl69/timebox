@@ -133,6 +133,15 @@ Je kunt Timebox als app installeren op je telefoon, tablet of computer. Hij open
 
 Is er een nieuwe versie van Timebox, dan vraagt hij of je wilt herladen.
 
+**Op een telefoon** toont Timebox één dag tegelijk, en het zijpaneel met de maandkalender en je focusitems schuift over de agenda. Tik op een tijdblok om het focusitem te openen; dat vult dan het scherm. Licht of donker volgt je apparaat, of je keuze onder Instellingen → Weergave.
+
+<p>
+  <img src="documentation/screenshots/phone-calendar.png" width="190" alt="De agenda op een telefoon: één dag met twee tijdblokken">
+  <img src="documentation/screenshots/phone-side-panel.png" width="190" alt="Het zijpaneel op een telefoon: de maandkalender en de lijst met focusitems">
+  <img src="documentation/screenshots/phone-focus-item.png" width="190" alt="Een focusitem, geopend met een tik op het tijdblok, vult het scherm">
+  <img src="documentation/screenshots/phone-dark-mode.png" width="190" alt="De agenda op een telefoon in donkere weergave">
+</p>
+
 **Zonder verbinding** kun je je agenda nog lezen. Timebox bewaart de agenda die je onlangs hebt geopend op je apparaat, met de tijdblokken, Outlook-afspraken en focusitems, tot 14 dagen lang. Bovenin staat dan **Offline**, of **Niet actueel** als de server niet bereikbaar is, en hoe oud de gegevens zijn, en je kunt niets wijzigen. Is de verbinding terug, dan haalt de agenda zijn dagen vanzelf opnieuw op. Het logboek van een focusitem en de aan jou gedelegeerde focusitems hebben een verbinding nodig, en andere pagina's melden dat je offline bent.
 
 **Log uit op een gedeeld apparaat.** Uitloggen verwijdert de bewaarde agenda van het apparaat. Hij wordt ook verwijderd zodra Timebox ziet dat iemand anders is ingelogd of dat je sessie is afgelopen, maar tot dan kan iedereen die het apparaat zonder verbinding gebruikt hem lezen.
