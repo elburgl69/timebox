@@ -49,6 +49,33 @@ export function addDays(date: string, days: number): string {
     return moved.toISOString().slice(0, 10);
 }
 
+/**
+ * Consecutive days from a day.
+ *
+ * @param start - The first day, as YYYY-MM-DD.
+ * @param count - How many days.
+ * @returns The days as YYYY-MM-DD, in order.
+ */
+export function daysFrom(start: string, count: number): string[] {
+    return Array.from({ length: count }, (_, offset) => addDays(start, offset));
+}
+
+/**
+ * The most days that fit the screen side by side: 1 on a phone (narrower than 600px), 3 on a tablet (narrower than
+ * 1024px), otherwise all 7. The calendar shows this many of the user's days at most (Quasar's breakpoints).
+ *
+ * @param screen - Quasar's screen plugin, or anything with its `lt.sm` and `lt.md`.
+ */
+export function daysThatFit(screen: {
+    lt: { sm: boolean; md: boolean };
+}): number {
+    if (screen.lt.sm) {
+        return 1;
+    }
+
+    return screen.lt.md ? 3 : 7;
+}
+
 /** Fetch the Outlook appointments again, e.g. after a change or when asked to refresh. */
 export function reloadAppointments(): void {
     router.reload({ only: ['appointments'] });

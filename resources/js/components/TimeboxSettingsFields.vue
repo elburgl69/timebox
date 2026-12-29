@@ -201,6 +201,9 @@ function testId(name: string): string {
                         update('calendar_days', value ?? 1)
                 "
             />
+            <div class="text-caption text-muted">
+                {{ __('Phones show 1 day, tablets at most 3.') }}
+            </div>
             <div v-if="errors.calendar_days" class="text-caption text-negative">
                 {{ errors.calendar_days }}
             </div>

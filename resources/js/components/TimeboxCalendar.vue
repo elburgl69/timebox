@@ -21,11 +21,14 @@ import type {
     CalendarOptions,
     DateSelectInfo,
     DatesSetInfo,
+    DayHeaderInfo,
+    EventClickInfo,
     EventDisplayInfo,
     EventDropInfo,
     EventInput,
     EventReceiveInfo,
     EventResizeDoneInfo,
+    MountInfo,
 } from '@fullcalendar/vue3';
 import FullCalendar from '@fullcalendar/vue3';
 import interactionPlugin from '@fullcalendar/vue3/interaction';
@@ -62,8 +65,10 @@ import type {
 } from '@/types';
 
 const props = defineProps<{
-    /** The days to show, and the user's timebox settings that shape them. */
+    /** The days loaded, and the user's timebox settings that shape them. */
     calendar: CalendarConfig;
+    /** How many of those days to show from the start: as many as fit the screen (Calendar.vue). */
+    visibleDayCount: number;
     /** The user's time boxes on those days. */
     timeboxItems: TimeboxItem[];
     /** The Outlook appointments; undefined while they are still being fetched. */
@@ -109,10 +114,37 @@ function tagEventElement(info: EventDisplayInfo & { el: HTMLElement }): void {
 }
 
 /**
- * Open the time box or Outlook appointment that was double-clicked, found from the id on its element.
+ * The kind of pointer that last pressed the calendar ("mouse", "touch" or "pen"): on a touch screen a tap opens a time
+ * box, with a mouse a double click does.
  */
+let lastPointerType = '';
+
+/** Remember what pressed the calendar, before FullCalendar reports the click. */
+function rememberPointer(event: PointerEvent): void {
+    lastPointerType = event.pointerType;
+}
+
+/**
+ * On a touch screen a tap opens a time box or Outlook appointment, because a double tap is unreliable there (Safari
+ * on an iPhone). FullCalendar only moves events on touch after a long press, so a tap is never a drag. With a mouse a
+ * single click does nothing (the user's choice, 2026-12-23).
+ */
+function openTappedItem(info: EventClickInfo): void {
+    if (lastPointerType === 'touch') {
+        openItemOf(info.el);
+    }
+}
+
+/** Open a time box or Outlook appointment that was double-clicked with a mouse; a tap has already opened it. */
 function openDoubleClickedItem(event: MouseEvent): void {
-    const element = (event.target as HTMLElement | null)?.closest<HTMLElement>(
+    if (lastPointerType !== 'touch') {
+        openItemOf(event.target as HTMLElement | null);
+    }
+}
+
+/** Open the time box or Outlook appointment an element belongs to, found from the id on its event element. */
+function openItemOf(target: HTMLElement | null): void {
+    const element = target?.closest<HTMLElement>(
         '[data-timebox-item-id], [data-appointment-id]',
     );
     const appointment = appointmentItems.value.find(
@@ -328,8 +360,7 @@ let pendingStart: string | null = null;
 const bodyRef = ref<HTMLElement | null>(null);
 
 const dayScroll = useDayScroll({
-    dayWidth: () =>
-        (bodyRef.value?.clientWidth ?? 700) / props.calendar.dayCount,
+    dayWidth: () => (bodyRef.value?.clientWidth ?? 700) / props.visibleDayCount,
     step: (days) => {
         pendingStart = addDays(pendingStart ?? props.calendar.start, days);
         calendarRef.value?.getApi().gotoDate(pendingStart);
@@ -357,7 +388,7 @@ const options = computed<CalendarOptions>(() => ({
     views: {
         timeboxWindow: {
             type: 'timeGrid',
-            dayCount: props.calendar.dayCount,
+            dayCount: props.visibleDayCount,
         },
     },
     initialDate: pendingStart ?? props.calendar.start,
@@ -389,7 +420,14 @@ const options = computed<CalendarOptions>(() => ({
         props.calendar.workdays.includes(dow)
             ? ''
             : 'timebox-calendar__day-off',
-    dayHeaderFormat: { weekday: 'short', day: 'numeric', month: 'short' },
+    // A single day, on a phone, has room to write it out.
+    dayHeaderFormat:
+        props.visibleDayCount === 1
+            ? { weekday: 'long', day: 'numeric', month: 'long' }
+            : { weekday: 'short', day: 'numeric', month: 'short' },
+    dayHeaderDidMount: ({ el }: MountInfo<DayHeaderInfo>) => {
+        el.dataset.test = 'calendar-day';
+    },
     slotHeaderFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
     eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
     editable: !isReadOnly.value,
@@ -406,6 +444,7 @@ const options = computed<CalendarOptions>(() => ({
     eventReceive: planDroppedFocusItem,
     select: selectBlock,
     eventDidMount: tagEventElement,
+    eventClick: openTappedItem,
     datesSet: (info: DatesSetInfo) => {
         title.value = info.view.title;
     },
@@ -417,7 +456,13 @@ const options = computed<CalendarOptions>(() => ({
         class="timebox-calendar column no-wrap full-height"
         :data-color-scheme="$q.dark.isActive ? 'dark' : 'light'"
     >
-        <div class="row items-center q-gutter-x-sm q-pa-sm">
+        <!-- On a phone one row: the title shortens, and the Outlook legend and labels give way. -->
+        <div
+            :class="[
+                'row items-center q-gutter-x-sm q-pa-sm',
+                { 'no-wrap': $q.screen.xs },
+            ]"
+        >
             <q-btn
                 flat
                 round
@@ -425,7 +470,7 @@ const options = computed<CalendarOptions>(() => ({
                 icon="chevron_left"
                 :aria-label="__('Previous days')"
                 data-test="calendar-previous"
-                @click="showPage(calendar.previousStart)"
+                @click="showPage(addDays(calendar.start, -visibleDayCount))"
             />
             <q-btn
                 outline
@@ -444,9 +489,15 @@ const options = computed<CalendarOptions>(() => ({
                 icon="chevron_right"
                 :aria-label="__('Next days')"
                 data-test="calendar-next"
-                @click="showPage(calendar.nextStart)"
+                @click="showPage(addDays(calendar.start, visibleDayCount))"
             />
-            <div class="text-subtitle1 q-ml-md" data-test="calendar-title">
+            <div
+                :class="[
+                    'timebox-calendar__title ellipsis',
+                    $q.screen.xs ? 'text-subtitle2' : 'text-subtitle1 q-ml-md',
+                ]"
+                data-test="calendar-title"
+            >
                 {{ title }}
             </div>
 
@@ -471,14 +522,23 @@ const options = computed<CalendarOptions>(() => ({
                         no-caps
                         color="primary"
                         icon="event"
-                        :label="__('Show Outlook appointments')"
+                        :label="
+                            $q.screen.xs
+                                ? undefined
+                                : __('Show Outlook appointments')
+                        "
+                        :aria-label="__('Show Outlook appointments')"
                         :href="toUrl(editCalendarConnections())"
                         data-test="outlook-connect"
                         @click="
                             (event: Event) =>
                                 visitLink(event, editCalendarConnections())
                         "
-                    />
+                    >
+                        <q-tooltip v-if="$q.screen.xs">{{
+                            __('Show Outlook appointments')
+                        }}</q-tooltip>
+                    </q-btn>
                     <q-btn
                         v-else-if="appointments.needsReconnect"
                         flat
@@ -486,31 +546,54 @@ const options = computed<CalendarOptions>(() => ({
                         no-caps
                         color="warning"
                         icon="warning"
-                        :label="__('Connect Outlook again')"
+                        :label="
+                            $q.screen.xs
+                                ? undefined
+                                : __('Connect Outlook again')
+                        "
+                        :aria-label="__('Connect Outlook again')"
                         :href="toUrl(editCalendarConnections())"
                         data-test="outlook-reconnect"
                         @click="
                             (event: Event) =>
                                 visitLink(event, editCalendarConnections())
                         "
-                    />
+                    >
+                        <q-tooltip v-if="$q.screen.xs">{{
+                            __('Connect Outlook again')
+                        }}</q-tooltip>
+                    </q-btn>
                     <template v-else>
-                        <span
-                            v-if="appointments.error"
-                            class="text-caption text-negative"
-                            data-test="outlook-error"
-                            >{{ appointments.error }}</span
-                        >
-                        <span class="timebox-calendar__legend">
+                        <template v-if="appointments.error">
+                            <q-icon
+                                v-if="$q.screen.xs"
+                                name="error"
+                                color="negative"
+                                size="sm"
+                                :aria-label="appointments.error"
+                                data-test="outlook-error"
+                            >
+                                <q-tooltip>{{ appointments.error }}</q-tooltip>
+                            </q-icon>
                             <span
-                                class="timebox-calendar__swatch timebox-calendar__swatch--timebox"
-                            />{{ __('Time box') }}
-                        </span>
-                        <span class="timebox-calendar__legend">
-                            <span
-                                class="timebox-calendar__swatch timebox-calendar__swatch--appointment"
-                            />{{ __('Outlook') }}
-                        </span>
+                                v-else
+                                class="text-caption text-negative"
+                                data-test="outlook-error"
+                                >{{ appointments.error }}</span
+                            >
+                        </template>
+                        <template v-if="!$q.screen.xs">
+                            <span class="timebox-calendar__legend">
+                                <span
+                                    class="timebox-calendar__swatch timebox-calendar__swatch--timebox"
+                                />{{ __('Time box') }}
+                            </span>
+                            <span class="timebox-calendar__legend">
+                                <span
+                                    class="timebox-calendar__swatch timebox-calendar__swatch--appointment"
+                                />{{ __('Outlook') }}
+                            </span>
+                        </template>
                         <q-btn
                             flat
                             round
@@ -535,15 +618,16 @@ const options = computed<CalendarOptions>(() => ({
             ref="bodyRef"
             class="col timebox-calendar__body"
             data-test="calendar-body"
+            @pointerdown="rememberPointer"
             @dblclick="openDoubleClickedItem"
             @wheel="dayScroll.onWheel"
             @touchstart.passive="dayScroll.onTouchStart"
             @touchend.passive="dayScroll.onTouchEnd"
         >
-            <!-- Re-created when paging, so it opens at the new start date. -->
+            <!-- Re-created when paging or when the screen fits another number of days, so it opens at the new start date. -->
             <FullCalendar
                 ref="calendarRef"
-                :key="`${calendar.start}-${locale}`"
+                :key="`${calendar.start}-${visibleDayCount}-${locale}`"
                 :options="options"
             />
         </div>
@@ -584,6 +668,11 @@ const options = computed<CalendarOptions>(() => ({
 /* Appointments marked "free" in Outlook don't block time. */
 .timebox-calendar__appointment--free {
     opacity: 0.6;
+}
+
+/* The title gives way on a narrow screen, with an ellipsis. */
+.timebox-calendar__title {
+    min-width: 0;
 }
 
 .timebox-calendar__legend {

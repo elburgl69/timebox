@@ -18,13 +18,13 @@
 
 /** The calendar page's window and the user's settings (CalendarController). */
 export type CalendarConfig = {
-    /** First visible day, YYYY-MM-DD. */
+    /** First day, YYYY-MM-DD. */
     start: string;
-    previousStart: string;
-    nextStart: string;
+    /**
+     * The user's number of days (consecutive, weekends included): the days loaded from `start`. The page shows as
+     * many of them as fit the screen (daysThatFit()).
+     */
     dayCount: number;
-    /** The days shown, YYYY-MM-DD (consecutive, weekends included). */
-    days: string[];
     intervalMinutes: number;
     newItemMinutes: number;
     /** A dropped focus item also ends no later than the end of the work day. */

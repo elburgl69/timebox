@@ -71,10 +71,7 @@ test('the calendar follows the user\'s settings: days shown, interval and work h
             ->component('Calendar')
             ->where('calendar', [
                 'start' => '2027-01-06',
-                'previousStart' => '2027-01-01',
-                'nextStart' => '2027-01-11',
                 'dayCount' => 5,
-                'days' => ['2027-01-06', '2027-01-07', '2027-01-08', '2027-01-09', '2027-01-10'],
                 'intervalMinutes' => 30,
                 'newItemMinutes' => 45,
                 'useAvailableTime' => true,
@@ -105,8 +102,7 @@ test('the calendar can start at another date', function () {
     $this->actingAs($user)
         ->get(route('calendar', ['date' => '2027-01-14']))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('calendar.start', '2027-01-14')
-            ->where('calendar.nextStart', '2027-01-19'),
+            ->where('calendar.start', '2027-01-14'),
         );
 });
 
@@ -118,8 +114,7 @@ test('the calendar shows weekends too, and can start on one', function () {
         ->get(route('calendar', ['date' => '2027-01-09']))
         ->assertInertia(fn (Assert $page) => $page
             ->where('calendar.start', '2027-01-09')
-            ->where('calendar.days', ['2027-01-09', '2027-01-10', '2027-01-11'])
-            ->where('calendar.nextStart', '2027-01-12'),
+            ->where('calendar.dayCount', 3),
         );
 });
 

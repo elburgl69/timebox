@@ -47,8 +47,9 @@ class CalendarController extends Controller
     public const string DATETIME_FORMAT = 'Y-m-d\TH:i:s';
 
     /**
-     * Show the calendar from the requested day (`date`, `Y-m-d`; today by default): the time boxes of the days shown,
-     * the user's focus items as a tree, and what the focus item dialog needs. The Outlook appointments follow as a
+     * Show the calendar from the requested day (`date`, `Y-m-d`; today by default): the time boxes of the user's number
+     * of days from there, the user's focus items as a tree, and what the focus item dialog needs. The page shows as many
+     * of those days as fit the screen, and pages by that many itself. The Outlook appointments follow as a
      * deferred prop, so a slow Microsoft doesn't hold up the page.
      */
     public function __invoke(Request $request): Response
@@ -69,10 +70,7 @@ class CalendarController extends Controller
         return Inertia::render('Calendar', [
             'calendar' => [
                 'start' => $window->start()->toDateString(),
-                'previousStart' => $window->previousStart()->toDateString(),
-                'nextStart' => $window->nextStart()->toDateString(),
                 'dayCount' => $window->dayCount(),
-                'days' => array_map(fn (CarbonImmutable $day): string => $day->toDateString(), $window->visibleDays()),
                 'intervalMinutes' => $settings->calendar_interval_minutes,
                 'newItemMinutes' => $settings->new_item_minutes,
                 'useAvailableTime' => $settings->use_available_time,

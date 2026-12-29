@@ -195,7 +195,7 @@ function invite(): void {
         <div class="row items-center q-gutter-sm q-mb-md">
             <Heading
                 variant="small"
-                class="col"
+                class="col-12 col-sm"
                 :title="__('Organisations')"
                 :description="
                     __(
@@ -217,6 +217,7 @@ function invite(): void {
         <q-table
             flat
             bordered
+            class="table-cards-on-phones"
             :rows="organisations"
             :columns="columns"
             row-key="id"
@@ -227,6 +228,12 @@ function invite(): void {
             :no-results-label="__('No organisation matches your search.')"
             data-test="organisations"
         >
+            <!-- The cells without a slot of their own, with their column's name for the cards on a phone. -->
+            <template #body-cell="cell">
+                <q-td :props="cell" :data-label="cell.col.label">
+                    {{ cell.value }}
+                </q-td>
+            </template>
             <template #top-right>
                 <q-input
                     v-model="search"
@@ -244,7 +251,7 @@ function invite(): void {
                 </q-input>
             </template>
             <template #body-cell-seats="cell">
-                <q-td :props="cell">
+                <q-td :props="cell" :data-label="cell.col.label">
                     <template v-if="cell.row.seatLimit === null">
                         {{
                             __(':used, no limit', { used: cell.row.seatsUsed })
@@ -278,7 +285,7 @@ function invite(): void {
                 </q-td>
             </template>
             <template #body-cell-administrators="cell">
-                <q-td :props="cell">
+                <q-td :props="cell" :data-label="cell.col.label">
                     <div v-for="name in cell.row.administrators" :key="name">
                         {{ name }}
                     </div>
@@ -306,7 +313,7 @@ function invite(): void {
                 </q-td>
             </template>
             <template #body-cell-actions="cell">
-                <q-td :props="cell">
+                <q-td :props="cell" :data-label="cell.col.label">
                     <q-btn
                         flat
                         round

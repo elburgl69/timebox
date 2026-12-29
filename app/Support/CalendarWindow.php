@@ -25,9 +25,10 @@ use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 
 /**
- * The days a timebox calendar shows from a given date: the user's number of days, consecutively and
+ * The days the calendar page loads from a given date: the user's number of days, consecutively and
  * weekends included ("Calaner Component" 1.1–1.4). Days that aren't work days are shown greyed out
- * by the calendar, not left out.
+ * by the calendar, not left out. The page shows as many of them as fit the screen, and pages itself
+ * (daysThatFit() in resources/js/lib/calendar.ts).
  */
 final class CalendarWindow
 {
@@ -79,7 +80,7 @@ final class CalendarWindow
     }
 
     /**
-     * The days shown, in order.
+     * The days, in order.
      *
      * @return non-empty-list<CarbonImmutable>
      */
@@ -89,7 +90,7 @@ final class CalendarWindow
     }
 
     /**
-     * The number of days shown.
+     * The number of days.
      */
     public function dayCount(): int
     {
@@ -97,7 +98,7 @@ final class CalendarWindow
     }
 
     /**
-     * The first day shown.
+     * The first day.
      */
     public function start(): CarbonImmutable
     {
@@ -105,26 +106,10 @@ final class CalendarWindow
     }
 
     /**
-     * The start of the day after the last day shown (exclusive end of the window).
+     * The start of the day after the last day (exclusive end of the window).
      */
     public function end(): CarbonImmutable
     {
         return $this->start()->addDays($this->dayCount);
-    }
-
-    /**
-     * The first day of the window of the same size before this one.
-     */
-    public function previousStart(): CarbonImmutable
-    {
-        return $this->start()->subDays($this->dayCount);
-    }
-
-    /**
-     * The first day of the window after this one.
-     */
-    public function nextStart(): CarbonImmutable
-    {
-        return $this->end();
     }
 }

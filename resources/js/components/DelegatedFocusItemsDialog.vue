@@ -140,8 +140,11 @@ function startDeclining(focusItem: DelegatedFocusItem): void {
 </script>
 
 <template>
-    <q-dialog v-model="open">
-        <q-card style="width: 560px; max-width: 95vw">
+    <!-- Full screen on a phone; a card of its own width on larger screens. -->
+    <q-dialog v-model="open" :maximized="$q.screen.xs">
+        <q-card
+            :style="$q.screen.xs ? undefined : 'width: 560px; max-width: 95vw'"
+        >
             <q-card-section class="row items-center no-wrap">
                 <div class="text-h6">{{ __('Delegated to you') }}</div>
                 <q-space />

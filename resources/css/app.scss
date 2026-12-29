@@ -53,3 +53,54 @@
         text-decoration-color: currentColor;
     }
 }
+
+// A q-table whose rows become cards on a phone (table-cards-on-phones): every cell on a line of its own, with its
+// column's name (the cell's data-label) in front, and no header row. Each cell is written once, for every screen.
+@media (max-width: $breakpoint-xs-max) {
+    .table-cards-on-phones .q-table {
+        thead {
+            display: none;
+        }
+
+        tbody tr {
+            display: block;
+            padding: 8px 0;
+            border-bottom: 1px solid $separator-color;
+
+            &:last-child {
+                border-bottom: 0;
+            }
+        }
+
+        tbody td {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 16px;
+            height: auto;
+            padding: 4px 16px;
+            border-bottom: 0;
+            text-align: right;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+
+        // The label goes in ::after, moved to the front: QTable keeps every cell's ::before for its hover shade
+        // (absolutely positioned, and emptied on hover), and ::after only shades selected rows, which these
+        // tables don't have.
+        tbody td[data-label]:not([data-label=''])::after {
+            content: attr(data-label);
+            position: static;
+            order: -1;
+            flex: none;
+            margin-right: auto;
+            background: none;
+            font-weight: 500;
+            text-align: left;
+        }
+    }
+
+    .body--dark .table-cards-on-phones .q-table tbody tr {
+        border-bottom-color: $separator-dark-color;
+    }
+}

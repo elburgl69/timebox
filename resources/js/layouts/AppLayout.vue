@@ -22,9 +22,11 @@ import { useQuasar } from 'quasar';
 import { computed, ref, watch } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import DelegatedFocusItemsDialog from '@/components/DelegatedFocusItemsDialog.vue';
+import LocaleOptions from '@/components/LocaleOptions.vue';
 import LocaleSwitcher from '@/components/LocaleSwitcher.vue';
 import OfflineIndicator from '@/components/OfflineIndicator.vue';
 import UserInfo from '@/components/UserInfo.vue';
+import { useAppDrawer } from '@/composables/useAppDrawer';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { clearOfflineCalendar, useOffline } from '@/composables/useOffline';
 import { usePwa } from '@/composables/usePwa';
@@ -42,6 +44,11 @@ const props = defineProps<{
     breadcrumbs?: BreadcrumbItem[];
     /** A page-specific panel in the drawer; the page teleports its content to #app-drawer-panel. */
     drawerPanel?: DrawerPanel;
+    /**
+     * The page is exactly as high as the window below the header, so a page that fills it (the calendar) never
+     * scrolls, whatever the page padding and however much a mobile browser's bar takes.
+     */
+    fillHeight?: boolean;
 }>();
 
 const $q = useQuasar();
@@ -123,7 +130,7 @@ watch(
  * next to it and can be hidden, which is remembered in a cookie.
  */
 const isMobile = computed(() => $q.screen.lt.md);
-const drawerVisibleOnMobile = ref(false);
+const { visibleOnMobile: drawerVisibleOnMobile } = useAppDrawer();
 const drawerVisibleOnDesktop = ref(page.props.sidebarOpen);
 
 const drawerOpen = computed({
@@ -144,6 +151,20 @@ const drawerOpen = computed({
 watch(drawerVisibleOnDesktop, (open) => {
     document.cookie = `sidebar_state=${open};path=/;max-age=${60 * 60 * 24 * 7};SameSite=Lax`;
 });
+
+/**
+ * The height of a page that fills the window (`fillHeight`): QPage passes the header's height and the window's, which
+ * follows a mobile browser's bar. Without the window's height yet, the viewport's.
+ *
+ * @param offset - The header's height in pixels.
+ * @param height - The window's height in pixels.
+ */
+function fillWindow(offset = 0, height = 0): { height: string } {
+    return {
+        height:
+            height > 0 ? `${height - offset}px` : `calc(100vh - ${offset}px)`,
+    };
+}
 
 /** Show or hide the drawer with the page's own panel. */
 function toggleDrawer(): void {
@@ -299,7 +320,8 @@ function handleLogout(): void {
                     }}</q-badge>
                     <q-tooltip>{{ __('Invitations') }}</q-tooltip>
                 </q-btn>
-                <LocaleSwitcher class="q-mr-xs" />
+                <!-- On a phone the languages are in the user menu, which leaves the header room for its badges. -->
+                <LocaleSwitcher v-if="!$q.screen.xs" class="q-mr-xs" />
                 <q-btn
                     flat
                     no-caps
@@ -368,6 +390,13 @@ function handleLogout(): void {
                                     __('Install app')
                                 }}</q-item-section>
                             </q-item>
+                            <template v-if="$q.screen.xs">
+                                <q-separator />
+                                <q-item-label header>{{
+                                    __('Language')
+                                }}</q-item-label>
+                                <LocaleOptions />
+                            </template>
                             <q-separator />
                             <q-item
                                 v-close-popup
@@ -402,7 +431,7 @@ function handleLogout(): void {
         </q-drawer>
 
         <q-page-container>
-            <q-page padding>
+            <q-page padding :style-fn="fillHeight ? fillWindow : undefined">
                 <slot />
             </q-page>
         </q-page-container>

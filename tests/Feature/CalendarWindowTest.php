@@ -61,13 +61,6 @@ test('a window can start on a day that is not a work day', function () {
     expect($window->start()->toDateString())->toBe('2027-01-09');
 });
 
-test('previous and next windows move by the number of days shown', function () {
-    $window = CalendarWindow::from(CarbonImmutable::parse('2027-01-06'), calendarSettings(['calendar_days' => 3]));
-
-    expect($window->previousStart()->toDateString())->toBe('2027-01-03')
-        ->and($window->nextStart()->toDateString())->toBe('2027-01-09');
-});
-
 test('the number of days is kept between 1 and 7', function (int $calendarDays, int $expectedCount) {
     $window = CalendarWindow::from(CarbonImmutable::parse('2027-01-04'), calendarSettings([
         'calendar_days' => $calendarDays,
