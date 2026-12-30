@@ -277,7 +277,9 @@ The app then runs at <http://localhost:8000>. The seeded account is `leo@example
 
 ### Running Timebox in production
 
-Timebox doesn't depend on a particular host. Whichever you choose, it needs:
+**With Docker** there are ready-made images, on Alpine Linux or Ubuntu, with MariaDB next to them through Docker Compose or inside the image for a quick trial. They take care of the web server, the scheduler, the keys and the database migrations, and create the application administrator from environment variables. See [docker/README.md](docker/README.md).
+
+Without Docker, Timebox doesn't depend on a particular host. Whichever you choose, it needs:
 
 - **HTTPS.** Installing the app, its service worker and passkeys only work over HTTPS. Set `APP_URL` to the `https://` address and keep `FORCE_HTTPS` on (the default in production). Behind a proxy or load balancer that handles TLS, set `TRUSTED_PROXIES`.
 - **The web server's document root** set to `public/`. Laravel itself serves the app's service worker and manifest, so no other web server configuration is needed.
