@@ -109,6 +109,7 @@ Je kunt een focusitem aan jezelf toewijzen, of aan iedereen met wie je een groep
 - Onder items die je hebt gedelegeerd, toont de lijst de naam van wie het heeft, met *Wacht op acceptatie* tot die het accepteert.
 - Degene aan wie je het toewijst, vindt het onder de badge naast de envelop in de kopbalk (in de agenda opent de pop-up vanzelf) en kan het **accepteren** of **afwijzen**. Na accepteren staat het in de eigen lijst en kan het daar gepland worden. Afwijzen, met een optionele reden, geeft het aan jou terug.
 - Een geaccepteerd item kan later nog worden teruggegeven, met **Teruggeven** in het menu. De tijdblokken die ervoor waren ingepland, worden dan verwijderd.
+- Wijs je het item later aan iemand anders toe, dan worden de tijdblokken die de vorige toegewezene ervoor had ingepland ook verwijderd. Je eigen tijdblokken ervoor blijven staan.
 - Een item dat bij jou terugkomt, krijgt het label *Afgewezen door* met de naam, en de reden staat op het tabblad **Logboek**. Het label verdwijnt zodra je het opnieuw toewijst of sluit.
 - Alleen degene aan wie het is toegewezen, kan het item in de eigen agenda plannen. Jij houdt het in je lijst, zodat je het kunt volgen, en je volgt de voortgang op het tabblad **Logboek** van het focusitem.
 

@@ -240,6 +240,111 @@ test('the user a focus item is assigned to may edit it too', function () {
     expect($focusItem->refresh()->user_id)->toBe($creator->id);
 });
 
+test('the user a delegated sub item is assigned to can save it under its parent, which they cannot see', function () {
+    $creator = User::factory()->create();
+    $assignee = User::factory()->create();
+    Group::factory()->create()->members()->attach([$creator->id, $assignee->id]);
+    $parent = FocusItem::factory()->create(['creating_user_id' => $creator->id]);
+    $focusItem = FocusItem::factory()->for($parent, 'parent')->accepted()->create([
+        'creating_user_id' => $creator->id,
+        'user_id' => $assignee->id,
+    ]);
+
+    $this->actingAs($assignee)
+        ->patch(route('focus-items.update', $focusItem), focusItemInput([
+            'user_id' => $assignee->id,
+            'parent_id' => $parent->id,
+        ]))
+        ->assertSessionHasNoErrors();
+
+    expect($focusItem->refresh()->title)->toBe('Write report')
+        ->and($focusItem->parent_id)->toBe($parent->id);
+});
+
+test('the user a focus item is assigned to cannot put it under another focus item they cannot see', function () {
+    $creator = User::factory()->create();
+    $assignee = User::factory()->create();
+    Group::factory()->create()->members()->attach([$creator->id, $assignee->id]);
+    $focusItem = FocusItem::factory()->accepted()->create(['creating_user_id' => $creator->id, 'user_id' => $assignee->id]);
+    $hidden = FocusItem::factory()->create(['creating_user_id' => $creator->id]);
+
+    $this->actingAs($assignee)
+        ->patch(route('focus-items.update', $focusItem), focusItemInput([
+            'user_id' => $assignee->id,
+            'parent_id' => $hidden->id,
+        ]))
+        ->assertSessionHasErrors('parent_id');
+
+    expect($focusItem->refresh()->parent_id)->toBeNull();
+});
+
+test('a focus item keeps its assignee when saved, also one the user can no longer assign to', function () {
+    $creator = User::factory()->create();
+    $assignee = User::factory()->create();
+    $group = Group::factory()->create();
+    $group->members()->attach([$creator->id, $assignee->id]);
+    $focusItem = FocusItem::factory()->accepted()->create(['creating_user_id' => $creator->id, 'user_id' => $assignee->id]);
+    $group->members()->detach($assignee->id);
+
+    $this->actingAs($creator)
+        ->patch(route('focus-items.update', $focusItem), focusItemInput(['user_id' => $assignee->id]))
+        ->assertSessionHasNoErrors();
+
+    expect($focusItem->refresh()->title)->toBe('Write report')
+        ->and($focusItem->user_id)->toBe($assignee->id)
+        ->and($focusItem->isPending())->toBeFalse();
+});
+
+test('an edited focus item cannot be reassigned to a user outside the user\'s groups and organisations', function () {
+    $user = User::factory()->create();
+    $stranger = User::factory()->create();
+    $focusItem = FocusItem::factory()->create(['creating_user_id' => $user->id]);
+
+    $this->actingAs($user)
+        ->patch(route('focus-items.update', $focusItem), focusItemInput(['user_id' => $stranger->id]))
+        ->assertSessionHasErrors('user_id');
+
+    expect($focusItem->refresh()->user_id)->toBe($user->id);
+});
+
+test('reassigning a focus item deletes the previous assignee\'s time boxes for it, as declining does', function () {
+    $creator = User::factory()->create();
+    $previous = User::factory()->create();
+    $next = User::factory()->create();
+    Group::factory()->create()->members()->attach([$creator->id, $previous->id, $next->id]);
+    $focusItem = FocusItem::factory()->accepted()->create(['creating_user_id' => $creator->id, 'user_id' => $previous->id]);
+    $previousCalendar = TimeboxCalendar::factory()->for($previous)->create();
+    $planned = TimeboxItem::factory()->for($previousCalendar)->create(['focus_item_id' => $focusItem->id]);
+    $otherWork = TimeboxItem::factory()->for($previousCalendar)->create([
+        'focus_item_id' => FocusItem::factory()->create(['creating_user_id' => $previous->id])->id,
+    ]);
+    $creatorsOwn = TimeboxItem::factory()->for(TimeboxCalendar::factory()->for($creator))->create(['focus_item_id' => $focusItem->id]);
+
+    $this->actingAs($creator)
+        ->patch(route('focus-items.update', $focusItem), focusItemInput(['user_id' => $next->id]))
+        ->assertSessionHasNoErrors();
+
+    expect($focusItem->refresh()->user_id)->toBe($next->id)
+        ->and(TimeboxItem::find($planned->id))->toBeNull()
+        ->and(TimeboxItem::find($otherWork->id))->not->toBeNull()
+        ->and(TimeboxItem::find($creatorsOwn->id))->not->toBeNull();
+});
+
+test('delegating a focus item keeps its creator\'s time boxes for it', function () {
+    $creator = User::factory()->create();
+    $colleague = User::factory()->create();
+    Group::factory()->create()->members()->attach([$creator->id, $colleague->id]);
+    $focusItem = FocusItem::factory()->create(['creating_user_id' => $creator->id]);
+    $timeboxItem = TimeboxItem::factory()->for(TimeboxCalendar::factory()->for($creator))->create(['focus_item_id' => $focusItem->id]);
+
+    $this->actingAs($creator)
+        ->patch(route('focus-items.update', $focusItem), focusItemInput(['user_id' => $colleague->id]))
+        ->assertSessionHasNoErrors();
+
+    expect($focusItem->refresh()->user_id)->toBe($colleague->id)
+        ->and(TimeboxItem::find($timeboxItem->id))->not->toBeNull();
+});
+
 test('other users cannot edit a focus item', function () {
     $focusItem = FocusItem::factory()->create(['title' => 'Draft']);
     $user = User::factory()->create();

@@ -64,8 +64,8 @@ test('the calendar never shows more days than the user chose, and a computer sho
 
 test('on a phone, next and previous move one day, and the month calendar marks the day shown', function () {
     $user = User::factory()->create();
-    planTimebox($user, 'Quarterly report', today());
-    planTimebox($user, 'Annual plan', today()->addDay());
+    planTimebox($user, 'Quarterly report');
+    planTimebox($user, 'Annual plan', $user->timeboxSettings()->today()->addDay());
 
     $page = visit('/login')->on()->iPhone15();
     logInThroughTheForm($page, $user);
@@ -139,7 +139,7 @@ test('on a tablet, the drawer steps aside for a focus item dragged out of it, wh
 
 test('on a touch screen, tapping a time box opens its focus item', function () {
     $user = User::factory()->create();
-    planTimebox($user, 'Quarterly report', today());
+    planTimebox($user, 'Quarterly report');
 
     $page = visit('/login')->on()->mobile();
     logInThroughTheForm($page, $user);
@@ -152,7 +152,7 @@ test('on a touch screen, tapping a time box opens its focus item', function () {
 
 test('with a mouse, a single click on a time box does nothing and a double click opens its focus item', function () {
     $user = User::factory()->create();
-    planTimebox($user, 'Quarterly report', today());
+    planTimebox($user, 'Quarterly report');
 
     $page = visit('/login');
     logInThroughTheForm($page, $user);
