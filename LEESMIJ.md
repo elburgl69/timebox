@@ -279,7 +279,9 @@ De app draait dan op <http://localhost:8000>. Het account uit de seeder is `leo@
 
 ### Timebox in productie draaien
 
-Timebox is niet aan een bepaalde host gebonden. Welke je ook kiest, hij heeft dit nodig:
+**Met Docker** zijn er kant-en-klare images, op Alpine Linux of Ubuntu, met MariaDB ernaast via Docker Compose of in het image zelf om snel uit te proberen. Ze regelen de webserver, de scheduler, de sleutels en de databasemigraties, en maken de applicatiebeheerder aan uit omgevingsvariabelen. Zie [docker/README.md](docker/README.md) (Engels).
+
+Zonder Docker is Timebox niet aan een bepaalde host gebonden. Welke je ook kiest, hij heeft dit nodig:
 
 - **HTTPS.** De app installeren, zijn service worker en passkeys werken alleen via HTTPS. Zet `APP_URL` op het `https://`-adres en laat `FORCE_HTTPS` aan (de standaard in productie). Staat er een proxy of load balancer voor die TLS afhandelt, zet dan `TRUSTED_PROXIES`.
 - **De document root van de webserver** op `public/`. Laravel levert de service worker en het manifest van de app zelf, dus verdere configuratie van de webserver is niet nodig.
