@@ -677,7 +677,7 @@ const options = computed<CalendarOptions>(() => ({
                 :key="`${calendar.start}-${visibleDayCount}-${locale}`"
                 :options="options"
             >
-                <!-- FullCalendar's own time and title, plus a time box's start or stop button in its bottom left corner. -->
+                <!-- FullCalendar's own time and title, plus a time box's start or stop button in its bottom right corner. -->
                 <template #eventContent="arg">
                     <div
                         :class="[
@@ -783,7 +783,7 @@ const options = computed<CalendarOptions>(() => ({
 }
 
 /*
- * A time box's start or stop button sits in its bottom left corner. The extra class beats QBtn's own
+ * A time box's start or stop button sits in its bottom right corner. The extra class beats QBtn's own
  * `position: relative`, which otherwise wins when Quasar's styles load after these (the Vite dev server).
  */
 .timebox-calendar__event-content {
@@ -794,7 +794,7 @@ const options = computed<CalendarOptions>(() => ({
 .timebox-calendar__event-content .timebox-calendar__work {
     position: absolute;
     bottom: 2px;
-    left: 2px;
+    right: 2px;
 }
 
 /* Work in progress: a pulsing ring around the stop button. */
