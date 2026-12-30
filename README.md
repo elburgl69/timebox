@@ -259,7 +259,7 @@ Timebox doesn't depend on a particular host. Whichever you choose, it needs:
 - **HTTPS.** Installing the app, its service worker and passkeys only work over HTTPS. Set `APP_URL` to the `https://` address and keep `FORCE_HTTPS` on (the default in production). Behind a proxy or load balancer that handles TLS, set `TRUSTED_PROXIES`.
 - **The web server's document root** set to `public/`. Laravel itself serves the app's service worker and manifest, so no other web server configuration is needed.
 - **Mail settings** (`MAIL_*`) for invitations and password resets, and `SOURCE_CODE_URL` (see [License](#license)).
-- **Keys for alarms** (web push): run `php artisan webpush:vapid` once, which puts `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` in `.env`. Keep them secret and don't change them: devices subscribed with the old key stop getting alarms. Without them, the alarm of a started time box only goes while Timebox is open.
+- **Keys for alarms** (web push): run `php artisan webpush:vapid` once, which puts `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` in `.env`. The keys in `.env.example` are public examples for local development: never use them on a real installation. Keep them secret and don't change them: devices subscribed with the old key stop getting alarms. Without them, the alarm of a started time box only goes while Timebox is open.
 - **The scheduler**, which sends the alarms: run `php artisan schedule:run` every minute, for instance from cron:
 
   ```

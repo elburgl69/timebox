@@ -261,7 +261,7 @@ Timebox is niet aan een bepaalde host gebonden. Welke je ook kiest, hij heeft di
 - **HTTPS.** De app installeren, zijn service worker en passkeys werken alleen via HTTPS. Zet `APP_URL` op het `https://`-adres en laat `FORCE_HTTPS` aan (de standaard in productie). Staat er een proxy of load balancer voor die TLS afhandelt, zet dan `TRUSTED_PROXIES`.
 - **De document root van de webserver** op `public/`. Laravel levert de service worker en het manifest van de app zelf, dus verdere configuratie van de webserver is niet nodig.
 - **Mailinstellingen** (`MAIL_*`) voor uitnodigingen en wachtwoordherstel, en `SOURCE_CODE_URL` (zie [Licentie](#licentie)).
-- **Sleutels voor alarmen** (web push): voer eenmalig `php artisan webpush:vapid` uit, dat `VAPID_PUBLIC_KEY` en `VAPID_PRIVATE_KEY` in `.env` zet. Houd ze geheim en verander ze niet: apparaten die met de oude sleutel zijn aangemeld, krijgen dan geen alarmen meer. Zonder sleutels gaat het alarm van een gestart tijdblok alleen zolang Timebox open is.
+- **Sleutels voor alarmen** (web push): voer eenmalig `php artisan webpush:vapid` uit, dat `VAPID_PUBLIC_KEY` en `VAPID_PRIVATE_KEY` in `.env` zet. De sleutels in `.env.example` zijn openbare voorbeelden voor lokale ontwikkeling: gebruik ze nooit op een echte installatie. Houd ze geheim en verander ze niet: apparaten die met de oude sleutel zijn aangemeld, krijgen dan geen alarmen meer. Zonder sleutels gaat het alarm van een gestart tijdblok alleen zolang Timebox open is.
 - **De scheduler**, die de alarmen verstuurt: voer elke minuut `php artisan schedule:run` uit, bijvoorbeeld vanuit cron:
 
   ```
