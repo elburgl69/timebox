@@ -163,7 +163,7 @@ Een organisatie is je bedrijf of afdeling in Timebox. Je kunt bij meer dan één
 
 **Plaatsen.** Een organisatie kan een maximum aantal plaatsen hebben. Leden en openstaande uitnodigingen tellen daar allebei voor mee.
 
-**Altijd een beheerder.** De laatste beheerder kan niet worden verwijderd, geen gewoon lid worden en niet vertrekken.
+**Altijd een beheerder.** De laatste beheerder kan niet worden verwijderd, geen gewoon lid worden en niet vertrekken, en kan het eigen account niet verwijderen zolang er nog andere leden zijn. Verwijder je je account, dan gaan de focusitems die anderen aan jou hebben gedelegeerd naar hen terug.
 
 ![Gebruikersbeheer: de leden van een organisatie met hun rollen, de gebruikte plaatsen en een openstaande uitnodiging](documentation/screenshots/user-admin.png)
 

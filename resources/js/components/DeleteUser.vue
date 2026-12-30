@@ -18,7 +18,7 @@
 
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
-import { ref, useTemplateRef } from 'vue';
+import { computed, ref, useTemplateRef } from 'vue';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import Heading from '@/components/Heading.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
@@ -29,6 +29,14 @@ const passwordInput = useTemplateRef('passwordInput');
 const form = useForm({
     password: '',
 });
+
+/**
+ * Why the account can't be deleted yet, such as being the last administrator of a group; the server sends it
+ * under `account`, which isn't a field of the form.
+ */
+const accountError = computed(
+    () => (form.errors as Partial<Record<string, string>>).account,
+);
 
 /**
  * Delete the account, after the server has checked the password typed. A wrong password puts the cursor back
@@ -104,6 +112,14 @@ function cancel(): void {
                             :error="!!form.errors.password"
                             :error-message="form.errors.password"
                         />
+                        <div
+                            v-if="accountError"
+                            class="text-body2 text-negative q-mt-sm"
+                            role="alert"
+                            data-test="delete-user-account-error"
+                        >
+                            {{ accountError }}
+                        </div>
                     </q-card-section>
 
                     <q-card-actions align="right">
