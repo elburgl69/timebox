@@ -57,7 +57,7 @@ test('administrators see the application settings', function () {
                 'registration_open' => true,
                 'invitation_valid_days' => 7,
                 'default_organisation_seat_limit' => null,
-                'default_new_item_minutes' => 30,
+                'default_new_item_minutes' => 90,
                 'default_calendar_interval_minutes' => 15,
                 'default_calendar_days' => 5,
                 'default_work_day_starts_at' => '08:00',

@@ -65,7 +65,7 @@ The calendar is the home page: the **Timebox** logo in the header always brings 
 
 When you drop a focus item on the calendar:
 
-- It gets your **maximum time box length**, for example 90 minutes.
+- It gets your **maximum time box length**, 90 minutes unless you set another length.
 - It ends earlier if another time box or Outlook appointment starts before then, so it never overlaps.
 - With **Use available time** turned on, it also ends no later than the end of your work day.
 - You can't drop a focus item on time that's already taken.
