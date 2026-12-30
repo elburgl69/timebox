@@ -20,6 +20,7 @@ You need to know your way around Linux and Docker. You don't need to know Larave
 12. [Security checklist](#12-security-checklist)
 13. [Troubleshooting](#13-troubleshooting)
 14. [Appendix: a quick trial with the all-in-one image](#14-appendix-a-quick-trial-with-the-all-in-one-image)
+15. [Appendix: publishing a release](#15-appendix-publishing-a-release)
 
 ---
 
@@ -72,7 +73,7 @@ This guide is about running Timebox. For developing it, use Laravel Sail as desc
 
 Every image runs on `linux/amd64` and `linux/arm64`.
 
-Releases are also tagged with their version, for instance `1.0.0-alpine` and `1.0-alpine`. In production, use a version tag: you then decide when to update, and you can go back to the previous version if needed. `alpine` and `ubuntu` always point to the newest build.
+Releases are also tagged with their version, for instance `1.0.0-alpine` and `1.0-alpine`. In production, use a version tag: you then decide when to update, and you can go back to the previous version if needed. `alpine` and `ubuntu` always point to the newest build. The versions and their release notes are listed on the [releases page](https://github.com/elburgl69/timebox/releases); chapter 15 describes how a release is made.
 
 ## 4. Preparing the server
 
@@ -541,7 +542,7 @@ For you as the system administrator:
 
 ### 11.1 Updating
 
-1. Read the release notes of the new version on GitHub.
+1. Read the release notes of the new version on the [releases page](https://github.com/elburgl69/timebox/releases): they say whether the update needs anything from you, such as a new setting in `.env`.
 2. Make a backup (11.2).
 3. Change `TIMEBOX_IMAGE` in `.env` to the new version, then:
 
@@ -663,3 +664,88 @@ docker run -d --name timebox -p 8080:8080 \
 Open <http://localhost:8080> and log in. The image has `FORCE_HTTPS` off and `APP_URL` set to `http://localhost:8080`; set `APP_URL` with `-e` when you use another port or address. Mails are written to the log (`docker logs timebox`) unless you pass the `MAIL_*` settings.
 
 The all-in-one image isn't meant for production: the database can't be upgraded or backed up separately, and it runs everything in one container. To move a trial to a real installation, dump its database with `docker exec timebox mariadb-dump -u root timebox > timebox.sql`, and restore that as in chapter 11.3.
+
+## 15. Appendix: publishing a release
+
+This chapter is for whoever publishes Timebox's images: the maintainers of this repository, or of a fork that publishes its own. Installing and running Timebox doesn't need it.
+
+### 15.1 How it works
+
+A release is a version tag on `main`, such as `v1.1.0`. Pushing the tag starts the GitHub Actions workflow [`.github/workflows/docker.yml`](../.github/workflows/docker.yml), which builds the four images for `linux/amd64` and `linux/arm64` and pushes them to the GitHub Container Registry as `ghcr.io/<owner>/timebox`, where `<owner>` is the account or organisation the repository belongs to. A fork therefore publishes to its own registry.
+
+For version `1.1.0` the workflow pushes these tags:
+
+| Image | Tags |
+| --- | --- |
+| Alpine app | `alpine`, `latest`, `1.1.0-alpine`, `1.1-alpine` |
+| Alpine all-in-one | `alpine-allinone`, `1.1.0-alpine-allinone`, `1.1-alpine-allinone` |
+| Ubuntu app | `ubuntu`, `1.1.0-ubuntu`, `1.1-ubuntu` |
+| Ubuntu all-in-one | `ubuntu-allinone`, `1.1.0-ubuntu-allinone`, `1.1-ubuntu-allinone` |
+
+The workflow can also be started by hand (Actions → **docker** → **Run workflow**); that only updates the tags without a version (`alpine`, `latest` and so on).
+
+### 15.2 Once: setting up publishing
+
+- **GitHub Container Registry:** nothing to set up; the workflow logs in with its own token. After the first release, check under your profile or organisation → **Packages** → **timebox** → **Package settings** that the package is **public**, or nobody else can pull it.
+- **Docker Hub (optional):** create an access token on Docker Hub (Account settings → Personal access tokens, *Read & Write*). In the repository, under **Settings → Secrets and variables → Actions**, add the variable `DOCKERHUB_NAMESPACE` (your Docker Hub user or organisation) and the secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`. The workflow then pushes the same tags to `<namespace>/timebox` too. Use [docker/README.md](../docker/README.md) as the repository's description there.
+- **Changing the workflow** needs a GitHub token with the `workflow` scope. Without it, `git push` refuses changes to `.github/workflows/`; edit the file in GitHub's web editor instead.
+
+### 15.3 Choosing the version number
+
+Timebox follows [semantic versioning](https://semver.org): `MAJOR.MINOR.PATCH`.
+
+- **Patch** (`1.0.1`): bug fixes only.
+- **Minor** (`1.1.0`): new features that need nothing from system administrators, or only optional new settings.
+- **Major** (`2.0.0`): changes that need action, such as a required new setting, a changed volume, or a database change that can't be undone.
+
+Never move or reuse a published version tag: system administrators rely on `1.1.0` staying the same. If a release turns out to be broken, publish a new patch version.
+
+### 15.4 Making the release
+
+1. **Check that `main` is ready.** Its last CI run must be green. Run the full check locally too (`vendor/bin/sail composer ci:check`), and when anything in `docker/` changed, build and run the images locally first (`docker/build.sh alpine`, then start them as in chapter 8 or 14).
+2. **Tag and push** from an up-to-date `main`:
+
+   ```bash
+   git checkout main
+   git pull
+   git tag -a v1.1.0 -m "Timebox 1.1.0"
+   git push origin v1.1.0
+   ```
+
+3. **Follow the build** under Actions → **docker**, or with `gh run watch`. The four images build side by side; a release takes about 15 minutes, most of it the arm64 builds, which run under emulation.
+4. **Check the result.** All four jobs must be green. Then check that the images exist for both platforms (the list shows `linux/amd64` and `linux/arm64`), and that they can be pulled without logging in:
+
+   ```bash
+   docker buildx imagetools inspect ghcr.io/elburgl69/timebox:1.1.0-alpine
+   docker logout ghcr.io
+   docker pull ghcr.io/elburgl69/timebox:1.1.0-alpine
+   ```
+
+   Log in again afterwards if you need to.
+
+5. **Write the release notes**, so system administrators know what changed and what to do (chapter 11.1). Create a GitHub release from the tag, for instance with:
+
+   ```bash
+   gh release create v1.1.0 --title "Timebox 1.1.0" --generate-notes
+   ```
+
+   and add at the top, in plain words: what's new for users, any new or changed setting in `.env`, and anything system administrators have to do before or after updating. Mention that the database migrations run by themselves.
+
+### 15.5 When a build fails or hangs
+
+- **A job fails:** open it in Actions to see the error. If it was a passing problem (a download that timed out), choose **Re-run failed jobs**, or run `gh run rerun <run ID> --failed`. If the code is at fault, fix it on `main` and publish a new patch version.
+- **A job hangs:** a build that hangs under arm64 emulation is stopped after 45 minutes (`timeout-minutes` in the workflow) and counts as failed: re-run it as above. To stop it sooner, cancel the run (`gh run cancel <run ID>`) and re-run the failed jobs.
+
+The jobs that did succeed have already pushed their images; a re-run only builds the missing ones.
+
+### 15.6 Without GitHub Actions
+
+`docker/build.sh` builds and pushes the same images from your own computer. Log in to every registry first, and on an amd64 machine install arm64 emulation once:
+
+```bash
+docker login ghcr.io
+docker run --privileged --rm tonistiigi/binfmt --install arm64
+docker/build.sh --push --version 1.1.0 --registry ghcr.io/elburgl69 all
+```
+
+Add `--registry docker.io/<namespace>` for Docker Hub. Then tag the commit you built and push the tag as in 15.4. Pushing the tag also starts the workflow, which builds and pushes the same images again; to avoid that, disable it first under Actions → **docker** → **⋯** → **Disable workflow**.
