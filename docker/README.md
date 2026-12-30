@@ -4,6 +4,8 @@ Ready-made images to run [Timebox](https://github.com/elburgl69/timebox) on your
 
 These images are for running Timebox. For developing it, use Laravel Sail as described in the [README](../README.md#for-developers).
 
+This page is a quick start. The [system administrator guide](../documentation/system-administrator-guide.md) describes the whole procedure: what to fill in in `.env` and `docker-compose.yml`, HTTPS, connecting Outlook calendars, backups, updates and troubleshooting.
+
 ## The images
 
 | Image | What's in it |

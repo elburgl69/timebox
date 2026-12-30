@@ -152,7 +152,7 @@ Onder **Instellingen → Gekoppelde agenda's** koppel je een Microsoft 365-, Exc
 - Sleep een afspraak om hem in Outlook te verplaatsen, als jij de organisator bent. Verwijder je een vergadering die iemand anders organiseert, dan sla je hem af.
 - Afspraken worden rechtstreeks uit Outlook gelezen. Timebox slaat ze niet op. De agenda haalt ze elke 5 minuten opnieuw op, en de vernieuwknop in de werkbalk doet dat meteen.
 - Vraagt Microsoft je opnieuw in te loggen, dan toont de werkbalk **Outlook opnieuw koppelen** (Connect Outlook again). Zonder gekoppeld account brengt **Outlook-afspraken tonen** (Show Outlook appointments) in de werkbalk je naar de instellingenpagina.
-- Sommige organisaties laten hun IT-beheerder Timebox eerst goedkeuren. Timebox toont dan een link die je aan hen kunt doorgeven. Meer hierover staat in [documentation/connect_agenda's.md](documentation/connect_agenda's.md).
+- Sommige organisaties laten hun IT-beheerder Timebox eerst goedkeuren. Timebox toont dan een link die je aan hen kunt doorgeven. Meer hierover staat in de [handleiding voor systeembeheerders](documentation/system-administrator-guide.md#9-outlook-calendars-microsoft-365-and-outlookcom) (Engels).
 
 ### Timebox als app
 
@@ -279,7 +279,7 @@ De app draait dan op <http://localhost:8000>. Het account uit de seeder is `leo@
 
 ### Timebox in productie draaien
 
-**Met Docker** zijn er kant-en-klare images, op Alpine Linux of Ubuntu, met MariaDB ernaast via Docker Compose of in het image zelf om snel uit te proberen. Ze regelen de webserver, de scheduler, de sleutels en de databasemigraties, en maken de applicatiebeheerder aan uit omgevingsvariabelen. Zie [docker/README.md](docker/README.md) (Engels).
+**Met Docker** zijn er kant-en-klare images, op Alpine Linux of Ubuntu, met MariaDB ernaast via Docker Compose of in het image zelf om snel uit te proberen. Ze regelen de webserver, de scheduler, de sleutels en de databasemigraties, en maken de applicatiebeheerder aan uit omgevingsvariabelen. Zie [docker/README.md](docker/README.md) om snel te beginnen, en de [handleiding voor systeembeheerders](documentation/system-administrator-guide.md) voor de hele procedure: wat je invult, HTTPS, Outlook, back-ups en updates (beide Engels).
 
 Zonder Docker is Timebox niet aan een bepaalde host gebonden. Welke je ook kiest, hij heeft dit nodig:
 

@@ -25,12 +25,9 @@ name: timebox
 
 services:
     timebox:
+        # To run an image built from a checkout of the repository instead, build it with docker/build.sh, which tags it
+        # with this same name.
         image: ${TIMEBOX_IMAGE:-ghcr.io/elburgl69/timebox:alpine}
-        # Used by `docker compose build` from a checkout of the repository; a pulled image needs no source.
-        build:
-            context: ../..
-            dockerfile: docker/alpine/Dockerfile
-            target: app
         restart: unless-stopped
         env_file: .env
         environment:
