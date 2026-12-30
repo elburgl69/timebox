@@ -19,6 +19,7 @@
  */
 
 use App\Models\FocusItem;
+use App\Models\FocusLogEntry;
 use App\Models\Group;
 use App\Models\Invitation;
 use App\Models\Organisation;
@@ -172,6 +173,24 @@ test('deleting an account gives the focus items others delegated to it back to t
         ->and($colleaguesSub->fresh()?->parent_id)->toBe($delegated->id)
         ->and($own->fresh())->toBeNull()
         ->and($colleaguesUnderOwn->fresh()?->parent_id)->toBeNull();
+});
+
+test('the log entries a deleted account wrote on other people\'s focus items stay, by a deleted user', function () {
+    $user = User::factory()->create();
+    $colleague = User::factory()->create();
+    $focusItem = FocusItem::factory()->accepted()->create(['creating_user_id' => $colleague->id, 'user_id' => $user->id]);
+    $entry = FocusLogEntry::factory()->for($focusItem)->create(['user_id' => $user->id, 'log' => 'Drafted the first chapter']);
+
+    $this->actingAs($user)
+        ->delete(route('profile.destroy'), ['password' => 'password'])
+        ->assertSessionHasNoErrors();
+
+    $this->actingAs($colleague)
+        ->getJson(route('focus-log-entries.index', $focusItem))
+        ->assertOk()
+        ->assertJsonPath('entries.0.id', $entry->id)
+        ->assertJsonPath('entries.0.log', 'Drafted the first chapter')
+        ->assertJsonPath('entries.0.userName', 'Deleted user');
 });
 
 /**

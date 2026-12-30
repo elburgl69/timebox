@@ -221,6 +221,22 @@ test('resending an invitation replaces its token and extends it', function () {
     Notification::assertSentOnDemandTimes(OrganisationInvitation::class, 1);
 });
 
+test('inviting an address again replaces its expired invitation, so it can\'t be resent next to the new one', function () {
+    Notification::fake();
+    [$organisation, $admin] = organisationWithAdmin(['seat_limit' => 3]);
+    $expired = Invitation::factory()->for($organisation, 'invitable')->expired()->create(['email' => 'sam@example.com']);
+    $declined = Invitation::factory()->for($organisation, 'invitable')->create(['email' => 'sam@example.com', 'declined_at' => now()->subWeek()]);
+
+    $this->actingAs($admin)
+        ->post(route('organisation-invitations.store', $organisation), ['email' => 'sam@example.com', 'is_admin' => false])
+        ->assertSessionHasNoErrors();
+
+    expect($expired->fresh())->toBeNull()
+        ->and($declined->fresh())->not->toBeNull()
+        ->and($organisation->invitations()->unanswered()->forEmail('sam@example.com')->count())->toBe(1)
+        ->and($organisation->seatsUsed())->toBe(2);
+});
+
 test('revoking an invitation deletes it and frees its seat', function () {
     [$organisation, $admin] = organisationWithAdmin();
     $invitation = Invitation::factory()->for($organisation, 'invitable')->create();

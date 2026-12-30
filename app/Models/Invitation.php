@@ -80,10 +80,15 @@ class Invitation extends Model
      * Invite an email address, valid for the application's number of days. Returns the
      * invitation and its token, which goes into the email and is not stored.
      *
+     * It replaces any earlier unanswered invitation of the address to the same organisation or group, an expired one
+     * included, so resending that one can't make a second open invitation that takes another seat.
+     *
      * @return array{Invitation, string}
      */
     public static function issue(Organisation|Group $invitable, string $email, User $inviter, bool $isAdmin): array
     {
+        $invitable->invitations()->unanswered()->forEmail($email)->delete();
+
         $token = Str::random(64);
 
         $invitation = new self([

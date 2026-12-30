@@ -18,6 +18,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+use App\Enums\SubscriptionType;
 use App\Models\ApplicationSetting;
 use App\Models\Group;
 use App\Models\Invitation;
@@ -69,7 +70,9 @@ test('a new user registers through the invitation and joins the organisation', f
         ->and($pivot->is_admin)->toBeTrue()
         ->and($pivot->can_create_groups)->toBeTrue()
         ->and($pivot->can_invite_outsiders)->toBeTrue()
-        ->and($invitation->fresh()->accepted_at)->not->toBeNull();
+        ->and($invitation->fresh()->accepted_at)->not->toBeNull()
+        ->and($user->subscriptions()->sole()->only(['type', 'trial', 'valid_until', 'paid_at']))
+        ->toBe(['type' => SubscriptionType::Organisation, 'trial' => false, 'valid_until' => null, 'paid_at' => null]);
 });
 
 test('the email of a new user comes from the invitation, not the form', function () {
@@ -271,7 +274,9 @@ test('a new user registers through a group invitation as a personal user in the 
     expect($user->organisations()->exists())->toBeFalse()
         ->and($user->groups()->sole()->is($invitation->invitable))->toBeTrue()
         ->and($user->groups()->sole()->pivot->is_admin)->toBeTrue()
-        ->and($invitation->fresh()->accepted_at)->not->toBeNull();
+        ->and($invitation->fresh()->accepted_at)->not->toBeNull()
+        ->and($user->subscriptions()->sole()->only(['type', 'trial', 'valid_until', 'paid_at']))
+        ->toBe(['type' => SubscriptionType::Personal, 'trial' => false, 'valid_until' => null, 'paid_at' => null]);
 });
 
 test('a member of an organisation accepts a group invitation', function () {

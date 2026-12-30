@@ -155,13 +155,13 @@ An organisation is your company or department in Timebox. A person can belong to
 
 **Administrators.** Organisation administrators see an extra **User admin** tab. An administrator is also an ordinary user with their own calendar and focus items. Someone who administers several organisations picks one at the top of the page. On the User admin page they can:
 
-- **invite people by email.** The invitee gets a link, chooses a name and password if they're new, or accepts with their existing account. Members of other organisations can be invited too. Invitations expire after a set number of days and can be resent or revoked.
+- **invite people by email.** The invitee gets a link, chooses a name and password if they're new, or accepts with their existing account. Members of other organisations can be invited too. Invitations expire after a set number of days and can be resent or revoked. Inviting an address again replaces its earlier invitation, so nobody holds two seats.
 - **make members administrator**, and decide for each member whether they **may create groups** and whether they **may invite outsiders**, people from outside the organisation, to groups;
 - **remove members.** Their account stays; they just leave the organisation.
 
 **Seats.** An organisation can have a seat limit. Members and open invitations both count towards it.
 
-**Always an administrator.** The last administrator can't be removed, demoted or leave, and can't delete their account while others are still members. Deleting your account gives the focus items others delegated to you back to them.
+**Always an administrator.** The last administrator can't be removed, demoted or leave, and can't delete their account while others are still members. Deleting your account gives the focus items others delegated to you back to them. What you wrote in the logs of their focus items stays, under *Deleted user*.
 
 ![User admin: the members of an organisation with their roles, the seats used, and an open invitation](documentation/screenshots/user-admin.png)
 

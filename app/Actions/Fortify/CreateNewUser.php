@@ -55,14 +55,7 @@ class CreateNewUser implements CreatesNewUsers
         $membershipType = SubscriptionType::from($input['membership_type']);
 
         return DB::transaction(function () use ($input, $membershipType): User {
-            $user = app(ProvisionNewUser::class)->create($input['name'], $input['email'], $input['password']);
-
-            $user->subscriptions()->create([
-                'type' => $membershipType,
-                'trial' => false,
-                'valid_until' => null,
-                'paid_at' => null,
-            ]);
+            $user = app(ProvisionNewUser::class)->create($input['name'], $input['email'], $input['password'], $membershipType);
 
             match ($membershipType) {
                 SubscriptionType::Personal => null,

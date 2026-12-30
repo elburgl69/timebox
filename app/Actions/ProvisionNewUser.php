@@ -20,21 +20,23 @@
 
 namespace App\Actions;
 
+use App\Enums\SubscriptionType;
 use App\Models\ApplicationSetting;
 use App\Models\User;
 
 /**
- * Creates a user with what every user has: a timebox calendar, and timebox settings from the
- * application defaults. Used by registration and by accepting an invitation as a new user.
+ * Creates a user with what every user has: a timebox calendar, timebox settings from the application
+ * defaults and an unpaid subscription. Used by registration and by accepting an invitation as a new user.
  */
 class ProvisionNewUser
 {
     /**
-     * Create the user with their calendar and their settings. Their language is the one they signed up in.
+     * Create the user with their calendar, their settings and an unpaid subscription of the membership type they
+     * signed up for (5.4: no trial, not valid until paid). Their language is the one they signed up in.
      *
      * @param  string  $password  The password as the user typed it; the model hashes it.
      */
-    public function create(string $name, string $email, string $password): User
+    public function create(string $name, string $email, string $password, SubscriptionType $subscriptionType): User
     {
         $user = User::create([
             'name' => $name,
@@ -45,6 +47,12 @@ class ProvisionNewUser
 
         $user->timeboxCalendar()->create();
         $user->settings()->create(ApplicationSetting::current()->newUserSettingDefaults());
+        $user->subscriptions()->create([
+            'type' => $subscriptionType,
+            'trial' => false,
+            'valid_until' => null,
+            'paid_at' => null,
+        ]);
 
         return $user;
     }

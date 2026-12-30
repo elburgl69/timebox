@@ -23,6 +23,7 @@ namespace App\Http\Controllers;
 use App\Actions\ProvisionNewUser;
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
+use App\Enums\SubscriptionType;
 use App\Models\Group;
 use App\Models\Invitation;
 use App\Models\Organisation;
@@ -105,7 +106,9 @@ class InvitationController extends Controller
 
     /**
      * Someone without an account accepts: they get an account with the invited email address
-     * (verified by following the link), are signed in, and join the organisation or group.
+     * (verified by following the link), are signed in, and join the organisation or group. Like
+     * registration they get an unpaid subscription: an organisation one, or a personal one for a
+     * group, which people join as personal users (1.6).
      */
     public function register(Request $request, string $token): RedirectResponse
     {
@@ -119,7 +122,12 @@ class InvitationController extends Controller
         ]);
 
         $user = DB::transaction(function () use ($invitation, $validated): User {
-            $user = app(ProvisionNewUser::class)->create($validated['name'], $invitation->email, $validated['password']);
+            $user = app(ProvisionNewUser::class)->create(
+                $validated['name'],
+                $invitation->email,
+                $validated['password'],
+                $invitation->target() instanceof Group ? SubscriptionType::Personal : SubscriptionType::Organisation,
+            );
             $user->forceFill(['email_verified_at' => now()])->save();
 
             $this->join($user, $invitation);
