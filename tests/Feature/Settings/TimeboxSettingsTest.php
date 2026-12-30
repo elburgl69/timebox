@@ -39,6 +39,8 @@ function timeboxSettings(): array
         'workdays' => [1, 2, 3, 4, 6],
         'timezone' => 'Europe/London',
         'use_available_time' => true,
+        'reserve_log_time' => false,
+        'log_time_minutes' => 10,
     ];
 }
 
@@ -92,6 +94,9 @@ test('invalid timebox settings are rejected', function (string $field, mixed $va
     'no workdays' => ['workdays', []],
     'unknown time zone' => ['timezone', 'Europe/Atlantis'],
     'use available time not a boolean' => ['use_available_time', 'maybe'],
+    'reserve log time not a boolean' => ['reserve_log_time', 'maybe'],
+    'no log time' => ['log_time_minutes', 0],
+    'log time over an hour' => ['log_time_minutes', 61],
 ]);
 
 test('workdays must be weekday numbers', function () {

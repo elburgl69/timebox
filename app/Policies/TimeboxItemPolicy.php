@@ -40,4 +40,15 @@ class TimeboxItemPolicy
     {
         return $this->update($user, $timeboxItem);
     }
+
+    /**
+     * Determine whether the user can start and stop work on the time box: one in their own calendar, for a focus item
+     * whose log they write.
+     */
+    public function work(User $user, TimeboxItem $timeboxItem): bool
+    {
+        return $this->update($user, $timeboxItem)
+            && $timeboxItem->focusItem !== null
+            && $user->can('log', $timeboxItem->focusItem);
+    }
 }

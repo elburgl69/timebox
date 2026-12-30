@@ -30,6 +30,7 @@ import { useAppDrawer } from '@/composables/useAppDrawer';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { clearOfflineCalendar, useOffline } from '@/composables/useOffline';
 import { usePwa } from '@/composables/usePwa';
+import { forgetThisDevice } from '@/composables/useTimeboxAlarms';
 import { translatable } from '@/lib/i18n';
 import { toUrl, visitLink } from '@/lib/utils';
 import { calendar, logout } from '@/routes';
@@ -173,11 +174,13 @@ function toggleDrawer(): void {
 
 /**
  * Log out, after emptying Inertia's cache of prefetched pages and the calendar kept for offline use, so none of the
- * user's pages can show afterwards. The calendar is emptied first, so that also happens offline.
+ * user's pages can show afterwards. The calendar is emptied first, so that also happens offline. The device stops
+ * getting the user's alarms, so on a shared device the next user doesn't get them.
  */
-function handleLogout(): void {
+async function handleLogout(): Promise<void> {
     void clearOfflineCalendar();
     router.flushAll();
+    await forgetThisDevice();
     router.visit(logout());
 }
 </script>

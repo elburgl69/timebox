@@ -22,6 +22,7 @@ namespace App\Providers;
 
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Foundation\DevCommands;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -51,6 +52,15 @@ class AppServiceProvider extends ServiceProvider
         $this->configureTrustedProxies();
         $this->configureGates();
         $this->configureSocialite();
+        $this->configureDevCommands();
+    }
+
+    /**
+     * `artisan dev` (`composer run dev`) also runs the scheduler, which sends the alarms of started time boxes.
+     */
+    protected function configureDevCommands(): void
+    {
+        DevCommands::artisan('schedule:work', 'scheduler');
     }
 
     /**

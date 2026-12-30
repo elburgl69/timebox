@@ -34,7 +34,8 @@ class DeleteAccount
      * Delete the user. First the focus items others delegated to them go back to their creators, as when they
      * decline them, and other people's focus items under the user's own ones move to the top level. Groups and
      * organisations the user is the only member of are deleted with their invitations; the request has made sure
-     * the user isn't the last administrator of one with other members.
+     * the user isn't the last administrator of one with other members. The devices that got the user's alarms are
+     * removed too: push subscriptions have no foreign key.
      */
     public function delete(User $user): void
     {
@@ -58,6 +59,7 @@ class DeleteAccount
                 }
             }
 
+            $user->pushSubscriptions()->delete();
             $user->delete();
         });
     }

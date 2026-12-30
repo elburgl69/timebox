@@ -42,6 +42,8 @@ use Illuminate\Support\Carbon;
  * @property list<int> $workdays ISO weekday numbers, 1 (Monday) to 7 (Sunday)
  * @property string $timezone The user's time zone, e.g. Europe/Amsterdam: it decides which day is today, and Outlook appointments are shown in it
  * @property bool $use_available_time A dropped focus item also ends no later than the end of the work day; new_item_minutes is its maximum length either way
+ * @property bool $reserve_log_time The alarm of a started time box goes log_time_minutes before its end, to leave time for updating the log
+ * @property int $log_time_minutes
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -54,6 +56,8 @@ use Illuminate\Support\Carbon;
     'workdays',
     'timezone',
     'use_available_time',
+    'reserve_log_time',
+    'log_time_minutes',
 ])]
 class UserSetting extends Model
 {
@@ -73,6 +77,8 @@ class UserSetting extends Model
             'calendar_days' => 'integer',
             'workdays' => 'array',
             'use_available_time' => 'boolean',
+            'reserve_log_time' => 'boolean',
+            'log_time_minutes' => 'integer',
         ];
     }
 
@@ -99,7 +105,7 @@ class UserSetting extends Model
     /**
      * The settings as the timebox settings page edits them.
      *
-     * @return array{new_item_minutes: int, calendar_interval_minutes: int, calendar_days: int, work_day_starts_at: string, work_day_ends_at: string, workdays: list<int>, timezone: string, use_available_time: bool}
+     * @return array{new_item_minutes: int, calendar_interval_minutes: int, calendar_days: int, work_day_starts_at: string, work_day_ends_at: string, workdays: list<int>, timezone: string, use_available_time: bool, reserve_log_time: bool, log_time_minutes: int}
      */
     public function toForm(): array
     {
@@ -112,6 +118,8 @@ class UserSetting extends Model
             'workdays' => $this->workdays,
             'timezone' => $this->timezone,
             'use_available_time' => $this->use_available_time,
+            'reserve_log_time' => $this->reserve_log_time,
+            'log_time_minutes' => $this->log_time_minutes,
         ];
     }
 

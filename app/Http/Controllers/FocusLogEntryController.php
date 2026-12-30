@@ -94,11 +94,13 @@ class FocusLogEntryController extends Controller
 
     /**
      * The length in minutes of the user's latest time box for the focus item that has started, or null without
-     * one. Time boxes hold wall-clock times, so "now" is taken in the user's time zone.
+     * one. Time boxes hold wall-clock times, so "now" is taken in the user's time zone. When work on it was started,
+     * the minutes worked since then, up to its end.
      */
     private static function plannedMinutes(User $user, FocusItem $focusItem): ?int
     {
-        $now = now($user->timeboxSettings()->timezone)->format('Y-m-d H:i:s');
+        $settings = $user->timeboxSettings();
+        $now = now($settings->timezone)->format('Y-m-d H:i:s');
 
         $timeboxItem = $user->timeboxItems()
             ->where('focus_item_id', $focusItem->id)
@@ -106,6 +108,14 @@ class FocusLogEntryController extends Controller
             ->latest('starts_at')
             ->first();
 
-        return $timeboxItem ? (int) $timeboxItem->starts_at->diffInMinutes($timeboxItem->ends_at) : null;
+        if ($timeboxItem === null) {
+            return null;
+        }
+
+        if ($timeboxItem->started_at !== null) {
+            return max(1, (int) $timeboxItem->started_at->diffInMinutes(min(now(), $timeboxItem->endMoment($settings))));
+        }
+
+        return (int) $timeboxItem->starts_at->diffInMinutes($timeboxItem->ends_at);
     }
 }

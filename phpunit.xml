@@ -44,5 +44,7 @@
         <env name="NIGHTWATCH_ENABLED" value="false"/>
         <env name="MICROSOFT_CLIENT_ID" value="" force="true"/>
         <env name="MICROSOFT_CLIENT_SECRET" value="" force="true"/>
+        <env name="VAPID_PUBLIC_KEY" value="" force="true"/>
+        <env name="VAPID_PRIVATE_KEY" value="" force="true"/>
     </php>
 </phpunit>

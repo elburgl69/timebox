@@ -20,6 +20,7 @@ import { router } from '@inertiajs/vue3';
 import { date } from 'quasar';
 import { __, dateLocale } from '@/lib/i18n';
 import { calendar } from '@/routes';
+import type { TimeboxItem, TimeboxWorkState } from '@/types';
 
 /**
  * Show the calendar page from the given day. Only the calendar props reload, so the rest of the page keeps its
@@ -201,6 +202,34 @@ export function formatDuration(minutes: number): string {
  */
 export function hasStarted(start: string): boolean {
     return start <= date.formatDate(new Date(), 'YYYY-MM-DDTHH:mm:ss');
+}
+
+/**
+ * Where work on a time box stands: it can't be worked on, can be started (from shortly before it begins until it
+ * ends), runs, or its alarm has gone. The server gives the moments, so the browser's time zone doesn't matter.
+ *
+ * @param item - The time box.
+ * @param now - The current moment.
+ */
+export function workState(item: TimeboxItem, now: Date): TimeboxWorkState {
+    if (!item.canWork) {
+        return 'none';
+    }
+
+    if (item.startedAt) {
+        const alarmGone =
+            item.alarmSent ||
+            (item.alarmAt !== null && new Date(item.alarmAt) <= now);
+
+        return alarmGone ? 'done' : 'running';
+    }
+
+    return item.startableFrom &&
+        item.startableUntil &&
+        new Date(item.startableFrom) <= now &&
+        now < new Date(item.startableUntil)
+        ? 'startable'
+        : 'none';
 }
 
 /**

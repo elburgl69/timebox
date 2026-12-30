@@ -168,3 +168,82 @@ registerRoute(
         }),
     ),
 );
+
+/** What the server puts in an alarm (App\Notifications\TimeboxAlarm, TestAlarm): WebPushMessage::toArray(). */
+type PushPayload = {
+    title?: string;
+    body?: string;
+    icon?: string;
+    tag?: string;
+    requireInteraction?: boolean;
+    data?: { url?: string; timeboxItemId?: number; focusItemId?: number };
+};
+
+/** The open Timebox windows, the focused one first. */
+async function timeboxWindows(): Promise<WindowClient[]> {
+    const windows = await self.clients.matchAll({
+        type: 'window',
+        includeUncontrolled: true,
+    });
+
+    return windows
+        .filter((client) => new URL(client.url).origin === self.location.origin)
+        .sort(
+            (first, second) => Number(second.focused) - Number(first.focused),
+        );
+}
+
+// The alarm of a started time box: the operating system shows it, also when no Timebox window is open. Open windows
+// hear of it too, so the one showing the calendar opens the log.
+self.addEventListener('push', (event) => {
+    const payload = (event.data?.json() ?? {}) as PushPayload;
+
+    event.waitUntil(
+        Promise.all([
+            self.registration.showNotification(payload.title ?? 'Timebox', {
+                body: payload.body,
+                icon: payload.icon,
+                badge: '/pwa-64x64.png',
+                tag: payload.tag,
+                requireInteraction: payload.requireInteraction ?? false,
+                data: payload.data,
+            }),
+            timeboxWindows().then((windows) =>
+                windows.forEach((client) =>
+                    client.postMessage({
+                        type: 'TIMEBOX_ALARM',
+                        data: payload.data,
+                    }),
+                ),
+            ),
+        ]),
+    );
+});
+
+// Clicking the alarm opens the focus item's log: in an open Timebox window, or in a new one at the alarm's address.
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+
+    const data = (event.notification.data ?? {}) as PushPayload['data'];
+    const url = data?.url ?? '/calendar';
+
+    event.waitUntil(
+        timeboxWindows().then(async (windows) => {
+            const [window] = windows;
+
+            if (!window) {
+                await self.clients.openWindow(url);
+
+                return;
+            }
+
+            await window.focus();
+
+            if (data?.timeboxItemId) {
+                window.postMessage({ type: 'OPEN_TIMEBOX_LOG', data });
+            } else {
+                await window.navigate(url);
+            }
+        }),
+    );
+});

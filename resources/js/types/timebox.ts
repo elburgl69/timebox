@@ -46,6 +46,31 @@ export type TimeboxItem = {
     focusItemId: number | null;
     /** The focus item it was planned for, as the focus item dialog edits it. */
     focusItem: FocusItemDetails | null;
+    /** Whether the user can start and stop work on it: it is for a focus item whose log they write. */
+    canWork: boolean;
+    /** From when until when work on it can start, ISO 8601 with offset; null when the user can't work on it. */
+    startableFrom: string | null;
+    startableUntil: string | null;
+    /** When work on it started, ISO 8601 with offset (a real moment, unlike start and end); null when not running. */
+    startedAt: string | null;
+    /** When its alarm goes, ISO 8601 with offset. */
+    alarmAt: string | null;
+    /** Whether the server has sent its alarm. */
+    alarmSent: boolean;
+};
+
+/** Where work on a time box stands, for its button in the calendar (`workState()` in lib/calendar.ts). */
+export type TimeboxWorkState = 'none' | 'startable' | 'running' | 'done';
+
+/** A started time box whose alarm hasn't gone yet (the shared `timeboxAlarms` prop). */
+export type TimeboxAlarm = {
+    timeboxItemId: number;
+    focusItemId: number | null;
+    title: string;
+    /** The day it is on, YYYY-MM-DD. */
+    date: string;
+    /** When the alarm goes, ISO 8601 with offset. */
+    alarmAt: string | null;
 };
 
 /**
@@ -200,6 +225,9 @@ export type TimeboxSettings = {
     timezone: string;
     /** A dropped focus item also ends no later than the end of the work day. */
     use_available_time: boolean;
+    /** The alarm of a started time box goes log_time_minutes before its end, to leave time for the log. */
+    reserve_log_time: boolean;
+    log_time_minutes: number;
 };
 
 /** The application-wide settings, with the new users' timebox settings prefixed "default_". */

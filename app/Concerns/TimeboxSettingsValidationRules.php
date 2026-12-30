@@ -53,6 +53,8 @@ trait TimeboxSettingsValidationRules
             $prefix.'workdays.*' => ['integer', 'distinct', 'between:1,7'],
             $prefix.'timezone' => ['required', 'string', Rule::in(DateTimeZone::listIdentifiers())],
             $prefix.'use_available_time' => ['required', 'boolean'],
+            $prefix.'reserve_log_time' => ['required', 'boolean'],
+            $prefix.'log_time_minutes' => ['required', 'integer', 'min:1', 'max:60'],
         ];
     }
 
