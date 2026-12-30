@@ -150,7 +150,7 @@ Under **Settings → Connected calendars** you can connect a Microsoft 365, Exch
 - Drag an appointment to move it in Outlook, if you organised it. Deleting a meeting someone else organised declines it.
 - Appointments are read live from Outlook. Timebox doesn't store them. The calendar fetches them again every 5 minutes, and the refresh button in the toolbar fetches them at once.
 - When Microsoft asks you to sign in again, the toolbar shows **Connect Outlook again**. Without a connected account, **Show Outlook appointments** in the toolbar takes you to the settings page.
-- Some organisations require their IT administrator to approve Timebox first. Timebox then shows a link you can pass on to them. For more, see [documentation/connect_agenda's.md](documentation/connect_agenda's.md).
+- Some organisations require their IT administrator to approve Timebox first. Timebox then shows a link you can pass on to them. For more, see the [system administrator guide](documentation/system-administrator-guide.md#9-outlook-calendars-microsoft-365-and-outlookcom).
 
 ### Timebox as an app
 
@@ -277,7 +277,7 @@ The app then runs at <http://localhost:8000>. The seeded account is `leo@example
 
 ### Running Timebox in production
 
-**With Docker** there are ready-made images, on Alpine Linux or Ubuntu, with MariaDB next to them through Docker Compose or inside the image for a quick trial. They take care of the web server, the scheduler, the keys and the database migrations, and create the application administrator from environment variables. See [docker/README.md](docker/README.md).
+**With Docker** there are ready-made images, on Alpine Linux or Ubuntu, with MariaDB next to them through Docker Compose or inside the image for a quick trial. They take care of the web server, the scheduler, the keys and the database migrations, and create the application administrator from environment variables. See [docker/README.md](docker/README.md) for a quick start, and the [system administrator guide](documentation/system-administrator-guide.md) for the whole procedure: what to fill in, HTTPS, Outlook, backups and updates.
 
 Without Docker, Timebox doesn't depend on a particular host. Whichever you choose, it needs:
 
