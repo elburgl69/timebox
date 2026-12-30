@@ -74,17 +74,34 @@ Als je een focusitem op de agenda loslaat:
 
 Daarna kun je het tijdblok vrij groter, kleiner of verplaatsen, ook voorbij het einde van de werkdag of over een andere afspraak heen. De grenzen gelden alleen bij het plannen.
 
-![Timebox-instellingen: agenda-interval, maximale duur tijdblok, beschikbare tijd gebruiken, getoonde dagen, werkdag en werkdagen](documentation/screenshots/timebox-settings.png)
+#### Je agenda-instellingen
+
+Onder **Instellingen → Timebox** bepaal je hoe je agenda eruitziet en werkt:
+
+- **Agenda-interval** (Calendar interval): de hoogte van één rij in de agenda, bijvoorbeeld 15 of 30 minuten.
+- **Maximale duur tijdblok** en **Beschikbare tijd gebruiken:** hoe lang een gesleept tijdblok duurt (zie hierboven).
+- **Getoonde dagen** (Days shown): 1 tot 7.
+- **Begin werkdag** en **Einde werkdag** (Work day starts at, ends at), en je **werkdagen** (Work days). De agenda toont altijd elke dag; de rest is grijs.
+- **Tijdzone** (Time zone): je Outlook-afspraken worden erin getoond, en hij bepaalt welke dag vandaag is.
+- **Reserveer tijd voor logboek bijwerken** en **Tijd voor bijwerken logboek** (Reserve time for updating the log, Time for updating the log): wanneer het alarm van een gestart tijdblok gaat (zie [het logboek](#het-logboek-voortgang-vastleggen)).
+- **Alarmen op dit apparaat** (Alarms on this device): of dit apparaat alarmen krijgt, met een knop om een testalarm te versturen.
+
+Nieuwe gebruikers beginnen met de standaardwaarden die de applicatiebeheerder heeft ingesteld.
+
+![Timebox-instellingen: agenda-interval, maximale duur tijdblok, beschikbare tijd gebruiken, tijd reserveren voor het logboek, getoonde dagen, werkdag, werkdagen, tijdzone en alarmen op dit apparaat](documentation/screenshots/timebox-settings.png)
 
 ### Focusitems
 
 Focusitems staan als boom in het zijpaneel, onder de maandkalender. Je ziet de focusitems die je zelf hebt gemaakt en de focusitems die aan jou zijn toegewezen.
 
+Een focusitem heeft een **titel**, een **omschrijving**, een **status**, een **deadline**, de persoon aan wie het is **toegewezen**, en eventueel een **bovenliggend focusitem**. Dubbelklik op een item in de lijst om het te bewerken.
+
 - **Subitems:** deel een groot focusitem op in kleinere stappen. "Q1-planning" kan bijvoorbeeld "Conceptbegroting opstellen" en "Teamdoelen bespreken" als subitems hebben.
 - **Volgorde:** sleep een item binnen de lijst. Laat het tussen twee items los om het daarheen te verplaatsen, of op een item om er een subitem van te maken. Subitems gaan mee met hun bovenliggende item.
-- **Status:** een focusitem is *Open*, *In de wacht*, *Wacht op externe input* of *Gesloten*. Met het vinkje sluit je het, en gesloten items zijn doorgestreept. Haal je het vinkje weg, dan staat het weer open.
+- **Status:** een focusitem is *Open*, *In de wacht*, *Wacht op externe input* of *Gesloten*. Met het vinkje sluit je het. Gesloten items zijn doorgestreept en kun je niet naar de agenda slepen. Haal je het vinkje weg, dan staat het weer open.
 - **Deadline:** staat onder de titel in de lijst.
 - **Menu:** klik met de rechtermuisknop op een item (of houd het lang ingedrukt, of klik op de ⋮-knop) voor *Subitem toevoegen*, *Bewerken*, *Een niveau hoger* en *Verwijderen*.
+- **Verwijderen:** alleen wie een focusitem heeft gemaakt, kan het verwijderen. Zijn subitems en de tijdblokken die ervoor zijn ingepland, worden mee verwijderd.
 - **Toevoegen:** de **+** naast de kop "Focusitems" maakt een nieuw focusitem. In het venster houdt *Opslaan en nog een* het bovenliggende item en de toegewezen persoon vast, zodat je snel meerdere subitems achter elkaar toevoegt.
 
 ![Het menu van een focusitem: subitem toevoegen, bewerken, een niveau hoger, verwijderen](documentation/screenshots/focus-item-menu.png)
@@ -102,7 +119,7 @@ Elk focusitem heeft een logboek. Het laat zien wat er wanneer is gedaan, en het 
 
 ![Het tabblad Logboek van een focusitem: een nieuwe regel met de standaardtekst, boven de eerdere regels](documentation/screenshots/focus-item-log.png)
 
-**Beginnen met werken en het alarm.** Vanaf 15 minuten voordat een tijdblok begint tot het afloopt, staat er rechtsboven in het tijdblok een knop ▶. Klik erop als je eraan begint:
+**Beginnen met werken en het alarm.** Vanaf 15 minuten voordat een tijdblok begint tot het afloopt, staat er rechtsonder in het tijdblok een knop ▶. Klik erop als je eraan begint:
 
 - Het begin komt in het logboek van het focusitem.
 - Timebox zet een alarm voor het einde van het tijdblok. Met **Reserveer tijd voor logboek bijwerken** aan (Instellingen → Timebox, standaard aan) gaat het alarm 5 minuten eerder, of zoveel minuten als je bij **Tijd voor bijwerken logboek** instelt, zodat je binnen het tijdblok in het logboek kunt schrijven.
@@ -110,6 +127,7 @@ Elk focusitem heeft een logboek. Het laat zien wat er wanneer is gedaan, en het 
 - Gaat het alarm, dan opent het logboek van het focusitem, met de gewerkte tijd al ingevuld, zodat je noteert wat je hebt gedaan. Is Timebox niet open, klik dan op de melding.
 - Eerder klaar? Klik op ■ in het lopende tijdblok. Het stoppen komt in het logboek, het alarm vervalt en het logboek opent.
 - Verplaats of verleng je een gestart tijdblok, dan verschuift het alarm mee.
+- Na het alarm laat een ✓ in de hoek zien dat je aan het tijdblok hebt gewerkt.
 
 Onder Instellingen → Timebox zegt **Alarmen op dit apparaat** of dit apparaat alarmen krijgt, en laat **Testalarm versturen** zien hoe een alarm eruitziet. Controleer of Niet storen of een focusmodus op je apparaat ze doorlaat.
 
@@ -132,7 +150,8 @@ Onder **Instellingen → Gekoppelde agenda's** koppel je een Microsoft 365-, Exc
 
 - De agenda toont dan de afspraken uit de standaardagenda van dat account naast je tijdblokken.
 - Sleep een afspraak om hem in Outlook te verplaatsen, als jij de organisator bent. Verwijder je een vergadering die iemand anders organiseert, dan sla je hem af.
-- Afspraken worden rechtstreeks uit Outlook gelezen. Timebox slaat ze niet op.
+- Afspraken worden rechtstreeks uit Outlook gelezen. Timebox slaat ze niet op. De agenda haalt ze elke 5 minuten opnieuw op, en de vernieuwknop in de werkbalk doet dat meteen.
+- Vraagt Microsoft je opnieuw in te loggen, dan toont de werkbalk **Outlook opnieuw koppelen** (Connect Outlook again). Zonder gekoppeld account brengt **Outlook-afspraken tonen** (Show Outlook appointments) in de werkbalk je naar de instellingenpagina.
 - Sommige organisaties laten hun IT-beheerder Timebox eerst goedkeuren. Timebox toont dan een link die je aan hen kunt doorgeven. Meer hierover staat in [documentation/connect_agenda's.md](documentation/connect_agenda's.md).
 
 ### Timebox als app
@@ -229,10 +248,14 @@ Zonder **Mag buitenstaanders uitnodigen** zou Timebox het adres van Carla weiger
 
 - **Aanmelden:** bij het aanmelden kies je een lidmaatschapsvorm: persoonlijk, groep of organisatie. Online betalen is nog niet gekoppeld.
 - **Instellingen:**
-  - **Profiel:** je naam, e-mailadres en optionele persoonsgegevens.
+  - **Profiel:** je naam, e-mailadres en optionele persoonsgegevens, de organisaties waar je in zit (daar kun je er ook een verlaten), en je account verwijderen.
+  - **Timebox:** je instellingen voor de agenda en alarmen (zie [Je agenda-instellingen](#je-agenda-instellingen)).
+  - **Gekoppelde agenda's:** je Outlook-account.
   - **Beveiliging:** je wachtwoord, tweestapsverificatie met een authenticator-app, en passkeys.
   - **Weergave:** licht, donker of volgens het systeem.
-- **Applicatiebeheerders:** deze rol staat los van beheerders van een organisatie. Een applicatiebeheerder kan tweestapsverificatie verplicht maken, openbare registratie sluiten, de standaardwaarden voor nieuwe gebruikers en organisaties instellen, en de organisaties op de server opzetten.
+- **Taal:** Timebox onthoudt de taal die je kiest, ook bij je volgende bezoek vanaf een ander apparaat.
+- **Je account verwijderen:** focusitems die anderen aan jou hebben gedelegeerd, gaan naar hen terug, items van anderen onder die van jou komen bovenaan in hun lijst, en wat je in hun logboeken hebt geschreven, blijft staan onder *Verwijderde gebruiker*. De laatste beheerder van een organisatie of groep met andere leden moet eerst iemand anders beheerder maken.
+- **Applicatiebeheerders:** deze rol staat los van beheerders van een organisatie. Onder Instellingen → **Applicatie** maken ze tweestapsverificatie verplicht, zetten ze openbare registratie aan of uit, en stellen ze in hoeveel dagen uitnodigingen geldig zijn, hoeveel plaatsen nieuwe organisaties krijgen en wat de standaardwaarden voor nieuwe gebruikers zijn. Onder Instellingen → **Organisaties** zetten ze de organisaties op de server op.
 
 ---
 

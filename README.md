@@ -72,17 +72,34 @@ When you drop a focus item on the calendar:
 
 After dropping, you can still resize or move the time box freely, also past the end of the work day or over another appointment. The limits only apply when you plan it.
 
-![Timebox settings: calendar interval, maximum time box length, use available time, days shown, work day and work days](documentation/screenshots/timebox-settings.png)
+#### Your calendar settings
+
+Under **Settings → Timebox** you decide how your calendar looks and behaves:
+
+- **Calendar interval:** the height of one row in the calendar, for instance 15 or 30 minutes.
+- **Maximum time box length** and **Use available time:** how long a dropped time box lasts (see above).
+- **Days shown:** 1 to 7.
+- **Work day starts at** and **ends at**, and your **work days.** The calendar always shows every day; the rest is greyed out.
+- **Time zone:** your Outlook appointments are shown in it, and it decides which day is today.
+- **Reserve time for updating the log** and **Time for updating the log:** when the alarm of a started time box goes (see [the log](#the-log-recording-progress)).
+- **Alarms on this device:** whether this device gets alarms, with a button to send a test alarm.
+
+New users start with the defaults the application administrator has set.
+
+![Timebox settings: calendar interval, maximum time box length, use available time, reserve time for updating the log, days shown, work day, work days, time zone and alarms on this device](documentation/screenshots/timebox-settings.png)
 
 ### Focus items
 
 Focus items appear as a tree in the side panel, below the month calendar. You see the focus items you created and the ones assigned to you.
 
+A focus item has a **title**, a **description**, a **status**, a **due date**, the person it's **assigned to**, and optionally a **parent focus item**. Double-click an item in the list to edit it.
+
 - **Sub items:** break a large focus item into smaller steps. For example, "Q1 planning" can have "Draft budget proposal" and "Review team goals" as sub items.
 - **Ordering:** drag an item within the list. Drop it between two items to move it there, or onto an item to make it a sub item. Sub items move along with their parent.
-- **Status:** a focus item is *Open*, *On hold*, *Awaiting external input* or *Closed*. Ticking the checkbox closes it, and closed items are struck through. Unticking opens it again.
+- **Status:** a focus item is *Open*, *On hold*, *Awaiting external input* or *Closed*. Ticking the checkbox closes it. Closed items are struck through and can't be dragged onto the calendar. Unticking opens it again.
 - **Due date:** shown below the title in the list.
 - **Menu:** right-click an item (or long-press it, or click its ⋮ button) for *Add sub item*, *Edit*, *Move up a level* and *Delete*.
+- **Deleting:** only the person who created a focus item can delete it. Its sub items and the time boxes planned for them are deleted with it.
 - **Adding:** the **+** next to the "Focus items" heading creates a new focus item. In the dialog, *Save and add another* keeps the parent and assignee, so you can quickly add several sub items in a row.
 
 ![The menu of a focus item: add sub item, edit, move up a level, delete](documentation/screenshots/focus-item-menu.png)
@@ -100,7 +117,7 @@ Every focus item has a log. It shows what was done and when, and it stays with t
 
 ![The Log tab of a focus item: a new entry with the default text, above the earlier entries](documentation/screenshots/focus-item-log.png)
 
-**Starting work and the alarm.** From 15 minutes before a time box begins until it ends, it shows a ▶ button in its top right corner. Click it when you start working on it:
+**Starting work and the alarm.** From 15 minutes before a time box begins until it ends, it shows a ▶ button in its bottom right corner. Click it when you start working on it:
 
 - The start goes into the focus item's log.
 - Timebox sets an alarm for when the time box ends. With **Reserve time for updating the log** on (Settings → Timebox, on by default), the alarm goes 5 minutes earlier, or as many minutes as you set under **Time for updating the log**, so you can write in the log within the time box.
@@ -108,6 +125,7 @@ Every focus item has a log. It shows what was done and when, and it stays with t
 - When the alarm goes, the focus item's log opens, with the time you worked filled in, so you can note what you got done. If Timebox isn't open, click the notification.
 - Finished early? Click ■ on the running time box. The stop goes into the log, the alarm is cancelled, and the log opens.
 - Moving or resizing a started time box moves its alarm with it.
+- After the alarm, a ✓ in the corner shows you worked on the time box.
 
 Under Settings → Timebox, **Alarms on this device** says whether this device gets alarms, and **Send a test alarm** shows how one looks. Check that your device's Do Not Disturb or Focus mode lets them through.
 
@@ -130,7 +148,8 @@ Under **Settings → Connected calendars** you can connect a Microsoft 365, Exch
 
 - The calendar then shows the appointments from that account's default calendar next to your time boxes.
 - Drag an appointment to move it in Outlook, if you organised it. Deleting a meeting someone else organised declines it.
-- Appointments are read live from Outlook. Timebox doesn't store them.
+- Appointments are read live from Outlook. Timebox doesn't store them. The calendar fetches them again every 5 minutes, and the refresh button in the toolbar fetches them at once.
+- When Microsoft asks you to sign in again, the toolbar shows **Connect Outlook again**. Without a connected account, **Show Outlook appointments** in the toolbar takes you to the settings page.
 - Some organisations require their IT administrator to approve Timebox first. Timebox then shows a link you can pass on to them. For more, see [documentation/connect_agenda's.md](documentation/connect_agenda's.md).
 
 ### Timebox as an app
@@ -227,10 +246,14 @@ Without **May invite outsiders**, Timebox would refuse Carla's address, because 
 
 - **Sign-up:** you choose a membership model when you sign up: personal, group or organisation. Online payment isn't connected yet.
 - **Settings:**
-  - **Profile:** your name, email and optional personal details.
+  - **Profile:** your name, email and optional personal details, the organisations you're in (you can leave one there), and deleting your account.
+  - **Timebox:** your calendar and alarm settings (see [Your calendar settings](#your-calendar-settings)).
+  - **Connected calendars:** your Outlook account.
   - **Security:** your password, two-factor authentication with an authenticator app, and passkeys.
   - **Appearance:** light, dark or follow the system.
-- **Application administrators:** this role is separate from organisation administrators. It can make two-factor authentication mandatory, close public registration, set the defaults for new users and organisations, and set up the organisations on the server.
+- **Language:** Timebox remembers the language you pick, also on your next visit from another device.
+- **Deleting your account:** focus items others delegated to you go back to them, other people's items under yours move to the top level of their list, and what you wrote in their logs stays, under *Deleted user*. The last administrator of an organisation or group with other members has to hand over first.
+- **Application administrators:** this role is separate from organisation administrators. On Settings → **Application** they make two-factor authentication mandatory, open or close public registration, set how many days invitations are valid, the seats of new organisations, and the defaults for new users. On Settings → **Organisations** they set up the organisations on the server.
 
 ---
 
