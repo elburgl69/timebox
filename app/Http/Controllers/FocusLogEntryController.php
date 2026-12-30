@@ -88,7 +88,7 @@ class FocusLogEntryController extends Controller
             'id' => $entry->id,
             'loggedAt' => $entry->logged_at->format(FocusItem::DUE_AT_FORMAT),
             'log' => $entry->log,
-            'userName' => $entry->user->name,
+            'userName' => $entry->user->name ?? __('Deleted user'),
         ];
     }
 

@@ -30,7 +30,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property int $focus_item_id
- * @property int $user_id
+ * @property int|null $user_id Null once its author deleted their account; the entry stays.
  * @property Carbon $logged_at
  * @property string $log
  * @property Carbon|null $created_at
@@ -65,7 +65,7 @@ class FocusLogEntry extends Model
     }
 
     /**
-     * The user who wrote this log entry.
+     * The user who wrote this log entry, or none once they deleted their account.
      *
      * @return BelongsTo<User, $this>
      */

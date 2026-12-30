@@ -157,13 +157,13 @@ Een organisatie is je bedrijf of afdeling in Timebox. Je kunt bij meer dan één
 
 **Beheerders.** Beheerders van een organisatie zien een extra tabblad **Gebruikersbeheer** (User admin). Een beheerder is ook een gewone gebruiker met een eigen agenda en eigen focusitems. Wie meerdere organisaties beheert, kiest bovenaan de pagina welke. Op de pagina Gebruikersbeheer kunnen ze:
 
-- **mensen per e-mail uitnodigen.** De genodigde krijgt een link, kiest een naam en wachtwoord als hij of zij nieuw is, of accepteert met een bestaand account. Ook leden van andere organisaties kunnen worden uitgenodigd. Uitnodigingen verlopen na een ingesteld aantal dagen en kunnen opnieuw worden verstuurd of ingetrokken.
+- **mensen per e-mail uitnodigen.** De genodigde krijgt een link, kiest een naam en wachtwoord als hij of zij nieuw is, of accepteert met een bestaand account. Ook leden van andere organisaties kunnen worden uitgenodigd. Uitnodigingen verlopen na een ingesteld aantal dagen en kunnen opnieuw worden verstuurd of ingetrokken. Nodig je een adres opnieuw uit, dan vervangt dat de eerdere uitnodiging, zodat niemand twee plaatsen bezet.
 - **leden beheerder maken**, en per lid bepalen of die groepen mag maken (**Mag groepen maken**) en mensen van buiten de organisatie voor groepen mag uitnodigen (**Mag buitenstaanders uitnodigen**);
 - **leden verwijderen.** Hun account blijft bestaan; ze verlaten alleen de organisatie.
 
 **Plaatsen.** Een organisatie kan een maximum aantal plaatsen hebben. Leden en openstaande uitnodigingen tellen daar allebei voor mee.
 
-**Altijd een beheerder.** De laatste beheerder kan niet worden verwijderd, geen gewoon lid worden en niet vertrekken, en kan het eigen account niet verwijderen zolang er nog andere leden zijn. Verwijder je je account, dan gaan de focusitems die anderen aan jou hebben gedelegeerd naar hen terug.
+**Altijd een beheerder.** De laatste beheerder kan niet worden verwijderd, geen gewoon lid worden en niet vertrekken, en kan het eigen account niet verwijderen zolang er nog andere leden zijn. Verwijder je je account, dan gaan de focusitems die anderen aan jou hebben gedelegeerd naar hen terug. Wat je in de logboeken van hun focusitems hebt geschreven, blijft staan onder *Verwijderde gebruiker*.
 
 ![Gebruikersbeheer: de leden van een organisatie met hun rollen, de gebruikte plaatsen en een openstaande uitnodiging](documentation/screenshots/user-admin.png)
 
