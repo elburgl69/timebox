@@ -161,7 +161,7 @@ An organisation is your company or department in Timebox. A person can belong to
 
 **Seats.** An organisation can have a seat limit. Members and open invitations both count towards it.
 
-**Always an administrator.** The last administrator can't be removed, demoted or leave.
+**Always an administrator.** The last administrator can't be removed, demoted or leave, and can't delete their account while others are still members. Deleting your account gives the focus items others delegated to you back to them.
 
 ![User admin: the members of an organisation with their roles, the seats used, and an open invitation](documentation/screenshots/user-admin.png)
 

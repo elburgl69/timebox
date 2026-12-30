@@ -330,6 +330,8 @@
     "Leave :organisation? You keep your account and your own focus items. To join again you need a new invitation.": ":organisation verlaten? Je houdt je account en je eigen focusitems. Om weer lid te worden heb je een nieuwe uitnodiging nodig.",
     "Leave": "Verlaten",
     "You are an administrator of :organisation": "Je bent beheerder van :organisation",
+    "You are the last administrator of the group :name. Make another member administrator first, or delete the group.": "Je bent de laatste beheerder van de groep :name. Maak eerst een ander lid beheerder, of verwijder de groep.",
+    "You are the last administrator of the organisation :name. Make another member administrator first.": "Je bent de laatste beheerder van de organisatie :name. Maak eerst een ander lid beheerder.",
     "You are a member of :organisation": "Je bent lid van :organisation",
     "You are its only administrator: make someone else administrator first.": "Je bent de enige beheerder: maak eerst iemand anders beheerder.",
     "User admin": "Gebruikersbeheer",

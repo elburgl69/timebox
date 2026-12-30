@@ -18,6 +18,10 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+use App\Models\FocusItem;
+use App\Models\Group;
+use App\Models\Invitation;
+use App\Models\Organisation;
 use App\Models\User;
 
 test('profile page is displayed', function () {
@@ -100,6 +104,74 @@ test('correct password must be provided to delete account', function () {
         ->assertRedirect(route('profile.edit'));
 
     expect($user->fresh())->not->toBeNull();
+});
+
+test('the last administrator of a group or organisation with other members cannot delete their account', function (Closure $makeTeam, string $message) {
+    $user = User::factory()->create();
+    $team = $makeTeam();
+    $team->members()->attach([$user->id => ['is_admin' => true], User::factory()->create()->id => ['is_admin' => false]]);
+
+    $this->actingAs($user)
+        ->from(route('profile.edit'))
+        ->delete(route('profile.destroy'), ['password' => 'password'])
+        ->assertSessionHasErrors(['account' => str_replace(':name', $team->name, $message)])
+        ->assertRedirect(route('profile.edit'));
+
+    expect($user->fresh())->not->toBeNull()
+        ->and($team->members()->count())->toBe(2);
+})->with([
+    'group' => [fn () => Group::factory()->create(['name' => 'Book club']), 'You are the last administrator of the group :name. Make another member administrator first, or delete the group.'],
+    'organisation' => [fn () => Organisation::factory()->create(['name' => 'Acme']), 'You are the last administrator of the organisation :name. Make another member administrator first.'],
+]);
+
+test('an administrator can delete their account when another member is administrator too', function () {
+    $user = User::factory()->create();
+    $group = Group::factory()->create();
+    $group->members()->attach([$user->id => ['is_admin' => true], User::factory()->create()->id => ['is_admin' => true]]);
+
+    $this->actingAs($user)
+        ->delete(route('profile.destroy'), ['password' => 'password'])
+        ->assertSessionHasNoErrors();
+
+    expect($user->fresh())->toBeNull()
+        ->and($group->fresh())->not->toBeNull();
+});
+
+test('a group or organisation the user is the only member of is deleted with their account, with its invitations', function () {
+    $user = User::factory()->create();
+    $group = Group::factory()->create(['owner_id' => $user->id]);
+    $group->members()->attach($user->id, ['is_admin' => true]);
+    $organisation = Organisation::factory()->create();
+    $organisation->members()->attach($user->id, ['is_admin' => true]);
+    Invitation::factory()->for($group, 'invitable')->create();
+    Invitation::factory()->for($organisation, 'invitable')->create();
+
+    $this->actingAs($user)
+        ->delete(route('profile.destroy'), ['password' => 'password'])
+        ->assertSessionHasNoErrors();
+
+    expect($group->fresh())->toBeNull()
+        ->and($organisation->fresh())->toBeNull()
+        ->and(Invitation::count())->toBe(0);
+});
+
+test('deleting an account gives the focus items others delegated to it back to their creators, and keeps their sub items', function () {
+    $user = User::factory()->create();
+    $colleague = User::factory()->create();
+    $delegated = FocusItem::factory()->accepted()->create(['creating_user_id' => $colleague->id, 'user_id' => $user->id]);
+    $colleaguesSub = FocusItem::factory()->for($delegated, 'parent')->create(['creating_user_id' => $colleague->id]);
+    $own = FocusItem::factory()->create(['creating_user_id' => $user->id]);
+    $colleaguesUnderOwn = FocusItem::factory()->for($own, 'parent')->create(['creating_user_id' => $colleague->id]);
+
+    $this->actingAs($user)
+        ->delete(route('profile.destroy'), ['password' => 'password'])
+        ->assertSessionHasNoErrors();
+
+    expect($delegated->fresh()?->user_id)->toBe($colleague->id)
+        ->and($delegated->fresh()?->isPending())->toBeFalse()
+        ->and($colleaguesSub->fresh()?->parent_id)->toBe($delegated->id)
+        ->and($own->fresh())->toBeNull()
+        ->and($colleaguesUnderOwn->fresh()?->parent_id)->toBeNull();
 });
 
 /**
