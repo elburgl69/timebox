@@ -127,9 +127,11 @@ function logInThroughTheForm(PendingAwaitablePage|On $page, User $user): void
 
 /**
  * Plan a time box from ten to eleven on the given day, for a new focus item of the user with the same title.
+ * Without a day it is today in the user's time zone, the day the calendar opens on.
  */
-function planTimebox(User $user, string $title, CarbonInterface $day): void
+function planTimebox(User $user, string $title, ?CarbonInterface $day = null): void
 {
+    $day ??= $user->timeboxSettings()->today();
     $focusItem = FocusItem::factory()->create(['creating_user_id' => $user->id, 'title' => $title]);
 
     TimeboxItem::factory()

@@ -107,6 +107,7 @@ You can assign a focus item to yourself or to anyone who shares a group or organ
 - The list shows the assignee's name under items you've delegated, marked *Awaiting acceptance* until they accept it.
 - The assignee finds it under the badge next to the envelope in the header (on the calendar the popup opens by itself) and **accepts** or **declines** it. Accepting puts it in their own list, where they can plan it. Declining, with an optional reason, gives it back to you.
 - Later they can still give an accepted item back, with **Give back** in its menu. The time boxes they planned for it are then deleted.
+- If you assign the item to someone else later, the time boxes the previous assignee planned for it are deleted as well. Your own time boxes for it stay.
 - An item that comes back to you is marked *Declined by* with their name, and the reason is in its **Log** tab. The mark goes once you assign it again or close it.
 - Only the assignee can plan the item in their own calendar. You keep it in your list, so you can keep track of it, and you can follow their progress in the focus item's **Log** tab.
 

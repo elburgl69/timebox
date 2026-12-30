@@ -33,24 +33,33 @@ trait FocusItemValidationRules
      * Get the validation rules for a focus item's fields (requirement 2.2), as the given user enters them.
      * A focus item can be assigned to the user or to a member of their groups and organisations, and can be
      * a sub item of a focus item the user created or is assigned, but never of itself or its own sub items.
+     * An existing focus item keeps its assignee when saved, also one the user can no longer assign to, such as
+     * someone who has left their group.
      *
      * @return array<string, array<int, ValidationRule|Closure|array<mixed>|string>>
      */
     protected function focusItemRules(User $user, ?FocusItem $focusItem = null): array
     {
+        $assigneeIds = $user->assignableUsers()->pluck('id')->all();
+
+        if ($focusItem !== null) {
+            $assigneeIds[] = $focusItem->user_id;
+        }
+
         return [
             'title' => ['required', 'string', 'max:80'],
             'description' => ['nullable', 'string'],
             'due_at' => ['nullable', 'date_format:'.FocusItem::DUE_AT_FORMAT],
             'status' => ['required', Rule::enum(FocusStatus::class)],
-            'user_id' => ['required', 'integer', Rule::in($user->assignableUsers()->pluck('id')->all())],
+            'user_id' => ['required', 'integer', Rule::in($assigneeIds)],
             'parent_id' => $this->parentRules($user, $focusItem),
         ];
     }
 
     /**
      * Get the validation rules for a focus item's parent: a focus item the user created or is assigned, but
-     * never the focus item itself or one of its own sub items.
+     * never the focus item itself or one of its own sub items. An existing focus item keeps its parent, also
+     * one the user can't see: the user a sub item is delegated to doesn't see its creator's parent.
      *
      * @return array<int, Closure|string>
      */
@@ -60,6 +69,10 @@ trait FocusItemValidationRules
             'nullable',
             'integer',
             function (string $attribute, mixed $value, Closure $fail) use ($user, $focusItem): void {
+                if ($focusItem !== null && (int) $value === $focusItem->parent_id) {
+                    return;
+                }
+
                 $parent = FocusItem::query()
                     ->whereKey($value)
                     ->where(fn ($query) => $query->where('user_id', $user->id)->orWhere('creating_user_id', $user->id))

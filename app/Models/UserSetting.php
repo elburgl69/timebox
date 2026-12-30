@@ -40,7 +40,7 @@ use Illuminate\Support\Carbon;
  * @property string $work_day_starts_at
  * @property string $work_day_ends_at
  * @property list<int> $workdays ISO weekday numbers, 1 (Monday) to 7 (Sunday)
- * @property string $timezone The time zone Outlook appointments are shown in, e.g. Europe/Amsterdam
+ * @property string $timezone The user's time zone, e.g. Europe/Amsterdam: it decides which day is today, and Outlook appointments are shown in it
  * @property bool $use_available_time A dropped focus item also ends no later than the end of the work day; new_item_minutes is its maximum length either way
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -123,6 +123,15 @@ class UserSetting extends Model
     public function fullCalendarWorkdays(): array
     {
         return CalendarWindow::toFullCalendarWeekdays($this->workdays);
+    }
+
+    /**
+     * Today in the user's time zone, at midnight as a wall-clock time like the calendar's times: the application
+     * runs in UTC, where it can still be yesterday or already be tomorrow.
+     */
+    public function today(): Carbon
+    {
+        return Carbon::parse(now($this->timezone)->toDateString());
     }
 
     /**

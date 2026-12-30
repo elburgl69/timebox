@@ -96,6 +96,21 @@ test('users without settings get the default calendar', function () {
     expect($user->settings()->exists())->toBeTrue();
 });
 
+test('the calendar opens on today in the user\'s time zone', function (string $timezone, string $now, string $today) {
+    $user = User::factory()->create();
+    UserSetting::factory()->for($user)->create(['timezone' => $timezone]);
+    $this->travelTo($now);
+
+    $this->actingAs($user)
+        ->get(route('calendar'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('calendar.start', $today),
+        );
+})->with([
+    'just after midnight in Amsterdam' => ['Europe/Amsterdam', '2027-01-06 23:30:00', '2027-01-07'],
+    'in the evening in New York' => ['America/New_York', '2027-01-07 02:00:00', '2027-01-06'],
+]);
+
 test('the calendar can start at another date', function () {
     $user = User::factory()->create();
 

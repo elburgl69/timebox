@@ -77,12 +77,23 @@ class FocusItemController extends Controller
     }
 
     /**
-     * Save a focus item; the time boxes planned for it take its new title.
+     * Save a focus item; the time boxes planned for it take its new title. Given to someone else, it leaves the
+     * previous assignee's calendar as it does when they decline it: their time boxes for it go, unless they
+     * created it and so still have it.
      */
     public function update(UpdateFocusItemRequest $request, FocusItem $focusItem): RedirectResponse
     {
         DB::transaction(function () use ($request, $focusItem): void {
+            $previousAssigneeId = $focusItem->user_id;
             $focusItem->update($request->validated());
+
+            if ($focusItem->wasChanged('user_id') && $previousAssigneeId !== $focusItem->creating_user_id) {
+                TimeboxItem::query()
+                    ->where('focus_item_id', $focusItem->id)
+                    ->whereRelation('timeboxCalendar', 'user_id', $previousAssigneeId)
+                    ->delete();
+            }
+
             $focusItem->timeboxItems()->update(['title' => $focusItem->title]);
         });
 

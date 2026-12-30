@@ -45,7 +45,7 @@ function keepTheCalendarForOfflineUse(PendingAwaitablePage|On $page): void
 
 test('offline, the calendar opened last still shows, marked as offline and without editing, until the network is back', function () {
     $user = User::factory()->create();
-    planTimebox($user, 'Quarterly report', today());
+    planTimebox($user, 'Quarterly report');
 
     $page = visit('/login');
     logInThroughTheForm($page, $user);
@@ -70,8 +70,8 @@ test('offline, the calendar opened last still shows, marked as offline and witho
 
 test('days paged to before can be paged to again offline', function () {
     $user = User::factory()->create();
-    planTimebox($user, 'Quarterly report', today());
-    planTimebox($user, 'Annual plan', CalendarWindow::from(today(), $user->timeboxSettings())->end());
+    planTimebox($user, 'Quarterly report');
+    planTimebox($user, 'Annual plan', CalendarWindow::from($user->timeboxSettings()->today(), $user->timeboxSettings())->end());
 
     $page = visit('/login');
     logInThroughTheForm($page, $user);
@@ -93,8 +93,8 @@ test('days paged to before can be paged to again offline', function () {
 
 test("when the server can't be reached, days kept from before show, marked as not up to date, until it answers again", function () {
     $user = User::factory()->create();
-    planTimebox($user, 'Quarterly report', today());
-    planTimebox($user, 'Annual plan', CalendarWindow::from(today(), $user->timeboxSettings())->end());
+    planTimebox($user, 'Quarterly report');
+    planTimebox($user, 'Annual plan', CalendarWindow::from($user->timeboxSettings()->today(), $user->timeboxSettings())->end());
 
     $page = visit('/login');
     logInThroughTheForm($page, $user);
@@ -126,7 +126,7 @@ test("when the server can't be reached, days kept from before show, marked as no
 
 test("offline, a focus item's log says it needs a connection, and loads when the network is back", function () {
     $user = User::factory()->create();
-    planTimebox($user, 'Quarterly report', today());
+    planTimebox($user, 'Quarterly report');
 
     $page = visit('/login');
     logInThroughTheForm($page, $user);
@@ -147,7 +147,7 @@ test("offline, a focus item's log says it needs a connection, and loads when the
 
 test('logging out removes the calendar kept for offline use from the device', function () {
     $user = User::factory()->create();
-    planTimebox($user, 'Quarterly report', today());
+    planTimebox($user, 'Quarterly report');
 
     $page = visit('/login');
     logInThroughTheForm($page, $user);
@@ -166,7 +166,7 @@ test('logging out removes the calendar kept for offline use from the device', fu
 
 test("once the session has ended, the next person on the device can't read the calendar of the one before", function () {
     $user = User::factory()->create();
-    planTimebox($user, 'Quarterly report', today());
+    planTimebox($user, 'Quarterly report');
 
     $page = visit('/login');
     logInThroughTheForm($page, $user);
@@ -190,7 +190,7 @@ test("once the session has ended, the next person on the device can't read the c
 
 test('back in the foreground after five minutes or more, the calendar fetches its days again', function () {
     $user = User::factory()->create();
-    planTimebox($user, 'Quarterly report', today());
+    planTimebox($user, 'Quarterly report');
 
     $page = visit('/login');
     logInThroughTheForm($page, $user);
@@ -202,7 +202,7 @@ test('back in the foreground after five minutes or more, the calendar fetches it
             document.dispatchEvent(new Event('visibilitychange'));
         }
         JS);
-    planTimebox($user, 'Team retrospective', today());
+    planTimebox($user, 'Team retrospective');
 
     // Six minutes later the app comes back.
     $page->script(<<<'JS'
