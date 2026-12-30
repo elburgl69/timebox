@@ -67,7 +67,7 @@ De agenda is de startpagina: het **Timebox**-logo in de kopbalk brengt je er alt
 
 Als je een focusitem op de agenda loslaat:
 
-- Het krijgt je **maximale duur tijdblok** (Maximum time box length), bijvoorbeeld 90 minuten.
+- Het krijgt je **maximale duur tijdblok** (Maximum time box length), 90 minuten tenzij je een andere duur instelt.
 - Het eindigt eerder als er voor die tijd een ander tijdblok of een Outlook-afspraak begint, zodat het nooit overlapt.
 - Met **Beschikbare tijd gebruiken** (Use available time) aan eindigt het bovendien uiterlijk aan het einde van je werkdag.
 - Je kunt een focusitem niet loslaten op tijd die al bezet is.

@@ -27,7 +27,7 @@ test('new settings start with the default values', function () {
 
     $settings = $user->settings()->create()->refresh();
 
-    expect($settings->new_item_minutes)->toBe(30)
+    expect($settings->new_item_minutes)->toBe(90)
         ->and($settings->calendar_interval_minutes)->toBe(15)
         ->and($settings->calendar_days)->toBe(5)
         ->and($settings->work_day_starts_at)->toBe('08:00')
