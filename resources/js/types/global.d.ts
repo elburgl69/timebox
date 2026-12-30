@@ -18,6 +18,7 @@
 
 import type { __, LocaleCode } from '@/lib/i18n';
 import type { Auth } from '@/types/auth';
+import type { TimeboxAlarm } from '@/types/timebox';
 
 // Extend ImportMeta interface for Vite...
 declare module 'vite/client' {
@@ -50,6 +51,10 @@ declare module '@inertiajs/core' {
              * copy kept offline, and how useOffline tells a copy from the server's own answer.
              */
             generatedAt: string;
+            /** The key devices subscribe to alarms with (web push), or null when the server can't send them. */
+            webPushPublicKey: string | null;
+            /** The user's started time boxes whose alarm hasn't gone yet (useTimeboxAlarms). */
+            timeboxAlarms: TimeboxAlarm[];
             [key: string]: unknown;
         };
     }

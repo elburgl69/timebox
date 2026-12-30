@@ -148,3 +148,21 @@ test('the planned minutes are the length of the user\'s latest time box for the 
         ->getJson(route('focus-log-entries.index', $focusItem))
         ->assertJsonPath('plannedMinutes', 30);
 });
+
+test('the planned minutes are the minutes worked when work on the time box was started, up to its end', function (string $now, int $minutes) {
+    $this->travelTo($now); // UTC: the time box runs from 09:00 to 10:00 UTC in Amsterdam, the default time zone.
+    $user = User::factory()->create();
+    $focusItem = FocusItem::factory()->create(['user_id' => $user->id]);
+    TimeboxCalendar::factory()->for($user)->create()->timeboxItems()->create([
+        'focus_item_id' => $focusItem->id, 'title' => $focusItem->title,
+        'starts_at' => '2027-01-06 10:00:00', 'ends_at' => '2027-01-06 11:00:00',
+        'started_at' => '2027-01-06 09:05:00', 'alarm_at' => '2027-01-06 09:55:00',
+    ]);
+
+    $this->actingAs($user)
+        ->getJson(route('focus-log-entries.index', $focusItem))
+        ->assertJsonPath('plannedMinutes', $minutes);
+})->with([
+    'while it runs' => ['2027-01-06 09:52:00', 47],
+    'after it ended' => ['2027-01-06 10:20:00', 55],
+]);

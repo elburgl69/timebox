@@ -25,6 +25,7 @@ use App\Models\CalendarConnection;
 use App\Models\FocusItem;
 use App\Models\TimeboxItem;
 use App\Models\User;
+use App\Models\UserSetting;
 use App\Support\CalendarWindow;
 use App\Support\FocusItemTree;
 use App\Support\Microsoft\Appointment;
@@ -56,6 +57,7 @@ class CalendarController extends Controller
     {
         $validated = $request->validate([
             'date' => ['sometimes', 'date_format:Y-m-d'],
+            'log' => ['sometimes', 'integer'],
         ]);
 
         /** @var User $user */
@@ -84,16 +86,10 @@ class CalendarController extends Controller
                 ->where('starts_at', '<', $window->end())
                 ->orderBy('starts_at')
                 ->get()
-                ->map(fn (TimeboxItem $item): array => [
-                    'id' => $item->id,
-                    'title' => $item->title,
-                    'description' => $item->description,
-                    'start' => $item->starts_at->format(self::DATETIME_FORMAT),
-                    'end' => $item->ends_at->format(self::DATETIME_FORMAT),
-                    'focusItemId' => $item->focus_item_id,
-                    'focusItem' => $item->focusItem ? self::focusItemDetails($item->focusItem) : null,
-                ])
+                ->map(fn (TimeboxItem $item): array => self::timeboxItem($item, $user, $settings))
                 ->all(),
+            // The time box whose log the page opens: an alarm's notification links to it.
+            'logTarget' => fn (): ?array => isset($validated['log']) ? self::logTarget($user, $settings, (int) $validated['log']) : null,
             // The user's assigned and created focus items as a tree. Closed ones stay, ticked, so they can be
             // unticked or deleted.
             'focusItems' => fn (): array => array_map(fn (array $row): array => [
@@ -153,6 +149,50 @@ class CalendarController extends Controller
         }
 
         return [...$status, 'items' => array_map(fn (Appointment $appointment): array => $appointment->toArray(), $appointments)];
+    }
+
+    /**
+     * A time box as the calendar shows it, with whether the user can start work on it: one for a focus item whose log
+     * they write (TimeboxItemPolicy::work; the calendar is theirs), from when until when as real moments, so the page
+     * needn't be in the user's time zone. Load its focus item with its parent first.
+     *
+     * @return array<string, mixed>
+     */
+    private static function timeboxItem(TimeboxItem $item, User $user, UserSetting $settings): array
+    {
+        $canWork = $item->focusItem !== null && $user->can('log', $item->focusItem);
+
+        return [
+            'id' => $item->id,
+            'title' => $item->title,
+            'description' => $item->description,
+            'start' => $item->starts_at->format(self::DATETIME_FORMAT),
+            'end' => $item->ends_at->format(self::DATETIME_FORMAT),
+            'focusItemId' => $item->focus_item_id,
+            'focusItem' => $item->focusItem ? self::focusItemDetails($item->focusItem) : null,
+            'canWork' => $canWork,
+            'startableFrom' => $canWork ? $item->startableFrom($settings)->toIso8601String() : null,
+            'startableUntil' => $canWork ? $item->endMoment($settings)->toIso8601String() : null,
+            'startedAt' => $item->started_at?->toIso8601String(),
+            'alarmAt' => $item->alarm_at?->toIso8601String(),
+            'alarmSent' => $item->alarm_sent_at !== null,
+        ];
+    }
+
+    /**
+     * One of the user's time boxes for a focus item, whose log the page opens; null for anyone else's.
+     *
+     * @return array<string, mixed>|null
+     */
+    private static function logTarget(User $user, UserSetting $settings, int $timeboxItemId): ?array
+    {
+        $item = $user->timeboxItems()
+            ->with('focusItem.parent')
+            ->whereKey($timeboxItemId)
+            ->whereNotNull('focus_item_id')
+            ->first();
+
+        return $item ? self::timeboxItem($item, $user, $settings) : null;
     }
 
     /**

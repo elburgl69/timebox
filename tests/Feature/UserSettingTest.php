@@ -33,7 +33,9 @@ test('new settings start with the default values', function () {
         ->and($settings->work_day_starts_at)->toBe('08:00')
         ->and($settings->work_day_ends_at)->toBe('17:00')
         ->and($settings->workdays)->toBe([1, 2, 3, 4, 5])
-        ->and($settings->use_available_time)->toBeFalse();
+        ->and($settings->use_available_time)->toBeFalse()
+        ->and($settings->reserve_log_time)->toBeTrue()
+        ->and($settings->log_time_minutes)->toBe(5);
 });
 
 test('settings belong to a user and store changed values', function () {

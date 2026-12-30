@@ -181,6 +181,12 @@ test('the calendar shows only the user\'s own time boxes inside the window', fun
                     'end' => '2027-01-09T11:00:00',
                     'focusItemId' => null,
                     'focusItem' => null,
+                    'canWork' => false,
+                    'startableFrom' => null,
+                    'startableUntil' => null,
+                    'startedAt' => null,
+                    'alarmAt' => null,
+                    'alarmSent' => false,
                 ],
                 [
                     'id' => $inside->id,
@@ -199,9 +205,111 @@ test('the calendar shows only the user\'s own time boxes inside the window', fun
                         'userId' => $user->id,
                         'dueAt' => null,
                     ],
+                    'canWork' => true,
+                    'startableFrom' => '2027-01-10T07:45:00+00:00',
+                    'startableUntil' => '2027-01-10T08:30:00+00:00',
+                    'startedAt' => null,
+                    'alarmAt' => null,
+                    'alarmSent' => false,
                 ],
             ]),
         );
+});
+
+test('time boxes say whether the user can start work on them, when it started and when its alarm goes', function () {
+    $user = User::factory()->create();
+    $calendar = TimeboxCalendar::factory()->for($user)->create();
+    $delegated = FocusItem::factory()->create(['creating_user_id' => $user->id, 'user_id' => User::factory()->create()->id]);
+    $own = FocusItem::factory()->create(['creating_user_id' => $user->id, 'user_id' => $user->id]);
+    $started = TimeboxItem::factory()->for($calendar)->create([
+        'focus_item_id' => $own->id,
+        'starts_at' => '2027-01-07 10:00:00',
+        'ends_at' => '2027-01-07 11:00:00',
+        'started_at' => '2027-01-07 09:02:00',
+        'alarm_at' => '2027-01-07 09:55:00',
+        'alarm_sent_at' => '2027-01-07 09:55:00',
+    ]);
+    $forDelegated = TimeboxItem::factory()->for($calendar)->create([
+        'focus_item_id' => $delegated->id,
+        'starts_at' => '2027-01-07 12:00:00',
+        'ends_at' => '2027-01-07 13:00:00',
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('calendar', ['date' => '2027-01-07']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('timeboxItems.0.id', $started->id)
+            ->where('timeboxItems.0.canWork', true)
+            ->where('timeboxItems.0.startedAt', '2027-01-07T09:02:00+00:00')
+            ->where('timeboxItems.0.alarmAt', '2027-01-07T09:55:00+00:00')
+            ->where('timeboxItems.0.alarmSent', true)
+            ->where('timeboxItems.0.startableFrom', '2027-01-07T08:45:00+00:00')
+            ->where('timeboxItems.0.startableUntil', '2027-01-07T10:00:00+00:00')
+            ->where('timeboxItems.1.id', $forDelegated->id)
+            ->where('timeboxItems.1.canWork', false)
+            ->where('timeboxItems.1.startableFrom', null),
+        );
+});
+
+test('the log parameter opens the log of one of the user\'s time boxes', function () {
+    $user = User::factory()->create();
+    $focusItem = FocusItem::factory()->create(['creating_user_id' => $user->id, 'user_id' => $user->id, 'title' => 'Report']);
+    $timeboxItem = TimeboxItem::factory()->for(TimeboxCalendar::factory()->for($user))->create([
+        'focus_item_id' => $focusItem->id,
+        'starts_at' => '2027-01-07 10:00:00',
+        'ends_at' => '2027-01-07 11:00:00',
+    ]);
+    $someoneElses = TimeboxItem::factory()->create(['focus_item_id' => FocusItem::factory()]);
+
+    $this->actingAs($user)
+        ->get(route('calendar', ['date' => '2027-01-07', 'log' => $timeboxItem->id]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('logTarget.id', $timeboxItem->id)
+            ->where('logTarget.focusItem.title', 'Report'),
+        );
+
+    $this->actingAs($user)
+        ->get(route('calendar', ['log' => $someoneElses->id]))
+        ->assertInertia(fn (Assert $page) => $page->where('logTarget', null));
+
+    $this->actingAs($user)
+        ->get(route('calendar'))
+        ->assertInertia(fn (Assert $page) => $page->where('logTarget', null));
+});
+
+test('every page knows the public key for alarms and the user\'s alarms still to go', function () {
+    $user = User::factory()->create();
+    $calendar = TimeboxCalendar::factory()->for($user)->create();
+    $focusItem = FocusItem::factory()->create(['creating_user_id' => $user->id, 'user_id' => $user->id, 'title' => 'Report']);
+    $running = TimeboxItem::factory()->for($calendar)->create([
+        'focus_item_id' => $focusItem->id,
+        'title' => 'Report',
+        'starts_at' => '2027-01-07 10:00:00',
+        'ends_at' => '2027-01-07 11:00:00',
+        'started_at' => '2027-01-07 09:02:00',
+        'alarm_at' => '2027-01-07 09:55:00',
+    ]);
+    TimeboxItem::factory()->for($calendar)->create(['focus_item_id' => $focusItem->id, 'started_at' => '2027-01-07 08:00:00', 'alarm_at' => '2027-01-07 08:55:00', 'alarm_sent_at' => '2027-01-07 08:55:00']);
+    TimeboxItem::factory()->create(['focus_item_id' => FocusItem::factory(), 'started_at' => '2027-01-07 09:00:00', 'alarm_at' => '2027-01-07 09:50:00']);
+
+    $this->actingAs($user)
+        ->get(route('timebox-settings.edit'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('webPushPublicKey', null)
+            ->where('timeboxAlarms', [[
+                'timeboxItemId' => $running->id,
+                'focusItemId' => $focusItem->id,
+                'title' => 'Report',
+                'date' => '2027-01-07',
+                'alarmAt' => '2027-01-07T09:55:00+00:00',
+            ]]),
+        );
+
+    config(['webpush.vapid.public_key' => 'test-public-key', 'webpush.vapid.private_key' => 'test-private-key']);
+
+    $this->actingAs($user)
+        ->get(route('timebox-settings.edit'))
+        ->assertInertia(fn (Assert $page) => $page->where('webPushPublicKey', 'test-public-key'));
 });
 
 test('the focus item panel lists the user\'s focus items as a tree, closed ones included, with who they are assigned to and what the user may do with each', function () {

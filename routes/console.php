@@ -20,7 +20,14 @@
 
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+/*
+ * The alarms of started time boxes go by web push. Run the scheduler every minute on the server
+ * (`* * * * * php artisan schedule:run`); it repeats this every 15 seconds within the minute.
+ */
+Schedule::command('timebox:send-alarms')->everyFifteenSeconds()->withoutOverlapping();

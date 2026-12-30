@@ -95,12 +95,23 @@ Elk focusitem heeft een logboek. Het laat zien wat er wanneer is gedaan, en het 
 
 - **Een regel schrijven:** het formulier staat klaar.
   - Het moment is nu.
-  - De tekst begint met "Zojuist 1 uur 30 minuten besteed aan:", met de duur van het tijdblok dat je opende, of van je laatste tijdblok voor het item.
+  - De tekst begint met "Zojuist 1 uur 30 minuten besteed aan:", met de duur van het tijdblok dat je opende, of van je laatste tijdblok voor het item. Ben je aan een tijdblok begonnen, dan is het de tijd sinds je begon.
   - Maak de zin af en klik op **Toevoegen aan logboek** (Add to log).
 - **Geschiedenis:** eerdere regels staan onder het formulier, de nieuwste bovenaan, met wie ze schreef en wanneer.
 - **Gedelegeerd werk:** alleen degene aan wie een focusitem is toegewezen, schrijft in het logboek. Heb jij het gedelegeerd, dan toont het tabblad Logboek je de geschiedenis, zodat je de voortgang volgt zonder om updates te hoeven vragen.
 
 ![Het tabblad Logboek van een focusitem: een nieuwe regel met de standaardtekst, boven de eerdere regels](documentation/screenshots/focus-item-log.png)
+
+**Beginnen met werken en het alarm.** Vanaf 15 minuten voordat een tijdblok begint tot het afloopt, staat er rechtsboven in het tijdblok een knop ▶. Klik erop als je eraan begint:
+
+- Het begin komt in het logboek van het focusitem.
+- Timebox zet een alarm voor het einde van het tijdblok. Met **Reserveer tijd voor logboek bijwerken** aan (Instellingen → Timebox, standaard aan) gaat het alarm 5 minuten eerder, of zoveel minuten als je bij **Tijd voor bijwerken logboek** instelt, zodat je binnen het tijdblok in het logboek kunt schrijven.
+- De eerste keer vraagt je browser of Timebox meldingen mag tonen. Sta dat toe: het alarm verschijnt dan als melding van je besturingssysteem, ook als Timebox op de achtergrond staat, of dicht is als je hem als app hebt geïnstalleerd.
+- Gaat het alarm, dan opent het logboek van het focusitem, met de gewerkte tijd al ingevuld, zodat je noteert wat je hebt gedaan. Is Timebox niet open, klik dan op de melding.
+- Eerder klaar? Klik op ■ in het lopende tijdblok. Het stoppen komt in het logboek, het alarm vervalt en het logboek opent.
+- Verplaats of verleng je een gestart tijdblok, dan verschuift het alarm mee.
+
+Onder Instellingen → Timebox zegt **Alarmen op dit apparaat** of dit apparaat alarmen krijgt, en laat **Testalarm versturen** zien hoe een alarm eruitziet. Controleer of Niet storen of een focusmodus op je apparaat ze doorlaat.
 
 ### Delegeren
 
@@ -133,6 +144,8 @@ Je kunt Timebox als app installeren op je telefoon, tablet of computer. Hij open
 - **Mac met Safari:** kies **Archief → Voeg toe aan Dock**.
 
 Is er een nieuwe versie van Timebox, dan vraagt hij of je wilt herladen.
+
+**Alarmen** van gestarte tijdblokken komen als meldingen van je besturingssysteem, zodra je die toestaat. Op een iPhone of iPad komen ze alleen als Timebox op je beginscherm staat (iOS 16.4 of later). Op een computer moet de browser draaien, maar Timebox hoeft niet open te zijn.
 
 **Op een telefoon** toont Timebox één dag tegelijk, en het zijpaneel met de maandkalender en je focusitems schuift over de agenda. Tik op een tijdblok om het focusitem te openen; dat vult dan het scherm. Licht of donker volgt je apparaat, of je keuze onder Instellingen → Weergave.
 
@@ -248,6 +261,12 @@ Timebox is niet aan een bepaalde host gebonden. Welke je ook kiest, hij heeft di
 - **HTTPS.** De app installeren, zijn service worker en passkeys werken alleen via HTTPS. Zet `APP_URL` op het `https://`-adres en laat `FORCE_HTTPS` aan (de standaard in productie). Staat er een proxy of load balancer voor die TLS afhandelt, zet dan `TRUSTED_PROXIES`.
 - **De document root van de webserver** op `public/`. Laravel levert de service worker en het manifest van de app zelf, dus verdere configuratie van de webserver is niet nodig.
 - **Mailinstellingen** (`MAIL_*`) voor uitnodigingen en wachtwoordherstel, en `SOURCE_CODE_URL` (zie [Licentie](#licentie)).
+- **Sleutels voor alarmen** (web push): voer eenmalig `php artisan webpush:vapid` uit, dat `VAPID_PUBLIC_KEY` en `VAPID_PRIVATE_KEY` in `.env` zet. Houd ze geheim en verander ze niet: apparaten die met de oude sleutel zijn aangemeld, krijgen dan geen alarmen meer. Zonder sleutels gaat het alarm van een gestart tijdblok alleen zolang Timebox open is.
+- **De scheduler**, die de alarmen verstuurt: voer elke minuut `php artisan schedule:run` uit, bijvoorbeeld vanuit cron:
+
+  ```
+  * * * * * cd /pad/naar/timebox && php artisan schedule:run >> /dev/null 2>&1
+  ```
 - **Deze stappen bij elke nieuwe versie**, met de productie-`.env` op zijn plek (de build leest `APP_NAME` voor de naam van de app):
 
   ```bash
@@ -259,7 +278,7 @@ Timebox is niet aan een bepaalde host gebonden. Welke je ook kiest, hij heeft di
 
 - **Caching:** bestanden onder `/build/assets/` mogen zo lang als je wilt gecachet worden, want hun namen veranderen met hun inhoud. Laat een CDN of proxy `/sw.js` en `/manifest.webmanifest` niet cachen: Timebox stuurt ze met `Cache-Control: no-cache`, zodat browsers een nieuwe versie opmerken.
 
-Timebox heeft nog geen jobs in een wachtrij of geplande taken, dus een queue-worker of scheduler is niet nodig.
+Timebox verstuurt zijn alarmen vanuit de scheduler, niet vanuit een wachtrij, dus een queue-worker is niet nodig.
 
 ---
 

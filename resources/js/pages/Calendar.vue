@@ -19,12 +19,13 @@
 <script setup lang="ts">
 import { Head, router, usePoll } from '@inertiajs/vue3';
 import { Notify, useQuasar } from 'quasar';
-import { computed, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import AppointmentDialog from '@/components/AppointmentDialog.vue';
 import FocusItemDialog from '@/components/FocusItemDialog.vue';
 import FocusItemTree from '@/components/FocusItemTree.vue';
 import TimeboxCalendar from '@/components/TimeboxCalendar.vue';
 import { useOffline } from '@/composables/useOffline';
+import { useTimeboxAlarms } from '@/composables/useTimeboxAlarms';
 import {
     daysFrom,
     daysThatFit,
@@ -38,6 +39,10 @@ import {
     destroy as destroyFocusItem,
     status as updateFocusItemStatus,
 } from '@/routes/focus-items';
+import {
+    start as startTimeboxWork,
+    stop as stopTimeboxWork,
+} from '@/routes/timebox-items';
 import type {
     Appointment,
     AppointmentsStatus,
@@ -67,6 +72,8 @@ const props = defineProps<{
     focusStatuses: FocusStatusOption[];
     /** Deferred: undefined until the Outlook appointments have been fetched. */
     appointments?: AppointmentsStatus;
+    /** The time box whose log to open (the `log` parameter, from an alarm's notification), or null. */
+    logTarget?: TimeboxItem | null;
 }>();
 
 const $q = useQuasar();
@@ -142,6 +149,99 @@ function openTimeboxItem(timeboxItem: TimeboxItem): void {
                 : 'details',
     });
 }
+
+/**
+ * Start work on a time box: it is written in the focus item's log, and an alarm goes when it is time to update the
+ * log. Alarms are turned on for this device first, while the click still counts for the permission prompt.
+ */
+function startWork(timeboxItem: TimeboxItem): void {
+    void enableAlarms();
+    router.visit(startTimeboxWork(timeboxItem.id), {
+        only: ['timeboxItems'],
+        preserveScroll: true,
+        preserveState: true,
+        onError: (errors) =>
+            Notify.create({
+                type: 'negative',
+                message: errors.timebox ?? __('Work could not be started.'),
+            }),
+    });
+}
+
+/** Stop work on a time box before its alarm: the log opens, as when the alarm goes. */
+function stopWork(timeboxItem: TimeboxItem): void {
+    router.visit(stopTimeboxWork(timeboxItem.id), {
+        only: ['timeboxItems'],
+        preserveScroll: true,
+        preserveState: true,
+        onSuccess: () => openLogOf(timeboxItem.id, timeboxItem),
+        onError: (errors) =>
+            Notify.create({
+                type: 'negative',
+                message: errors.timebox ?? __('Work could not be stopped.'),
+            }),
+    });
+}
+
+/** Open the Log tab of a time box's focus item, with the time box as the calendar has it now. */
+function openLogOf(timeboxItemId: number, fallback: TimeboxItem): void {
+    openDialog({
+        timeboxItem:
+            props.timeboxItems.find((item) => item.id === timeboxItemId) ??
+            fallback,
+        tab: 'log',
+    });
+}
+
+const { enableAlarms, logRequest, logOpened, visitLog } = useTimeboxAlarms();
+
+/** An alarm went while the calendar is open: open the log, or show the time box's day first when it isn't loaded. */
+watch(
+    logRequest,
+    (request) => {
+        if (!request) {
+            return;
+        }
+
+        const timeboxItem = props.timeboxItems.find(
+            (item) => item.id === request.timeboxItemId,
+        );
+
+        logOpened();
+
+        if (timeboxItem) {
+            openLogOf(timeboxItem.id, timeboxItem);
+        } else {
+            visitLog(request);
+        }
+    },
+    { immediate: true },
+);
+
+/**
+ * Opened from an alarm's notification (`?log=`): open that time box's log, and take the parameter out of the address,
+ * so a reload doesn't open it again.
+ */
+function openLogTarget(): void {
+    if (!props.logTarget) {
+        return;
+    }
+
+    openLogOf(props.logTarget.id, props.logTarget);
+
+    const url = new URL(window.location.href);
+
+    url.searchParams.delete('log');
+    router.replace({
+        url: url.pathname + url.search,
+        props: (current) => ({ ...current, logTarget: null }),
+        preserveScroll: true,
+        preserveState: true,
+    });
+}
+
+onMounted(openLogTarget);
+watch(() => props.logTarget, openLogTarget);
 
 /** Open a focus item from the list (double-clicked, or Edit in its menu) in the dialog. */
 function openFocusItem(focusItem: FocusItemSummary): void {
@@ -356,6 +456,8 @@ function confirmGiveBack(focusItem: FocusItemSummary): void {
                 @select="createForSelection"
                 @open-item="openTimeboxItem"
                 @open-appointment="openAppointment"
+                @start-work="startWork"
+                @stop-work="stopWork"
             />
         </q-card>
 

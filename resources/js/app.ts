@@ -33,6 +33,7 @@ import '../css/app.scss';
 import { initializeTheme } from '@/composables/useAppearance';
 import { initializeOffline } from '@/composables/useOffline';
 import { initializePwa } from '@/composables/usePwa';
+import { initializeTimeboxAlarms } from '@/composables/useTimeboxAlarms';
 import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import OrganisationLayout from '@/layouts/organisation/Layout.vue';
@@ -106,3 +107,6 @@ initializeOffline();
 
 // Make Timebox an installable app in production builds (see resources/js/service-worker)...
 initializePwa();
+
+// The alarms of started time boxes: raised while Timebox is open, and the log opened when one goes...
+initializeTimeboxAlarms();

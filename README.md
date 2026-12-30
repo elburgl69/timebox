@@ -93,12 +93,23 @@ Every focus item has a log. It shows what was done and when, and it stays with t
 
 - **Writing an entry:** the form is ready to use.
   - The moment is now.
-  - The text starts with "Just spent 1 hour 30 minutes on:", using the length of the time box you opened, or of your most recent time box for the item.
+  - The text starts with "Just spent 1 hour 30 minutes on:", using the length of the time box you opened, or of your most recent time box for the item. After you started work on a time box, it uses the time since you started.
   - Finish the sentence and click **Add to log**.
 - **History:** previous entries are listed below the form, newest first, with who wrote them and when.
 - **Delegated work:** only the person a focus item is assigned to writes in its log. If you delegated it, the Log tab shows you the history, so you can follow progress without asking for updates.
 
 ![The Log tab of a focus item: a new entry with the default text, above the earlier entries](documentation/screenshots/focus-item-log.png)
+
+**Starting work and the alarm.** From 15 minutes before a time box begins until it ends, it shows a ▶ button in its top right corner. Click it when you start working on it:
+
+- The start goes into the focus item's log.
+- Timebox sets an alarm for when the time box ends. With **Reserve time for updating the log** on (Settings → Timebox, on by default), the alarm goes 5 minutes earlier, or as many minutes as you set under **Time for updating the log**, so you can write in the log within the time box.
+- The first time, your browser asks whether Timebox may show notifications. Allow it: the alarm then appears as a notification from your operating system, also when Timebox is in the background, or closed if you installed it as an app.
+- When the alarm goes, the focus item's log opens, with the time you worked filled in, so you can note what you got done. If Timebox isn't open, click the notification.
+- Finished early? Click ■ on the running time box. The stop goes into the log, the alarm is cancelled, and the log opens.
+- Moving or resizing a started time box moves its alarm with it.
+
+Under Settings → Timebox, **Alarms on this device** says whether this device gets alarms, and **Send a test alarm** shows how one looks. Check that your device's Do Not Disturb or Focus mode lets them through.
 
 ### Delegating
 
@@ -131,6 +142,8 @@ You can install Timebox as an app on your phone, tablet or computer. It then ope
 - **Mac with Safari:** choose **File → Add to Dock**.
 
 When a new version of Timebox is available, it asks whether to reload.
+
+**Alarms** for started time boxes come as notifications from your operating system, once you allow them. On an iPhone or iPad they only arrive when Timebox is on your Home Screen (iOS 16.4 or later). On a computer the browser has to be running, but Timebox doesn't have to be open.
 
 **On a phone** Timebox shows one day at a time, and the side panel with the month calendar and your focus items slides over the calendar. Tap a time box to open its focus item, which then fills the screen. Light or dark follows your device, or your choice under Settings → Appearance.
 
@@ -246,6 +259,12 @@ Timebox doesn't depend on a particular host. Whichever you choose, it needs:
 - **HTTPS.** Installing the app, its service worker and passkeys only work over HTTPS. Set `APP_URL` to the `https://` address and keep `FORCE_HTTPS` on (the default in production). Behind a proxy or load balancer that handles TLS, set `TRUSTED_PROXIES`.
 - **The web server's document root** set to `public/`. Laravel itself serves the app's service worker and manifest, so no other web server configuration is needed.
 - **Mail settings** (`MAIL_*`) for invitations and password resets, and `SOURCE_CODE_URL` (see [License](#license)).
+- **Keys for alarms** (web push): run `php artisan webpush:vapid` once, which puts `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` in `.env`. Keep them secret and don't change them: devices subscribed with the old key stop getting alarms. Without them, the alarm of a started time box only goes while Timebox is open.
+- **The scheduler**, which sends the alarms: run `php artisan schedule:run` every minute, for instance from cron:
+
+  ```
+  * * * * * cd /path/to/timebox && php artisan schedule:run >> /dev/null 2>&1
+  ```
 - **These steps for each new version**, with the production `.env` in place (the build reads `APP_NAME` for the app's name):
 
   ```bash
@@ -257,7 +276,7 @@ Timebox doesn't depend on a particular host. Whichever you choose, it needs:
 
 - **Caching:** files under `/build/assets/` may be cached for as long as you like, because their names change with their contents. Don't let a CDN or proxy cache `/sw.js` or `/manifest.webmanifest`: Timebox sends them with `Cache-Control: no-cache`, so browsers notice a new version.
 
-Timebox has no queued jobs or scheduled tasks yet, so it needs no queue worker or scheduler.
+Timebox sends its alarms from the scheduler, not from a queue, so it needs no queue worker.
 
 ---
 

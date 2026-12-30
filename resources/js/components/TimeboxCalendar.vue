@@ -40,7 +40,7 @@ import '@fullcalendar/vue3/themes/forma/theme.css';
 import '@fullcalendar/vue3/themes/forma/palettes/blue.css';
 import { router } from '@inertiajs/vue3';
 import { Notify, useQuasar } from 'quasar';
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useDayScroll } from '@/composables/useDayScroll';
 import { useOffline } from '@/composables/useOffline';
 import {
@@ -50,6 +50,7 @@ import {
     freeEnd,
     reloadAppointments,
     visitCalendarDate,
+    workState,
 } from '@/lib/calendar';
 import { __, locale } from '@/lib/i18n';
 import { toUrl, visitLink } from '@/lib/utils';
@@ -62,6 +63,7 @@ import type {
     CalendarConfig,
     CalendarSelection,
     TimeboxItem,
+    TimeboxWorkState,
 } from '@/types';
 
 const props = defineProps<{
@@ -82,7 +84,52 @@ const emit = defineEmits<{
     openItem: [item: TimeboxItem];
     /** An Outlook appointment was double-clicked. */
     openAppointment: [appointment: Appointment];
+    /** The start button of a time box was clicked: work on it starts. */
+    startWork: [item: TimeboxItem];
+    /** The stop button of a running time box was clicked. */
+    stopWork: [item: TimeboxItem];
 }>();
+
+/**
+ * The clock the work buttons follow: a time box's start button appears shortly before it begins and goes when it ends,
+ * and a running one shows as done once its alarm has gone. It ticks in the slot content, so the events themselves
+ * aren't rendered again.
+ */
+const now = ref(new Date());
+let clock: ReturnType<typeof setInterval> | undefined;
+
+onMounted(() => {
+    clock = setInterval(() => (now.value = new Date()), 30_000);
+});
+
+onBeforeUnmount(() => clearInterval(clock));
+
+/** The time boxes by their event id. */
+const timeboxItemsById = computed(
+    () => new Map(props.timeboxItems.map((item) => [String(item.id), item])),
+);
+
+/** Where work stands on the time box an event shows; 'none' for appointments. */
+function workStateOf(eventId: string): TimeboxWorkState {
+    const item = timeboxItemsById.value.get(eventId);
+
+    return item ? workState(item, now.value) : 'none';
+}
+
+/** Start or stop work on the time box an event shows, from its button. */
+function toggleWork(eventId: string): void {
+    const item = timeboxItemsById.value.get(eventId);
+
+    if (!item || isReadOnly.value) {
+        return;
+    }
+
+    if (workStateOf(eventId) === 'running') {
+        emit('stopWork', item);
+    } else {
+        emit('startWork', item);
+    }
+}
 
 /** Outlook appointments get ids of their own, so they never clash with time box ids. */
 const APPOINTMENT_PREFIX = 'outlook:';
@@ -629,7 +676,72 @@ const options = computed<CalendarOptions>(() => ({
                 ref="calendarRef"
                 :key="`${calendar.start}-${visibleDayCount}-${locale}`"
                 :options="options"
-            />
+            >
+                <!-- FullCalendar's own time and title, plus a time box's start or stop button. -->
+                <template #eventContent="arg">
+                    <div
+                        :class="[
+                            'timebox-calendar__event-content',
+                            `timebox-calendar__event-content--${workStateOf(arg.event.id)}`,
+                        ]"
+                    >
+                        <div v-if="arg.timeText" :class="arg.timeClass">
+                            {{ arg.timeText }}
+                        </div>
+                        <div :class="arg.titleClass">{{ arg.event.title }}</div>
+                        <!-- The button keeps its presses from FullCalendar, so it doesn't drag or open the time box. -->
+                        <q-btn
+                            v-if="
+                                ['startable', 'running'].includes(
+                                    workStateOf(arg.event.id),
+                                )
+                            "
+                            round
+                            dense
+                            unelevated
+                            size="sm"
+                            color="white"
+                            text-color="primary"
+                            class="timebox-calendar__work"
+                            :icon="
+                                workStateOf(arg.event.id) === 'running'
+                                    ? 'stop'
+                                    : 'play_arrow'
+                            "
+                            :disable="isReadOnly"
+                            :aria-label="
+                                workStateOf(arg.event.id) === 'running'
+                                    ? __('Stop working')
+                                    : __('Start working')
+                            "
+                            :data-test="
+                                workStateOf(arg.event.id) === 'running'
+                                    ? 'timebox-stop'
+                                    : 'timebox-start'
+                            "
+                            @pointerdown.stop
+                            @mousedown.stop
+                            @touchstart.stop
+                            @dblclick.stop
+                            @click.stop="toggleWork(arg.event.id)"
+                        >
+                            <q-tooltip>{{
+                                workStateOf(arg.event.id) === 'running'
+                                    ? __('Stop working')
+                                    : __('Start working')
+                            }}</q-tooltip>
+                        </q-btn>
+                        <q-icon
+                            v-else-if="workStateOf(arg.event.id) === 'done'"
+                            name="task_alt"
+                            size="xs"
+                            class="timebox-calendar__work"
+                            :aria-label="__('Worked on')"
+                            data-test="timebox-worked"
+                        />
+                    </div>
+                </template>
+            </FullCalendar>
         </div>
     </div>
 </template>
@@ -668,6 +780,41 @@ const options = computed<CalendarOptions>(() => ({
 /* Appointments marked "free" in Outlook don't block time. */
 .timebox-calendar__appointment--free {
     opacity: 0.6;
+}
+
+/* A time box's start or stop button sits in its top right corner, over the title. */
+.timebox-calendar__event-content {
+    position: relative;
+    min-height: 100%;
+}
+
+.timebox-calendar__work {
+    position: absolute;
+    top: 0;
+    right: 0;
+}
+
+/* Work in progress: a pulsing ring around the stop button. */
+.timebox-calendar__event-content--running .timebox-calendar__work {
+    animation: timebox-calendar-pulse 2s ease-in-out infinite;
+}
+
+@keyframes timebox-calendar-pulse {
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.8);
+    }
+
+    50% {
+        box-shadow: 0 0 0 5px rgba(255, 255, 255, 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .timebox-calendar__event-content--running .timebox-calendar__work {
+        animation: none;
+        outline: 2px solid white;
+    }
 }
 
 /* The title gives way on a narrow screen, with an ellipsis. */

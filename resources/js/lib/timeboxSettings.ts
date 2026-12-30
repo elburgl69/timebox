@@ -30,6 +30,8 @@ export const timeboxSettingKeys: (keyof TimeboxSettings)[] = [
     'workdays',
     'timezone',
     'use_available_time',
+    'reserve_log_time',
+    'log_time_minutes',
 ];
 
 export type TimeboxSettingsErrors = Partial<

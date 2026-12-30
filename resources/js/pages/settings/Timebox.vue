@@ -19,6 +19,7 @@
 <script setup lang="ts">
 import { Head, useForm } from '@inertiajs/vue3';
 import TimeboxSettingsController from '@/actions/App/Http/Controllers/Settings/TimeboxSettingsController';
+import DeviceAlarms from '@/components/DeviceAlarms.vue';
 import Heading from '@/components/Heading.vue';
 import TimeboxSettingsFields from '@/components/TimeboxSettingsFields.vue';
 import { translatable } from '@/lib/i18n';
@@ -86,5 +87,7 @@ function submit(): void {
                 data-test="update-timebox-settings-button"
             />
         </q-form>
+
+        <DeviceAlarms class="q-mt-xl" />
     </div>
 </template>

@@ -43,6 +43,8 @@ use Illuminate\Support\Carbon;
  * @property list<int> $default_workdays ISO weekday numbers, 1 (Monday) to 7 (Sunday)
  * @property string $default_timezone
  * @property bool $default_use_available_time
+ * @property bool $default_reserve_log_time
+ * @property int $default_log_time_minutes
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -59,6 +61,8 @@ use Illuminate\Support\Carbon;
     'default_workdays',
     'default_timezone',
     'default_use_available_time',
+    'default_reserve_log_time',
+    'default_log_time_minutes',
 ])]
 class ApplicationSetting extends Model
 {
@@ -77,7 +81,7 @@ class ApplicationSetting extends Model
     /**
      * The timebox settings a new user starts with, as `user_settings` attributes.
      *
-     * @return array{new_item_minutes: int, calendar_interval_minutes: int, calendar_days: int, work_day_starts_at: string, work_day_ends_at: string, workdays: list<int>, timezone: string, use_available_time: bool}
+     * @return array{new_item_minutes: int, calendar_interval_minutes: int, calendar_days: int, work_day_starts_at: string, work_day_ends_at: string, workdays: list<int>, timezone: string, use_available_time: bool, reserve_log_time: bool, log_time_minutes: int}
      */
     public function newUserSettingDefaults(): array
     {
@@ -90,6 +94,8 @@ class ApplicationSetting extends Model
             'workdays' => $this->default_workdays,
             'timezone' => $this->default_timezone,
             'use_available_time' => $this->default_use_available_time,
+            'reserve_log_time' => $this->default_reserve_log_time,
+            'log_time_minutes' => $this->default_log_time_minutes,
         ];
     }
 
@@ -128,6 +134,8 @@ class ApplicationSetting extends Model
             'default_calendar_days' => 'integer',
             'default_workdays' => 'array',
             'default_use_available_time' => 'boolean',
+            'default_reserve_log_time' => 'boolean',
+            'default_log_time_minutes' => 'integer',
         ];
     }
 

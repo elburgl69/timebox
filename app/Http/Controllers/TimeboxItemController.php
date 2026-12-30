@@ -57,10 +57,19 @@ class TimeboxItemController extends Controller
     /**
      * Store a time box's new times after it was moved or resized, or its title and description
      * from the edit dialog. Only edits from the dialog get a toast; drags show their own result.
+     * The alarm of work in progress moves with the time box's end.
      */
     public function update(UpdateTimeboxItemRequest $request, TimeboxItem $timeboxItem): RedirectResponse
     {
-        $timeboxItem->update($request->validated());
+        $timeboxItem->fill($request->validated());
+
+        if ($timeboxItem->isDirty('ends_at') && $timeboxItem->isRunning()) {
+            /** @var User $user */
+            $user = $request->user();
+            $timeboxItem->alarm_at = $timeboxItem->alarmTime($user->timeboxSettings());
+        }
+
+        $timeboxItem->save();
 
         if ($request->has('title')) {
             Inertia::flash('toast', ['type' => 'success', 'message' => __('Time box updated.')]);

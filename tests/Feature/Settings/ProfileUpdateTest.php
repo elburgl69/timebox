@@ -24,6 +24,7 @@ use App\Models\Group;
 use App\Models\Invitation;
 use App\Models\Organisation;
 use App\Models\User;
+use NotificationChannels\WebPush\PushSubscription;
 
 test('profile page is displayed', function () {
     $user = User::factory()->create();
@@ -173,6 +174,17 @@ test('deleting an account gives the focus items others delegated to it back to t
         ->and($colleaguesSub->fresh()?->parent_id)->toBe($delegated->id)
         ->and($own->fresh())->toBeNull()
         ->and($colleaguesUnderOwn->fresh()?->parent_id)->toBeNull();
+});
+
+test('deleting an account removes the devices that got its alarms', function () {
+    $user = User::factory()->create();
+    $user->updatePushSubscription('https://push.example.com/send/device-1', 'key', 'auth');
+
+    $this->actingAs($user)
+        ->delete(route('profile.destroy'), ['password' => 'password'])
+        ->assertSessionHasNoErrors();
+
+    expect(PushSubscription::count())->toBe(0);
 });
 
 test('the log entries a deleted account wrote on other people\'s focus items stay, by a deleted user', function () {

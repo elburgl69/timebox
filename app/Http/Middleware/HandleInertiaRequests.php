@@ -23,6 +23,8 @@ namespace App\Http\Middleware;
 use App\Enums\Locale;
 use App\Models\ApplicationSetting;
 use App\Models\Organisation;
+use App\Models\TimeboxItem;
+use App\Support\WebPush;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Middleware;
@@ -74,6 +76,23 @@ class HandleInertiaRequests extends Middleware
                 'pendingInvitationCount' => $request->user()?->pendingInvitations()->count() ?? 0,
                 'pendingFocusItemCount' => $request->user()?->pendingFocusItems()->count() ?? 0,
             ],
+            // The key devices subscribe to alarms with; null when the server can't send them by web push.
+            'webPushPublicKey' => WebPush::publicKey(),
+            // The user's started time boxes whose alarm hasn't gone yet: the page also raises the alarm itself while
+            // it is open, on time and without the push service. Partial reloads after starting or stopping need it.
+            'timeboxAlarms' => Inertia::always(fn (): array => $request->user()?->timeboxItems()
+                ->whereNotNull('started_at')
+                ->whereNull('alarm_sent_at')
+                ->orderBy('alarm_at')
+                ->get()
+                ->map(fn (TimeboxItem $item): array => [
+                    'timeboxItemId' => $item->id,
+                    'focusItemId' => $item->focus_item_id,
+                    'title' => $item->title,
+                    'date' => $item->starts_at->toDateString(),
+                    'alarmAt' => $item->alarm_at?->toIso8601String(),
+                ])
+                ->all() ?? []),
             'locale' => app()->getLocale(),
             'locales' => Locale::options(),
             'canRegister' => Features::enabled(Features::registration())

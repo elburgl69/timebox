@@ -181,6 +181,52 @@ function testId(name: string): string {
             {{ errors.use_available_time }}
         </div>
 
+        <q-item tag="label" class="q-px-none">
+            <q-item-section>
+                <q-item-label>
+                    {{ __('Reserve time for updating the log') }}
+                </q-item-label>
+                <q-item-label caption>
+                    {{
+                        __(
+                            'The alarm of a started time box goes this long before it ends, so you can write in the log what you got done',
+                        )
+                    }}
+                </q-item-label>
+            </q-item-section>
+            <q-item-section side>
+                <q-toggle
+                    :model-value="settings.reserve_log_time"
+                    color="primary"
+                    :data-test="testId('reserve-log-time')"
+                    @update:model-value="
+                        (value: boolean) => update('reserve_log_time', value)
+                    "
+                />
+            </q-item-section>
+        </q-item>
+        <div v-if="errors.reserve_log_time" class="text-caption text-negative">
+            {{ errors.reserve_log_time }}
+        </div>
+        <q-input
+            :model-value="settings.log_time_minutes"
+            type="number"
+            outlined
+            :min="1"
+            :max="60"
+            :disable="!settings.reserve_log_time"
+            :label="__('Time for updating the log')"
+            :suffix="__('minutes')"
+            :error="!!errors.log_time_minutes"
+            :error-message="errors.log_time_minutes"
+            :data-test="testId('log-time-minutes')"
+            style="max-width: 16rem"
+            @update:model-value="
+                (value: string | number | null) =>
+                    update('log_time_minutes', Number(value))
+            "
+        />
+
         <div>
             <div class="text-body2">
                 {{

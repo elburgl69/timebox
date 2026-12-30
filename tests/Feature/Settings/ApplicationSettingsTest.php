@@ -42,6 +42,8 @@ function applicationSettings(): array
         'default_workdays' => [1, 2, 3, 4],
         'default_timezone' => 'Europe/London',
         'default_use_available_time' => true,
+        'default_reserve_log_time' => false,
+        'default_log_time_minutes' => 10,
     ];
 }
 
@@ -65,6 +67,8 @@ test('administrators see the application settings', function () {
                 'default_workdays' => [1, 2, 3, 4, 5],
                 'default_timezone' => 'Europe/Amsterdam',
                 'default_use_available_time' => false,
+                'default_reserve_log_time' => true,
+                'default_log_time_minutes' => 5,
             ])
         );
 });
@@ -90,6 +94,8 @@ test('administrators can update the application settings', function () {
             'workdays' => [1, 2, 3, 4],
             'timezone' => 'Europe/London',
             'use_available_time' => true,
+            'reserve_log_time' => false,
+            'log_time_minutes' => 10,
         ]);
 });
 
@@ -107,6 +113,7 @@ test('invalid application settings are rejected', function (string $field, mixed
     'invitations valid for no days' => ['invitation_valid_days', 0],
     'invitations valid too long' => ['invitation_valid_days', 91],
     'no seats' => ['default_organisation_seat_limit', 0],
+    'no log time' => ['default_log_time_minutes', 0],
 ]);
 
 test('users who are not administrators cannot see or change the application settings', function () {

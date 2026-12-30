@@ -24,8 +24,10 @@ use App\Http\Controllers\DelegatedFocusItemController;
 use App\Http\Controllers\FocusItemController;
 use App\Http\Controllers\FocusLogEntryController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\SubscriptionPaymentController;
 use App\Http\Controllers\TimeboxItemController;
+use App\Http\Controllers\TimeboxWorkController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome')->name('home');
@@ -58,6 +60,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('timebox-items', [TimeboxItemController::class, 'store'])->name('timebox-items.store');
     Route::patch('timebox-items/{timeboxItem}', [TimeboxItemController::class, 'update'])->name('timebox-items.update');
     Route::delete('timebox-items/{timeboxItem}', [TimeboxItemController::class, 'destroy'])->name('timebox-items.destroy');
+    Route::post('timebox-items/{timeboxItem}/start', [TimeboxWorkController::class, 'start'])->name('timebox-items.start');
+    Route::post('timebox-items/{timeboxItem}/stop', [TimeboxWorkController::class, 'stop'])->name('timebox-items.stop');
+
+    Route::post('push-subscriptions', [PushSubscriptionController::class, 'store'])->name('push-subscriptions.store');
+    Route::delete('push-subscriptions', [PushSubscriptionController::class, 'destroy'])->name('push-subscriptions.destroy');
+    Route::post('push-subscriptions/test', [PushSubscriptionController::class, 'test'])->name('push-subscriptions.test');
 });
 
 Route::middleware('auth')->group(function () {
