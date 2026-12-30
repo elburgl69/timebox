@@ -1,0 +1,92 @@
+# Timebox
+# Copyright (C) 2026 Leo van Elburg, assisted by Claude (Anthropic)
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published
+# by the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+# Publishes the Docker images (docker/) for linux/amd64 and linux/arm64 when a version tag (v1.2.0) is pushed, or by
+# hand from the Actions tab. They go to the GitHub Container Registry as ghcr.io/<owner>/timebox, and to Docker Hub
+# as <namespace>/timebox when the repository variable DOCKERHUB_NAMESPACE and the secrets DOCKERHUB_USERNAME and
+# DOCKERHUB_TOKEN (an access token) are set.
+
+name: docker
+
+on:
+    push:
+        tags:
+            - 'v*'
+    workflow_dispatch:
+
+permissions:
+    contents: read
+    packages: write
+
+jobs:
+    image:
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                flavour: [alpine, ubuntu]
+                target: [app, allinone]
+        env:
+            SUFFIX: ${{ matrix.target == 'app' && matrix.flavour || format('{0}-allinone', matrix.flavour) }}
+            DOCKERHUB_IMAGE: ${{ vars.DOCKERHUB_NAMESPACE != '' && format('{0}/timebox', vars.DOCKERHUB_NAMESPACE) || '' }}
+
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: docker/setup-qemu-action@v3
+
+            - uses: docker/setup-buildx-action@v3
+
+            - name: Log in to the GitHub Container Registry
+              uses: docker/login-action@v3
+              with:
+                  registry: ghcr.io
+                  username: ${{ github.actor }}
+                  password: ${{ secrets.GITHUB_TOKEN }}
+
+            - name: Log in to Docker Hub
+              if: ${{ env.DOCKERHUB_IMAGE != '' }}
+              uses: docker/login-action@v3
+              with:
+                  username: ${{ secrets.DOCKERHUB_USERNAME }}
+                  password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+            - name: Tags
+              id: meta
+              uses: docker/metadata-action@v5
+              with:
+                  images: |
+                      ghcr.io/${{ github.repository_owner }}/timebox
+                      ${{ env.DOCKERHUB_IMAGE }}
+                  flavor: latest=false
+                  tags: |
+                      type=raw,value=${{ env.SUFFIX }}
+                      type=semver,pattern={{version}},suffix=-${{ env.SUFFIX }}
+                      type=semver,pattern={{major}}.{{minor}},suffix=-${{ env.SUFFIX }}
+                      type=raw,value=latest,enable=${{ env.SUFFIX == 'alpine' }}
+
+            - uses: docker/build-push-action@v6
+              with:
+                  context: .
+                  file: docker/${{ matrix.flavour }}/Dockerfile
+                  target: ${{ matrix.target }}
+                  platforms: linux/amd64,linux/arm64
+                  push: true
+                  tags: ${{ steps.meta.outputs.tags }}
+                  labels: ${{ steps.meta.outputs.labels }}
+                  build-args: VERSION=${{ steps.meta.outputs.version }}
+                  cache-from: type=gha,scope=${{ env.SUFFIX }}
+                  cache-to: type=gha,mode=max,scope=${{ env.SUFFIX }}
