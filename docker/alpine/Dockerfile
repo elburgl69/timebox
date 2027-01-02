@@ -116,3 +116,13 @@ ENV TIMEBOX_EMBEDDED_DB=1 \
     FORCE_HTTPS=false
 
 VOLUME /var/lib/mysql
+
+# The all-in-one image for Plesk's Docker extension: MariaDB inside, so the server's own MariaDB and its port are left
+# alone, and every request is taken to be HTTPS on APP_URL's host, because Plesk's Docker Proxy Rules don't pass the
+# scheme. Plesk's nginx connects through Docker's bridge network (172.16.0.0/12), whose forwarded client address is
+# trusted.
+FROM allinone AS plesk
+
+ENV TIMEBOX_BEHIND_HTTPS_PROXY=1 \
+    FORCE_HTTPS=true \
+    TRUSTED_PROXIES=172.16.0.0/12,127.0.0.1
