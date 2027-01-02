@@ -56,7 +56,7 @@ This guide is about running Timebox. For developing it, use Laravel Sail as desc
 - **An SMTP account** for sending mail: invitations and password resets.
 - **Optional: a Microsoft app registration**, to show Outlook appointments (chapter 9).
 - **Outbound internet access** from the server to:
-  - `ghcr.io` (or Docker Hub), to pull the images;
+  - `ghcr.io` or Docker Hub (`registry-1.docker.io`), to pull the images;
   - Let's Encrypt, when Caddy gets certificates;
   - your SMTP server;
   - the browsers' push services, for alarms: `fcm.googleapis.com` (Chrome, Android), `updates.push.services.mozilla.com` (Firefox), `web.push.apple.com` (Safari), `*.notify.windows.com` (Edge);
@@ -72,6 +72,8 @@ This guide is about running Timebox. For developing it, use Laravel Sail as desc
 | `ghcr.io/elburgl69/timebox:alpine-allinone`, `:ubuntu-allinone` | Trying Timebox out only (chapter 14). |
 
 Every image runs on `linux/amd64` and `linux/arm64`.
+
+The same images and tags are on Docker Hub as `timeboxcalendar/timebox`, for instance `timeboxcalendar/timebox:1.0.0-alpine`. Both registries have the same images. Docker Hub is where most tools search, such as the image catalog of Plesk's Docker extension; set `TIMEBOX_IMAGE` to either.
 
 Releases are also tagged with their version, for instance `1.0.0-alpine` and `1.0-alpine`. In production, use a version tag: you then decide when to update, and you can go back to the previous version if needed. `alpine` and `ubuntu` always point to the newest build. The versions and their release notes are listed on the [releases page](https://github.com/elburgl69/timebox/releases); chapter 15 describes how a release is made.
 
@@ -671,7 +673,7 @@ This chapter is for whoever publishes Timebox's images: the maintainers of this 
 
 ### 15.1 How it works
 
-A release is a version tag on `main`, such as `v1.1.0`. Pushing the tag starts the GitHub Actions workflow [`.github/workflows/docker.yml`](../.github/workflows/docker.yml), which builds the four images for `linux/amd64` and `linux/arm64` and pushes them to the GitHub Container Registry as `ghcr.io/<owner>/timebox`, where `<owner>` is the account or organisation the repository belongs to. A fork therefore publishes to its own registry.
+A release is a version tag on `main`, such as `v1.1.0`. Pushing the tag starts the GitHub Actions workflow [`.github/workflows/docker.yml`](../.github/workflows/docker.yml), which builds the four images for `linux/amd64` and `linux/arm64` and pushes them to the GitHub Container Registry as `ghcr.io/<owner>/timebox`, where `<owner>` is the account or organisation the repository belongs to, and to Docker Hub when that is set up (15.2). A fork therefore publishes to its own registry. This repository publishes to `ghcr.io/elburgl69/timebox` and `timeboxcalendar/timebox`.
 
 For version `1.1.0` the workflow pushes these tags:
 
@@ -682,12 +684,12 @@ For version `1.1.0` the workflow pushes these tags:
 | Ubuntu app | `ubuntu`, `1.1.0-ubuntu`, `1.1-ubuntu` |
 | Ubuntu all-in-one | `ubuntu-allinone`, `1.1.0-ubuntu-allinone`, `1.1-ubuntu-allinone` |
 
-The workflow can also be started by hand (Actions → **docker** → **Run workflow**); that only updates the tags without a version (`alpine`, `latest` and so on).
+The workflow can also be started by hand (Actions → **docker** → **Run workflow**, or `gh workflow run docker.yml --ref v1.1.0`). Started on a version tag, it pushes all the tags above again, for instance to publish a release to a registry that was added later. Started on a branch, it only updates the tags without a version (`alpine`, `latest` and so on).
 
 ### 15.2 Once: setting up publishing
 
 - **GitHub Container Registry:** nothing to set up; the workflow logs in with its own token. After the first release, check under your profile or organisation → **Packages** → **timebox** → **Package settings** that the package is **public**, or nobody else can pull it.
-- **Docker Hub (optional):** create an access token on Docker Hub (Account settings → Personal access tokens, *Read & Write*). In the repository, under **Settings → Secrets and variables → Actions**, add the variable `DOCKERHUB_NAMESPACE` (your Docker Hub user or organisation) and the secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`. The workflow then pushes the same tags to `<namespace>/timebox` too. Use [docker/README.md](../docker/README.md) as the repository's description there.
+- **Docker Hub (optional):** create an access token on Docker Hub (Account settings → Personal access tokens, *Read & Write*). In the repository, under **Settings → Secrets and variables → Actions**, add the variable `DOCKERHUB_NAMESPACE` (your Docker Hub user or organisation) and the secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`. The workflow then pushes the same tags to `<namespace>/timebox` too. Enter each value exactly, without spaces, quotation marks or a newline around it: otherwise the login fails with *malformed HTTP Authorization header*. Use [docker/README.md](../docker/README.md) as the repository's description there.
 - **Changing the workflow** needs a GitHub token with the `workflow` scope. Without it, `git push` refuses changes to `.github/workflows/`; edit the file in GitHub's web editor instead.
 
 ### 15.3 Choosing the version number
