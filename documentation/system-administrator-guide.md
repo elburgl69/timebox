@@ -21,6 +21,7 @@ You need to know your way around Linux and Docker. You don't need to know Larave
 13. [Troubleshooting](#13-troubleshooting)
 14. [Appendix: a quick trial with the all-in-one image](#14-appendix-a-quick-trial-with-the-all-in-one-image)
 15. [Appendix: publishing a release](#15-appendix-publishing-a-release)
+16. [Appendix: Timebox on a Plesk server](#16-appendix-timebox-on-a-plesk-server)
 
 ---
 
@@ -751,3 +752,117 @@ docker/build.sh --push --version 1.1.0 --registry ghcr.io/elburgl69 all
 ```
 
 Add `--registry docker.io/<namespace>` for Docker Hub. Then tag the commit you built and push the tag as in 15.4. Pushing the tag also starts the workflow, which builds and pushes the same images again; to avoid that, disable it first under Actions → **docker** → **⋯** → **Disable workflow**.
+
+## 16. Appendix: Timebox on a Plesk server
+
+On a server managed with [Plesk](https://www.plesk.com), Timebox runs in Plesk's Docker extension with the image made for it, `plesk_image`. It runs at one domain, next to the other sites, without touching them:
+
+- **Its own database.** `plesk_image` is the all-in-one image with MariaDB inside. That database only listens inside the container, so Plesk's MariaDB, its port 3306 and its databases are left alone.
+- **Its own port.** Plesk's nginx passes the domain's requests to the container's port 8080, mapped to a free port on the server's local interface. Nothing else is published.
+- **HTTPS from Plesk.** Plesk gets the certificate and terminates HTTPS. Plesk's Docker Proxy Rules don't tell the container that a request came in over HTTPS, and don't always pass the domain name; `plesk_image` doesn't need them to, because it takes every request to be HTTPS at the address in `APP_URL`.
+
+This chapter replaces chapters 4–7 and 14; the rest of the guide applies as it is.
+
+### 16.1 Requirements
+
+- Plesk Obsidian with the **Docker** extension (Extensions → Docker). Docker needs a virtual server of the KVM kind; it doesn't run in a container-based (Virtuozzo) VPS.
+- Docker 20.10.10 or newer: check with `docker version` over SSH. On Ubuntu 18.04 this is the `docker.io` package from Ubuntu's updates. Ubuntu 18.04 itself no longer gets standard security updates: plan an upgrade of the server.
+- An `amd64` server, or build the image for `arm64` (16.2).
+- About 1 GB of memory for the container, and a few GB of disk.
+- A domain or subdomain in Plesk for Timebox, such as `timebox.example.com`. Use a subdomain rather than your main domain: Timebox tells browsers to use HTTPS for its domain *and all its subdomains* (HSTS), which would also apply to your other sites under a main domain.
+
+### 16.2 Getting the image onto the server
+
+Build the image on a computer with Docker and a copy of the repository, and save it to a file:
+
+```bash
+docker/build.sh --plesk --save --version 1.0.0
+```
+
+This writes `docker/dist/plesk_image.tar` (about 115 MB), built from Alpine Linux for this computer's platform. Add `ubuntu` to build it on Ubuntu 24.04 instead.
+
+Then load it on the server. Over SSH is the reliable way:
+
+```bash
+scp docker/dist/plesk_image.tar root@your-server:/root/
+ssh root@your-server docker load -i /root/plesk_image.tar
+```
+
+The image then appears in Plesk under **Docker → Images** as `plesk_image`. Plesk's own **Upload image** button takes the same file, but some Plesk versions lose the image's start command that way, so containers from it fail with *No command specified*; load it over SSH if that happens.
+
+### 16.3 The domain
+
+1. Add the domain or subdomain in Plesk (**Websites & Domains → Add Subdomain** or **Add Domain**), pointing its DNS to the server.
+2. **SSL/TLS Certificates:** get a free Let's Encrypt certificate for it.
+3. **Hosting Settings:** turn on **Permanent SEO-safe 301 redirect from HTTP to HTTPS**. Timebox takes every request to be HTTPS, so plain HTTP must be redirected by Plesk before it reaches the container.
+
+### 16.4 Folders for the data
+
+Create two folders outside the domain's web space, so that Plesk's permission repair never changes them:
+
+```bash
+mkdir -p /opt/timebox/storage /opt/timebox/mysql
+chmod 700 /opt/timebox
+```
+
+The container fills them at its first start: `storage` gets the application's files, logs and its generated keys (`storage/app/docker/secrets.env`), `mysql` the database. Plesk recreates a container whenever you change its settings; the data survives that only because it is in these folders.
+
+### 16.5 Running the container
+
+In **Docker → Images**, choose **Run** on `plesk_image` (or go to **Docker → Containers → Run**), and fill in:
+
+| Setting | Value |
+| --- | --- |
+| **Automatic start after system reboot** | on |
+| **Memory limit** | at least 1024 MB, or no limit |
+| **Automatic port mapping** | off. Under **Manual mapping**, map container port `8080` to a free port on the server, such as `32080`. |
+| **Volume mapping** | host `/opt/timebox/storage` → container `/var/www/html/storage`, and host `/opt/timebox/mysql` → container `/var/lib/mysql` |
+| **Environment variables** | see the table below |
+
+The environment variables are those of chapter 5, of which the Plesk image needs only these:
+
+| Variable | Value |
+| --- | --- |
+| `APP_URL` | The domain's address, with `https://`: `https://timebox.example.com`. Required: the container doesn't start with an `http://` address. |
+| `TIMEBOX_ADMIN_EMAIL` | The email address of the first application administrator (5.2). |
+| `TIMEBOX_ADMIN_PASSWORD` | Their first password (5.2). Change it in Timebox after logging in; you can then remove this variable. |
+| `APP_LOCALE`, `APP_NAME`, `SOURCE_CODE_URL` | Optional, as in 5.3. |
+| `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` | Mail, as in 5.6. With Plesk's own mail server, create a mailbox such as `timebox@example.com` under **Mail**, and use `MAIL_HOST` = the server's host name, `MAIL_PORT` = `587`, and the mailbox's address and password. |
+| `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` | Optional, for Outlook calendars (5.7 and chapter 9). |
+
+Leave out the `DB_*` variables, `APP_KEY`, `VAPID_*`, `FORCE_HTTPS` and `TRUSTED_PROXIES`: the image sets or creates them.
+
+Start the container and follow its log in Plesk (the container's **Log** tab). It is ready when it says `timebox: starting`, after about a minute the first time.
+
+Check over SSH that the port only listens on the local interface:
+
+```bash
+ss -ltn | grep 32080
+```
+
+`127.0.0.1:32080` is right. If it shows `0.0.0.0:32080` or `*:32080`, block that port in Plesk's firewall (**Tools & Settings → Firewall**), so the container can only be reached through the domain.
+
+### 16.6 Connecting the domain to the container
+
+Under **Websites & Domains → your domain → Docker Proxy Rules**, add a rule:
+
+- **URL:** `/`
+- **Container:** the Timebox container
+- **Port:** `8080` (with the mapping to `32080`)
+
+Open `https://timebox.example.com` and log in with `TIMEBOX_ADMIN_EMAIL` and `TIMEBOX_ADMIN_PASSWORD`. Continue with chapter 8 from *Logging in as the application administrator*.
+
+### 16.7 Operating Timebox on Plesk
+
+- **Updating:** load the new image as in 16.2 (with the new `--version`), make a backup, then remove the old container and run the new image with the same settings as in 16.5. The data stays in `/opt/timebox`, and the database is migrated at the start. Check the Docker Proxy Rule still points to the new container.
+- **Backups:** the folder `/opt/timebox/storage`, and a dump of the database:
+
+  ```bash
+  docker ps --filter ancestor=plesk_image --format '{{.Names}}'
+  docker exec <container name> mariadb-dump -u root timebox > timebox.sql
+  ```
+
+  Keep both somewhere else; `storage/app/docker/secrets.env` holds the application key, without which encrypted data (such as Outlook connections) can't be read.
+- **Alarms** need the container to reach the browsers' push services (chapter 10); Plesk's firewall allows outgoing connections by default.
+- **The security checklist** (chapter 12) applies, except that HTTPS and the firewall are set up in Plesk.
+

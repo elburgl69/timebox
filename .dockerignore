@@ -31,6 +31,7 @@ storage
 bootstrap/cache/*.php
 tests
 docker/compose
+docker/dist
 documentation/screenshots
 resources/js/actions
 resources/js/routes

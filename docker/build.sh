@@ -18,10 +18,15 @@
 # Build the Timebox images, and with --push publish them to one or more registries.
 #
 #   docker/build.sh [--push] [--version 1.0.0] [--registry ghcr.io/elburgl69 ...] [--app-name Timebox] [alpine|ubuntu|all]
+#   docker/build.sh --plesk [--save] [--push] [--version 1.0.0] [--registry ...] [alpine|ubuntu|all]
 #
 # Every flavour gets two images: <registry>/timebox:<flavour> (nginx, PHP and the scheduler) and
 # <registry>/timebox:<flavour>-allinone (with MariaDB inside), plus <version>-<flavour>... with --version.
 # <registry>/timebox:latest is the Alpine app image.
+#
+# --plesk builds only the image for Plesk's Docker extension instead (Alpine unless a flavour is given):
+# <registry>/timebox:<flavour>-plesk, <registry>/timebox:plesk for Alpine, and locally also plesk_image. --save then
+# writes plesk_image to docker/dist/plesk_image.tar, to copy to the server and load there (docker load -i).
 #
 # Without --push the images are built for this machine's platform and loaded into the local Docker. With --push they
 # are built for linux/amd64 and linux/arm64 and pushed: log in first (docker login ghcr.io, docker login for Docker
@@ -31,6 +36,8 @@
 set -euo pipefail
 
 push=false
+plesk=false
+save=false
 version=""
 app_name="Timebox"
 registries=()
@@ -39,6 +46,8 @@ flavours=()
 while [ $# -gt 0 ]; do
     case "$1" in
         --push) push=true ;;
+        --plesk) plesk=true ;;
+        --save) save=true ;;
         --version) version="$2"; shift ;;
         --registry) registries+=("$2"); shift ;;
         --app-name) app_name="$2"; shift ;;
@@ -51,7 +60,18 @@ while [ $# -gt 0 ]; do
 done
 
 [ ${#registries[@]} -gt 0 ] || registries=(ghcr.io/elburgl69)
-[ ${#flavours[@]} -gt 0 ] || flavours=(alpine ubuntu)
+if $plesk; then
+    targets=(plesk)
+    [ ${#flavours[@]} -gt 0 ] || flavours=(alpine)
+else
+    targets=(app allinone)
+    [ ${#flavours[@]} -gt 0 ] || flavours=(alpine ubuntu)
+fi
+
+if $save && { ! $plesk || $push; }; then
+    echo "--save needs --plesk and can't be combined with --push" >&2
+    exit 1
+fi
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
@@ -65,16 +85,22 @@ else
 fi
 
 for flavour in "${flavours[@]}"; do
-    for target in app allinone; do
+    for target in "${targets[@]}"; do
         suffix="$flavour"
-        [ "$target" = app ] || suffix="$flavour-allinone"
+        [ "$target" = app ] || suffix="$flavour-$target"
 
         tags=()
         for registry in "${registries[@]}"; do
             tags+=(--tag "$registry/timebox:$suffix")
             [ -z "$version" ] || tags+=(--tag "$registry/timebox:$version-$suffix")
             [ "$suffix" != alpine ] || tags+=(--tag "$registry/timebox:latest")
+            [ "$suffix" != alpine-plesk ] || tags+=(--tag "$registry/timebox:plesk")
         done
+
+        # The local name to upload to or load on a Plesk server: the first flavour built.
+        if [ "$target" = plesk ] && ! $push && [ "$flavour" = "${flavours[0]}" ]; then
+            tags+=(--tag plesk_image:latest)
+        fi
 
         echo "Building timebox:$suffix"
         docker buildx build \
@@ -87,3 +113,9 @@ for flavour in "${flavours[@]}"; do
             "$root"
     done
 done
+
+if $save; then
+    mkdir -p "$root/docker/dist"
+    docker save --output "$root/docker/dist/plesk_image.tar" plesk_image:latest
+    echo "Saved plesk_image to docker/dist/plesk_image.tar ($(du -h "$root/docker/dist/plesk_image.tar" | cut -f1))"
+fi

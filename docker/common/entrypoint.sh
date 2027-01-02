@@ -146,7 +146,50 @@ wait_for_database() {
     done
 }
 
+# Behind a proxy that terminates HTTPS without saying so (Plesk's Docker Proxy Rules send neither X-Forwarded-Proto nor
+# always the right Host), TIMEBOX_BEHIND_HTTPS_PROXY=1 makes nginx tell PHP that every request is HTTPS on APP_URL's
+# host, whatever the proxy sends. Otherwise the file stays empty.
+prepare_https_proxy() {
+    file=/etc/timebox/nginx-https-proxy.conf
+    : > "$file"
+
+    if [ "${TIMEBOX_BEHIND_HTTPS_PROXY:-0}" != "1" ]; then
+        return 0
+    fi
+
+    case "${APP_URL:-}" in
+        https://*) ;;
+        *)
+            log "APP_URL must be the https:// address Timebox is reached at, such as https://timebox.example.com"
+            exit 1
+            ;;
+    esac
+
+    host=$(echo "$APP_URL" | sed -E 's#^https://([^/]+).*$#\1#')
+    port=443
+    case "$host" in
+        *:*) port="${host##*:}" ;;
+    esac
+
+    if ! echo "$host" | grep -Eq '^[A-Za-z0-9.-]+(:[0-9]+)?$'; then
+        log "APP_URL has no valid host name: $APP_URL"
+        exit 1
+    fi
+
+    cat > "$file" <<NGINX
+fastcgi_param HTTPS on;
+fastcgi_param REQUEST_SCHEME https;
+fastcgi_param SERVER_PORT $port;
+fastcgi_param HTTP_HOST $host;
+fastcgi_param HTTP_X_FORWARDED_PROTO https;
+fastcgi_param HTTP_X_FORWARDED_HOST $host;
+fastcgi_param HTTP_X_FORWARDED_PORT $port;
+NGINX
+    log "serving $APP_URL behind an HTTPS proxy"
+}
+
 prepare_storage
+prepare_https_proxy
 
 # Caches from an earlier start of this container may hold old environment variables.
 artisan config:clear > /dev/null

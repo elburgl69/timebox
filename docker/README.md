@@ -15,6 +15,8 @@ This page is a quick start. The [system administrator guide](../documentation/sy
 | `ghcr.io/elburgl69/timebox:alpine-allinone` | Timebox with MariaDB inside, for trying it out with one command. |
 | `ghcr.io/elburgl69/timebox:ubuntu-allinone` | The same on Ubuntu. |
 
+For a server managed with Plesk there is also `plesk_image`, the all-in-one image set up for Plesk's Docker extension: build it with `docker/build.sh --plesk --save` and see [chapter 16 of the system administrator guide](../documentation/system-administrator-guide.md#16-appendix-timebox-on-a-plesk-server).
+
 The same images and tags are on Docker Hub as `timeboxcalendar/timebox`, for instance `timeboxcalendar/timebox:alpine`. Both registries have the same images: use whichever you prefer.
 
 Releases are also tagged with their version, for instance `1.0.0-alpine`. Every image runs on `linux/amd64` and `linux/arm64`. The Alpine images are smaller; the Ubuntu ones are there for those who prefer Ubuntu's packages. They work the same.
